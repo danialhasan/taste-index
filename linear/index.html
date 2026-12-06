@@ -1,0 +1,2373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Linear</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  /* Dark canvas backdrop around the pieces. */
+  :root {
+    --canvas: #141414;
+    --canvas-ink: #8a8a8a;
+    --canvas-ink-strong: #ededed;
+    --canvas-panel: rgba(28, 28, 28, 0.92);
+    --canvas-line: rgba(255, 255, 255, 0.1);
+  }
+  /* Taste values by role — copy this block to build in this system. */
+  :root {
+    --taste-ground: #08090a;
+    --taste-surface: #0f1011;
+    --taste-ink: #f7f8f8;
+    --taste-ink-soft: #8a8f98;
+    --taste-line: rgba(255, 255, 255, 0.08);
+    --taste-accent: #5e6ad2;
+    --taste-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    --taste-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+    --taste-radius: 8px;
+    --taste-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · Linear
+Source:   https://linear.app/ · captured 2026-12-05 (source.png is the reference: not committed, remove it before sharing)
+Feels:    razor-sharp obsidian tooling; weight 510 typography, 8% white hairlines, micro-pill hovers, and zero decorative noise
+Rules:    - Obsidian #08090a ground, #0f1011/#161718 panels; 4-step ink #f7f8f8 / #d0d6e0 / #8a8f98 / #62666d; #5e6ad2 focus/active
+          - Display 64/66 and headings 48/48 at weight 510, tracking -0.022em to -0.028em; body 15/24 at 400, tracking -0.011em
+          - Hairlines 1px white at 8% (12% on popovers); radii 9999px pills, 8px cards, 12px shells, 4px code chips; flat elevation
+          - Split narrative layout: left heading ≈ 42% width, right copy ≈ 45%; sticky header 64px tall at 90% opacity blur(20px)
+          - Hover transitions 100–160ms cubic-bezier(.25,.46,.45,.94); agent loaders step on 2.8s steps(1) dot grids, never bounce
+Swaps:    Berkeley Mono → JetBrains Mono (Berkeley Mono is commercially licensed); Inter Variable → Inter (Google Fonts variable)
+Avoid:    pure #000000 black or heavy drop shadows, neon/purple hero glows, weights above 600, saturated accents outside status dots
+-->
+
+<!-- 1. Source reference -->
+<template id="source" data-name="Source · linear.app desktop first screen" data-w="720">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-sans);
+    }
+    .wrap {
+      padding: 28px;
+    }
+    .frame {
+      border-radius: var(--taste-radius);
+      overflow: hidden;
+      border: 1px solid var(--taste-line);
+      background: #08090a;
+    }
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .meta {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--taste-ink-soft);
+    }
+    .meta code {
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      color: #62666d;
+    }
+  </style>
+  <div class="wrap">
+    <div class="frame">
+      <img src="source.png" alt="First desktop viewport of linear.app at 1440 by 900 pixels">
+    </div>
+    <div class="meta">
+      <span>linear.app · desktop first screen · 1440×900 px</span>
+      <code>captured 2026-12-05 · reference only</code>
+    </div>
+  </div>
+</template>
+
+<!-- 2. Palette -->
+<template id="palette" data-name="Palette · obsidian grounds, cool inks and status accents" data-w="680">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-sans);
+    }
+    .wrap {
+      padding: 28px;
+    }
+    .strip {
+      display: flex;
+      height: 104px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .strip div {
+      height: 100%;
+    }
+    .section-label {
+      margin: 22px 0 12px;
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      line-height: 14px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #62666d;
+    }
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px 16px;
+    }
+    .key {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .swatch {
+      width: 100%;
+      height: 22px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 4px;
+    }
+    .hex {
+      font-family: var(--taste-mono);
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--taste-ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .role {
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--taste-ink-soft);
+    }
+    .share {
+      font-size: 11px;
+      line-height: 14px;
+      color: #62666d;
+    }
+    .footer-note {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--taste-line);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--taste-ink-soft);
+    }
+    .dot-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot-inline i {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+  </style>
+  <div class="wrap">
+    <div class="strip" role="img" aria-label="Proportional colour share strip dominated by obsidian grounds and cool grey inks">
+      <div style="flex:48;background:#08090a"></div>
+      <div style="flex:24;background:#0f1011"></div>
+      <div style="flex:9;background:#161718"></div>
+      <div style="flex:5;background:#f7f8f8"></div>
+      <div style="flex:4.5;background:#d0d6e0"></div>
+      <div style="flex:3.5;background:#8a8f98"></div>
+      <div style="flex:2;background:#62666d"></div>
+      <div style="flex:1.6;background:#e5e5e6"></div>
+      <div style="flex:0.8;background:#5e6ad2"></div>
+      <div style="flex:0.6;background:#f0bf00"></div>
+      <div style="flex:0.5;background:#27a644"></div>
+      <div style="flex:0.5;background:#eb5757"></div>
+    </div>
+
+    <div class="section-label">Grounds &amp; Neutral Ramp</div>
+    <div class="keys">
+      <div class="key">
+        <span class="swatch" style="background:#08090a"></span>
+        <span class="hex">#08090a</span>
+        <span class="role">Page ground</span>
+        <span class="share">48% · canvas &amp; header</span>
+      </div>
+      <div class="key">
+        <span class="swatch" style="background:#0f1011"></span>
+        <span class="hex">#0f1011</span>
+        <span class="role">Primary surface</span>
+        <span class="share">24% · app shell &amp; cards</span>
+      </div>
+      <div class="key">
+        <span class="swatch" style="background:#161718"></span>
+        <span class="hex">#161718</span>
+        <span class="role">Raised panel</span>
+        <span class="share">9% · popovers &amp; inputs</span>
+      </div>
+      <div class="key">
+        <span class="swatch" style="background:#e5e5e6"></span>
+        <span class="hex">#e5e5e6</span>
+        <span class="role">Light pill CTA</span>
+        <span class="share">1.6% · hover to #ffffff</span>
+      </div>
+      <div class="key">
+        <span class="swatch" style="background:#f7f8f8"></span>
+        <span class="hex">#f7f8f8</span>
+        <span class="role">Primary ink</span>
+        <span class="share">5% · headings &amp; active</span>
+      </div>
+      <div class="key">
+        <span class="swatch" style="background:#d0d6e0"></span>
+        <span class="hex">#d0d6e0</span>
+        <span class="role">UI body ink</span>
+        <span class="share">4.5% · lists &amp; leads</span>
+      </div>
+      <div class="key">
+        <span class="swatch" style="background:#8a8f98"></span>
+        <span class="hex">#8a8f98</span>
+        <span class="role">Secondary ink</span>
+        <span class="share">3.5% · prose &amp; nav</span>
+      </div>
+      <div class="key">
+        <span class="swatch" style="background:#62666d"></span>
+        <span class="hex">#62666d</span>
+        <span class="role">Muted meta</span>
+        <span class="share">2% · timestamps &amp; IDs</span>
+      </div>
+    </div>
+
+    <div class="section-label">Semantic Status &amp; Focus Accents</div>
+    <div class="keys">
+      <div class="key">
+        <span class="swatch" style="background:#5e6ad2"></span>
+        <span class="hex">#5e6ad2</span>
+        <span class="role">Indigo focus</span>
+        <span class="share">0.8% · focus ring &amp; mentions</span>
+      </div>
+      <div class="key">
+        <span class="swatch" style="background:#f0bf00"></span>
+        <span class="hex">#f0bf00</span>
+        <span class="role">In progress</span>
+        <span class="share">0.6% · status rings &amp; star</span>
+      </div>
+      <div class="key">
+        <span class="swatch" style="background:#27a644"></span>
+        <span class="hex">#27a644</span>
+        <span class="role">Review &amp; diff +</span>
+        <span class="share">0.5% · 7% green wash</span>
+      </div>
+      <div class="key">
+        <span class="swatch" style="background:#eb5757"></span>
+        <span class="hex">#eb5757</span>
+        <span class="role">Alert &amp; diff −</span>
+        <span class="share">0.5% · 10% red wash</span>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <span class="dot-inline"><i style="background:rgba(255,255,255,0.22);border:1px solid rgba(255,255,255,0.35)"></i>Hairlines: 1px #ffffff @ 8% / 12%</span>
+      <span class="dot-inline"><i style="background:#f79ce0"></i>#f79ce0</span>
+      <span class="dot-inline"><i style="background:#83dcdc"></i>#83dcdc</span>
+      <span class="dot-inline"><i style="background:#f7bf8b"></i>#f7bf8b</span>
+      <span class="dot-inline"><i style="background:#ffdf9f"></i>#ffdf9f syntax pastels</span>
+    </div>
+  </div>
+</template>
+
+<!-- 3. Fonts -->
+<template id="fonts" data-name="Fonts · Inter variable and JetBrains Mono" data-w="600">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-sans);
+    }
+    .wrap {
+      padding: 28px;
+      display: grid;
+      gap: 28px;
+    }
+    .spec {
+      background: var(--taste-surface);
+      border: 1px solid var(--taste-line);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .head {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px 24px;
+      align-items: end;
+    }
+    .aa {
+      font-size: 96px;
+      line-height: 0.84;
+      letter-spacing: -0.04em;
+      font-weight: 510;
+      color: var(--taste-ink);
+    }
+    .mono .aa {
+      font-family: var(--taste-mono);
+      font-size: 76px;
+      font-weight: 400;
+      letter-spacing: -0.03em;
+    }
+    .glyphs {
+      font-size: 13px;
+      line-height: 20px;
+      letter-spacing: 0.01em;
+      color: var(--taste-ink-soft);
+      word-break: break-word;
+      font-variant-numeric: tabular-nums;
+    }
+    .mono .glyphs {
+      font-family: var(--taste-mono);
+      font-size: 12px;
+      line-height: 19px;
+      letter-spacing: 0;
+      font-variant-ligatures: none;
+    }
+    .weights {
+      margin-top: 20px;
+      border-top: 1px solid var(--taste-line);
+    }
+    .wrow {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--taste-line);
+    }
+    .sample {
+      font-size: 18px;
+      line-height: 24px;
+      letter-spacing: -0.014em;
+      color: #d0d6e0;
+    }
+    .mono .sample {
+      font-family: var(--taste-mono);
+      font-size: 14px;
+      line-height: 22px;
+      letter-spacing: 0;
+      font-variant-ligatures: none;
+    }
+    .meta {
+      font-size: 12px;
+      line-height: 16px;
+      color: #62666d;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .swap {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--taste-ink-soft);
+    }
+    .swap code {
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      color: #62666d;
+    }
+  </style>
+  <div class="wrap">
+    <div class="spec">
+      <div class="head">
+        <div class="aa">Aa</div>
+        <div class="glyphs">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 · — → / () []</div>
+      </div>
+      <div class="weights">
+        <div class="wrow">
+          <span class="sample" style="font-weight:510;color:#f7f8f8">Precision software workflows</span>
+          <span class="meta">510 · display, titles, pills</span>
+        </div>
+        <div class="wrow">
+          <span class="sample" style="font-weight:400">Precision software workflows</span>
+          <span class="meta">400 · body, nav, lists</span>
+        </div>
+        <div class="wrow">
+          <span class="sample" style="font-weight:300;color:#8a8f98">Precision software workflows</span>
+          <span class="meta">300 · thread replies</span>
+        </div>
+      </div>
+      <div class="swap">
+        <span>Inter (variable optical sans)</span>
+        <code>swap: Inter Variable → Inter</code>
+      </div>
+    </div>
+
+    <div class="spec mono">
+      <div class="head">
+        <div class="aa">Aa</div>
+        <div class="glyphs">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 {} =&gt; !== ::</div>
+      </div>
+      <div class="weights">
+        <div class="wrow">
+          <span class="sample" style="font-weight:500;color:#f7f8f8">FIG 0.1 · MRD-418</span>
+          <span class="meta">500 · figure indices, headers</span>
+        </div>
+        <div class="wrow">
+          <span class="sample" style="font-weight:400">const gate = syncCache(cursor)</span>
+          <span class="meta">400 · diffs, tokens, branches</span>
+        </div>
+      </div>
+      <div class="swap">
+        <span>JetBrains Mono (technical mono)</span>
+        <code>swap: Berkeley Mono → JetBrains Mono</code>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- 4. Type scale -->
+<template id="type-scale" data-name="Type scale · hero display to micro figure" data-w="720">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-sans);
+    }
+    .wrap {
+      padding: 8px 28px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 238px;
+      align-items: baseline;
+      gap: 20px;
+      padding: 16px 0;
+      border-top: 1px solid var(--taste-line);
+    }
+    .row:first-child {
+      border-top: 0;
+      padding-top: 22px;
+    }
+    .row:last-child {
+      padding-bottom: 22px;
+    }
+    .label {
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      line-height: 16px;
+      color: #62666d;
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+  <div class="wrap">
+    <div class="row">
+      <span style="font: 510 64px/66px var(--taste-sans); letter-spacing: -0.028em; color: #f7f8f8">Built for speed</span>
+      <span class="label">display · 510 · 64/66 · −0.028em</span>
+    </div>
+    <div class="row">
+      <span style="font: 510 48px/48px var(--taste-sans); letter-spacing: -0.022em; color: #f7f8f8">Plan and ship</span>
+      <span class="label">section · 510 · 48/48 · −0.022em</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 32px/36px var(--taste-sans); letter-spacing: -0.022em; color: #d0d6e0">Clarity compounds across releases.</span>
+      <span class="label">editorial · 400 · 32/36 · −0.022em</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 24px/32px var(--taste-sans); letter-spacing: -0.012em; color: #d0d6e0">Route incoming signals into structured engineering work.</span>
+      <span class="label">lead · 400 · 24/32 · −0.012em</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 15px/24px var(--taste-sans); letter-spacing: -0.011em; color: #8a8f98">Designed for high-trust teams coordinating specifications, triage, and code review without friction.</span>
+      <span class="label">body · 400 · 15/24 · −0.011em</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 14px/24px var(--taste-mono); letter-spacing: 0; color: #d0d6e0">const snap = await readWarmCache(key)</span>
+      <span class="label">code · 400 · 14/24 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 510 13px/20px var(--taste-sans); letter-spacing: -0.010em; color: #f7f8f8">Hydrate viewport shell before full network sync</span>
+      <span class="label">ui title · 510 · 13/20 · −0.010em</span>
+    </div>
+    <div class="row">
+      <span style="font: 510 12px/16px var(--taste-sans); letter-spacing: 0; color: #8a8f98; font-variant-numeric: tabular-nums">MRD-418 · In Progress · 1 / 64</span>
+      <span class="label">meta · 510 · 12/16 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 11px/14px var(--taste-mono); letter-spacing: 0.06em; text-transform: uppercase; color: #62666d">FIG 0.1 · ARCHITECTURE TOPOLOGY</span>
+      <span class="label">figure · 400 · 11/14 · +0.06em</span>
+    </div>
+  </div>
+</template>
+
+<!-- 5. Signature moment: hero headline over backlit obsidian application shell + floating agent popover -->
+<template id="signature" data-name="Signature · hero headline over backlit obsidian workspace" data-w="960">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-sans);
+      overflow: hidden;
+    }
+    .scene {
+      padding: 56px 44px 40px;
+      background: var(--taste-ground);
+    }
+    .hero-head {
+      max-width: 780px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 64px;
+      line-height: 66px;
+      font-weight: 510;
+      letter-spacing: -0.028em;
+      color: var(--taste-ink);
+    }
+    .subrow {
+      margin-top: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 24px;
+    }
+    .sub {
+      margin: 0;
+      font-size: 15px;
+      line-height: 24px;
+      letter-spacing: -0.011em;
+      color: var(--taste-ink-soft);
+    }
+    .announce {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      line-height: 20px;
+      text-decoration: none;
+      color: var(--taste-ink-soft);
+      white-space: nowrap;
+      border-radius: 6px;
+      padding: 2px 4px;
+      transition: color 120ms var(--taste-ease);
+    }
+    .announce strong {
+      font-weight: 510;
+      color: var(--taste-ink);
+    }
+    .announce:hover {
+      color: var(--taste-ink);
+    }
+    .announce:focus-visible {
+      outline: 2px solid var(--taste-accent);
+      outline-offset: 2px;
+    }
+
+    /* Backlit anodized stage rim behind the workspace shell */
+    .stage {
+      margin-top: 40px;
+      position: relative;
+      padding: 1px;
+      border-radius: 14px;
+      background:
+        radial-gradient(64% 38% at 50% 100%, rgba(154, 160, 168, 0.44) 0%, rgba(78, 82, 88, 0.16) 52%, rgba(8, 9, 10, 0) 100%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 60%, rgba(150, 156, 164, 0.34) 100%);
+    }
+    .stage-inner {
+      border-radius: 13px;
+      background:
+        radial-gradient(72% 48% at 50% 104%, rgba(132, 138, 146, 0.46) 0%, rgba(62, 65, 70, 0.22) 44%, rgba(8, 9, 10, 0) 82%),
+        #08090a;
+      padding: 14px 14px 26px;
+    }
+    .app-shell {
+      position: relative;
+      display: grid;
+      grid-template-columns: 188px 1fr;
+      background: #0f1011;
+      border: 1px solid var(--taste-line);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      min-height: 416px;
+    }
+
+    /* Left sidebar */
+    .sidebar {
+      background: #0c0d0e;
+      border-right: 1px solid var(--taste-line);
+      padding: 12px 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .ws-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 10px;
+    }
+    .ws-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 510;
+      letter-spacing: -0.01em;
+      color: var(--taste-ink);
+    }
+    .ws-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--taste-ink-soft);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background 120ms var(--taste-ease), color 120ms var(--taste-ease);
+    }
+    .icon-btn.bordered {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--taste-line);
+      color: #d0d6e0;
+    }
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--taste-ink);
+    }
+    .icon-btn:focus-visible {
+      outline: 2px solid var(--taste-accent);
+      outline-offset: 2px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      line-height: 18px;
+      color: var(--taste-ink-soft);
+      letter-spacing: -0.006em;
+    }
+    .nav-item.active {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--taste-ink);
+      font-weight: 510;
+    }
+    .nav-group {
+      margin-top: 12px;
+      padding: 4px 8px 3px;
+      font-size: 11px;
+      line-height: 14px;
+      color: #62666d;
+    }
+
+    /* Main issue pane */
+    .main {
+      background: #101112;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .topbar {
+      height: 40px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--taste-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--taste-ink-soft);
+    }
+    .crumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .crumb .id {
+      font-weight: 510;
+      color: #d0d6e0;
+      font-variant-numeric: tabular-nums;
+    }
+    .crumb .title {
+      color: var(--taste-ink);
+      font-weight: 510;
+    }
+    .pager {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #62666d;
+      font-variant-numeric: tabular-nums;
+    }
+    .issue-body {
+      padding: 18px 26px 24px;
+      max-width: 344px;
+    }
+    .issue-tools {
+      position: absolute;
+      top: 52px;
+      right: 18px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tool-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      border: 1px solid var(--taste-line);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--taste-ink-soft);
+      display: grid;
+      place-items: center;
+    }
+    .right-meta {
+      position: absolute;
+      top: 90px;
+      right: 196px;
+      display: grid;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #62666d;
+    }
+    .right-meta-val {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #a9afb8;
+      font-weight: 510;
+    }
+    .issue-title {
+      margin: 18px 0 10px;
+      font-size: 19px;
+      line-height: 24px;
+      font-weight: 510;
+      letter-spacing: -0.018em;
+      color: var(--taste-ink);
+    }
+    .issue-desc {
+      margin: 0;
+      font-size: 13px;
+      line-height: 21px;
+      color: var(--taste-ink-soft);
+      letter-spacing: -0.004em;
+    }
+    .code-chip {
+      font-family: var(--taste-mono);
+      font-size: 11.5px;
+      color: #d0d6e0;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--taste-line);
+      border-radius: 4px;
+      padding: 1px 5px;
+    }
+    .activity-label {
+      margin: 22px 0 12px;
+      font-size: 12.5px;
+      font-weight: 510;
+      color: #d0d6e0;
+    }
+    .event-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      line-height: 18px;
+      color: #62666d;
+      margin-bottom: 8px;
+    }
+    .event-line strong {
+      font-weight: 510;
+      color: #a9afb8;
+    }
+    .comment-box {
+      margin-top: 10px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--taste-line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: grid;
+      gap: 9px;
+    }
+    .comment-row {
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 8px;
+      align-items: start;
+    }
+    .avatar {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #33373d, #1c1e22);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 9px;
+      font-weight: 510;
+      color: #d0d6e0;
+      display: grid;
+      place-items: center;
+    }
+    .comment-meta {
+      font-size: 11.5px;
+      color: #62666d;
+    }
+    .comment-meta strong {
+      color: #d0d6e0;
+      font-weight: 510;
+    }
+    .comment-text {
+      margin-top: 2px;
+      font-size: 12px;
+      line-height: 17px;
+      color: var(--taste-ink-soft);
+    }
+    .mention {
+      color: #b7c0ff;
+      background: rgba(94, 106, 210, 0.18);
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+
+    /* Floating agent panel */
+    .agent-card {
+      position: absolute;
+      right: 16px;
+      bottom: 14px;
+      width: 300px;
+      background: #141517;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+    }
+    .agent-head {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .agent-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 510;
+      color: var(--taste-ink);
+    }
+    .model-badge {
+      font-size: 10.5px;
+      font-weight: 400;
+      color: var(--taste-ink-soft);
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--taste-line);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .agent-body {
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+    .prompt-bubble {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 12px;
+      line-height: 17px;
+      color: #d0d6e0;
+    }
+    .ctx-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: #62666d;
+    }
+    .ctx-row strong {
+      color: #a9afb8;
+      font-weight: 510;
+    }
+    .worked {
+      font-size: 11px;
+      color: #62666d;
+    }
+    .diff-box {
+      background: #0f1011;
+      border: 1px solid var(--taste-line);
+      border-radius: 8px;
+      padding: 9px 10px;
+      display: grid;
+      gap: 5px;
+    }
+    .diff-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #d0d6e0;
+    }
+    .diff-stats {
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      margin-left: 6px;
+    }
+    .plus { color: #27a644; }
+    .minus { color: #eb5757; }
+    .preview-pill {
+      font-size: 10.5px;
+      color: #d0d6e0;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .diff-pr {
+      font-size: 11.5px;
+      color: var(--taste-ink-soft);
+    }
+    .diff-pr strong {
+      color: var(--taste-ink);
+      font-weight: 510;
+    }
+    .diff-branch {
+      font-family: var(--taste-mono);
+      font-size: 10.5px;
+      color: #62666d;
+    }
+    .composer {
+      background: #0f1011;
+      border: 1px solid var(--taste-line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #62666d;
+    }
+    .composer-send {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #e5e5e6;
+      color: #08090a;
+      border: 0;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background 120ms var(--taste-ease);
+    }
+    .composer-send:hover {
+      background: #ffffff;
+    }
+    .composer-send:focus-visible {
+      outline: 2px solid var(--taste-accent);
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .announce, .icon-btn, .composer-send { transition: none; }
+    }
+  </style>
+  <div class="scene">
+    <div class="hero-head">
+      <h1>The engineering system<br>for teams and agents</h1>
+    </div>
+    <div class="subrow">
+      <p class="sub">Purpose-built for scoping and shipping reliable software. Engineered for high-velocity teams.</p>
+      <a class="announce" href="#specs"><strong>New</strong> Specs →</a>
+    </div>
+
+    <div class="stage">
+      <div class="stage-inner">
+        <div class="app-shell">
+          <aside class="sidebar" aria-label="Workspace navigation">
+            <div class="ws-head">
+              <span class="ws-brand">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <rect x="1.5" y="1.5" width="13" height="13" rx="3.5" stroke="#f7f8f8" stroke-width="1.3"/>
+                  <path d="M4.5 11.5L11.5 4.5M8 11.5L11.5 8" stroke="#f7f8f8" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
+                Meridian
+              </span>
+              <span class="ws-actions">
+                <button class="icon-btn" type="button" aria-label="Search workspace">
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                </button>
+                <button class="icon-btn bordered" type="button" aria-label="New task">
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 3.5V12.5M3.5 8H12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                </button>
+              </span>
+            </div>
+
+            <div class="nav-item">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2.5 8.5H5.5L7 4L9.5 12L11 8.5H13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Stream
+            </div>
+            <div class="nav-item">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2.5" y="3" width="11" height="10" rx="2" stroke="currentColor" stroke-width="1.25"/><path d="M2.5 9H5.5L6.5 10.5H9.5L10.5 9H13.5" stroke="currentColor" stroke-width="1.25"/></svg>
+              Inbox
+            </div>
+            <div class="nav-item">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5" stroke="currentColor" stroke-width="1.25"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/></svg>
+              My tasks
+            </div>
+            <div class="nav-item">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="5" cy="4.5" r="1.5" stroke="currentColor" stroke-width="1.2"/><circle cx="11" cy="11.5" r="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M5 6V12M11 10V6.5C11 5.4 10.1 4.5 9 4.5H7.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+              Reviews
+            </div>
+
+            <div class="nav-group">Workspace ▾</div>
+            <div class="nav-item">Initiatives</div>
+            <div class="nav-item">Projects</div>
+            <div class="nav-item">Views</div>
+
+            <div class="nav-group">Pinned ▾</div>
+            <div class="nav-item active">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="#f0bf00" stroke-width="1.4"/><path d="M8 4.2A3.8 3.8 0 0 1 8 11.8Z" fill="#f0bf00"/></svg>
+              Cold-start hydration
+            </div>
+            <div class="nav-item">Agent queue</div>
+            <div class="nav-item">Latency telemetry</div>
+            <div class="nav-item">Runtime v4</div>
+          </aside>
+
+          <div class="main">
+            <div class="topbar">
+              <div class="crumb">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="#f0bf00" stroke-width="1.4"/><path d="M8 4.2A3.8 3.8 0 0 1 8 11.8Z" fill="#f0bf00"/></svg>
+                <span class="id">MRD-418</span>
+                <span class="title">Cold-start hydration</span>
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="#f0bf00"><path d="M8 1.8l1.85 3.75 4.15.6-3 2.92.71 4.13L8 11.25 4.29 13.2 5 9.07 2 6.15l4.15-.6L8 1.8Z"/></svg>
+              </div>
+              <div class="pager">
+                <span>1 / 64</span>
+                <span>↑</span>
+                <span>↓</span>
+              </div>
+            </div>
+
+            <div class="issue-tools" aria-hidden="true">
+              <span class="tool-circle"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M6.5 9.5L9.5 6.5M5 7L3.5 8.5a2.1 2.1 0 0 0 3 3L8 10m3-1l1.5-1.5a2.1 2.1 0 0 0-3-3L8 6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span>
+              <span class="tool-circle"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><rect x="4" y="4" width="6.5" height="8" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M6.5 4V3a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 12.5 3v6a1.5 1.5 0 0 1-1.5 1.5h-.5" stroke="currentColor" stroke-width="1.2"/></svg></span>
+              <span class="tool-circle"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="5" cy="4.5" r="1.4" stroke="currentColor" stroke-width="1.2"/><circle cx="11" cy="11.5" r="1.4" stroke="currentColor" stroke-width="1.2"/><path d="M5 6v5.5M11 10V6.5A1.5 1.5 0 0 0 9.5 5H8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></span>
+            </div>
+
+            <div class="right-meta" aria-hidden="true">
+              <span>Reviews</span>
+              <span class="right-meta-val">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="5" cy="4.5" r="1.4" stroke="#5e6ad2" stroke-width="1.3"/><circle cx="11" cy="11.5" r="1.4" stroke="#5e6ad2" stroke-width="1.3"/><path d="M5 6v5.5M11 10V6.5A1.5 1.5 0 0 0 9.5 5H8" stroke="#5e6ad2" stroke-width="1.3" stroke-linecap="round"/></svg>
+                Revert
+              </span>
+            </div>
+
+            <div class="issue-body">
+              <h2 class="issue-title">Cold-start hydration</h2>
+              <p class="issue-desc">
+                Render chrome before <span class="code-chip">session_cache</span> finishes revalidating when warm snapshot state is present.
+              </p>
+
+              <div class="activity-label">Activity</div>
+              <div class="event-line">
+                <span class="avatar">R</span>
+                <span><strong>Relay</strong> opened via <strong>Intake</strong> for <strong>Sora</strong> · 3m ago</span>
+              </div>
+              <div class="event-line">
+                <span class="avatar">T</span>
+                <span><strong>Router</strong> tagged <strong>Latency</strong> and <strong>Core</strong> · 2m ago</span>
+              </div>
+
+              <div class="comment-box">
+                <div class="comment-row">
+                  <span class="avatar">S</span>
+                  <div>
+                    <div class="comment-meta"><strong>sora</strong> · 4 min ago</div>
+                    <div class="comment-text">Cold launches hold a blank frame before sync.</div>
+                  </div>
+                </div>
+                <div class="comment-row">
+                  <span class="avatar">N</span>
+                  <div>
+                    <div class="comment-meta"><strong>nadia</strong> · just now</div>
+                    <div class="comment-text"><span class="mention">@Relay</span> wire stale-while-revalidate here?</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="agent-card" aria-label="Agent session popover">
+              <div class="agent-head">
+                <span class="agent-title">
+                  <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="#d0d6e0" stroke-width="1.3"/><path d="M5 10.5L11 5.5" stroke="#d0d6e0" stroke-width="1.3" stroke-linecap="round"/></svg>
+                  Relay
+                  <span class="model-badge">v4.2</span>
+                </span>
+                <span style="font-size:11px;color:#62666d;letter-spacing:4px">– ↗ ×</span>
+              </div>
+              <div class="agent-body">
+                <div class="prompt-bubble">Mount cached shell rows immediately and open a draft PR</div>
+                <div class="ctx-row">
+                  <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="#8a8f98" stroke-width="1.4"/><path d="M8 4.2A3.8 3.8 0 0 1 8 11.8Z" fill="#8a8f98"/></svg>
+                  <strong>MRD-418</strong> added to context
+                </div>
+                <div class="worked">Worked for 11 sec ▸</div>
+                <div class="diff-box">
+                  <div class="diff-top">
+                    <span>Changed 2 files <span class="diff-stats"><span class="plus">+24</span> <span class="minus">−9</span></span></span>
+                    <span class="preview-pill">Preview</span>
+                  </div>
+                  <div class="diff-pr"><strong>Draft</strong> Hydrate shell from warm cache</div>
+                  <div class="diff-branch">main ← core/mrd-418-warm-shell</div>
+                </div>
+                <div class="composer">
+                  <span>Reply…</span>
+                  <button class="composer-send" type="button" aria-label="Send reply">
+                    <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="3" y="3" width="6" height="6" rx="1" fill="currentColor"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- 6. Buttons and interactive states -->
+<template id="buttons" data-name="Button · pill CTA, nav hover pill and surface states" data-w="640">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-sans);
+    }
+    .wrap {
+      padding: 28px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 112px repeat(4, minmax(0, 1fr));
+      gap: 16px 14px;
+      align-items: center;
+    }
+    .col-head {
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      line-height: 14px;
+      color: #62666d;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .row-head {
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--taste-ink-soft);
+    }
+    button, a.link-btn {
+      font-family: var(--taste-sans);
+      font-size: 13px;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      justify-self: start;
+      text-decoration: none;
+      transition: background-color 120ms var(--taste-ease), color 120ms var(--taste-ease), border-color 120ms var(--taste-ease), transform 120ms var(--taste-ease);
+    }
+    /* Primary light pill (#e5e5e6 -> #ffffff on hover) */
+    .cta {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      border: 1px solid #e5e5e6;
+      background: #e5e5e6;
+      color: #08090a;
+      font-weight: 510;
+    }
+    .cta:hover, .cta.is-hover {
+      background: #ffffff;
+      border-color: #ffffff;
+    }
+    .cta:active, .cta.is-press {
+      background: #d0d6e0;
+      transform: scale(0.97);
+    }
+    /* Header nav pill (transparent -> #1d1d1e rounded pill on hover) */
+    .navpill {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      border: 0;
+      background: transparent;
+      color: var(--taste-ink-soft);
+      font-weight: 400;
+    }
+    .navpill:hover, .navpill.is-hover {
+      background: #1d1d1e;
+      color: var(--taste-ink);
+    }
+    .navpill:active, .navpill.is-press {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--taste-ink);
+      transform: scale(0.98);
+    }
+    /* Dark surface action (8px radius, hairline border) */
+    .surface {
+      height: 32px;
+      padding: 0 13px;
+      border-radius: var(--taste-radius);
+      border: 1px solid var(--taste-line);
+      background: #161718;
+      color: #d0d6e0;
+      font-weight: 510;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    .surface:hover, .surface.is-hover {
+      background: #1e2022;
+      border-color: rgba(255, 255, 255, 0.14);
+      color: var(--taste-ink);
+    }
+    .surface:active, .surface.is-press {
+      background: #131416;
+      transform: scale(0.98);
+    }
+    /* Inline arrow link */
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 4px;
+      border-radius: 6px;
+      color: var(--taste-ink-soft);
+      font-weight: 400;
+    }
+    .link-btn span {
+      display: inline-block;
+      transition: transform 140ms var(--taste-ease);
+    }
+    .link-btn:hover, .link-btn.is-hover {
+      color: var(--taste-ink);
+    }
+    .link-btn:hover span, .link-btn.is-hover span {
+      transform: translateX(2px);
+    }
+    .link-btn:active, .link-btn.is-press {
+      color: #d0d6e0;
+      transform: scale(0.98);
+    }
+    /* Exact measured focus ring: 2px solid #5e6ad2, offset 2px */
+    button:focus-visible, a.link-btn:focus-visible, .is-focus {
+      outline: 2px solid var(--taste-accent);
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button, a.link-btn, .link-btn span { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="grid">
+      <span></span>
+      <span class="col-head">Rest</span>
+      <span class="col-head">Hover</span>
+      <span class="col-head">Press</span>
+      <span class="col-head">Focus</span>
+
+      <span class="row-head">Primary pill</span>
+      <button class="cta" type="button">Get started</button>
+      <button class="cta is-hover" type="button">Get started</button>
+      <button class="cta is-press" type="button">Get started</button>
+      <button class="cta is-focus" type="button">Get started</button>
+
+      <span class="row-head">Nav hover pill</span>
+      <button class="navpill" type="button">Platform</button>
+      <button class="navpill is-hover" type="button">Platform</button>
+      <button class="navpill is-press" type="button">Platform</button>
+      <button class="navpill is-focus" type="button">Platform</button>
+
+      <span class="row-head">Surface control</span>
+      <button class="surface" type="button">Preview</button>
+      <button class="surface is-hover" type="button">Preview</button>
+      <button class="surface is-press" type="button">Preview</button>
+      <button class="surface is-focus" type="button">Preview</button>
+
+      <span class="row-head">Inline link</span>
+      <a class="link-btn" href="#learn">Learn more <span>→</span></a>
+      <a class="link-btn is-hover" href="#learn">Learn more <span>→</span></a>
+      <a class="link-btn is-press" href="#learn">Learn more <span>→</span></a>
+      <a class="link-btn is-focus" href="#learn">Learn more <span>→</span></a>
+    </div>
+  </div>
+</template>
+
+<!-- 7. Navigation bar -->
+<template id="navigation" data-name="Navigation · translucent sticky header bar" data-w="720">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-sans);
+    }
+    .wrap {
+      padding: 28px;
+    }
+    .viewport-slice {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--taste-line);
+      background:
+        radial-gradient(46% 90% at 72% 100%, rgba(126, 134, 146, 0.22) 0%, rgba(8, 9, 10, 0) 72%),
+        var(--taste-ground);
+      padding-bottom: 52px;
+    }
+    .backdrop-hint {
+      position: absolute;
+      inset: 44px 36px auto;
+      height: 36px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.07), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      pointer-events: none;
+    }
+    header {
+      position: relative;
+      z-index: 1;
+      height: 64px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: rgba(8, 9, 10, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--taste-line);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--taste-ink);
+      font-size: 14px;
+      font-weight: 510;
+      letter-spacing: -0.014em;
+      border-radius: 6px;
+      padding: 4px 2px;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .nav-link {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      font-size: 13px;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      color: var(--taste-ink-soft);
+      transition: background-color 120ms var(--taste-ease), color 120ms var(--taste-ease);
+    }
+    .nav-link:hover, .nav-link.is-active {
+      background: #1d1d1e;
+      color: var(--taste-ink);
+    }
+    .divider {
+      width: 1px;
+      height: 14px;
+      background: var(--taste-line);
+      margin: 0 8px;
+    }
+    .cta {
+      height: 30px;
+      padding: 0 13px;
+      border-radius: 9999px;
+      background: #e5e5e6;
+      color: #08090a;
+      font-size: 13px;
+      font-weight: 510;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      margin-left: 4px;
+      transition: background-color 120ms var(--taste-ease);
+    }
+    .cta:hover {
+      background: #ffffff;
+    }
+    a:focus-visible {
+      outline: 2px solid var(--taste-accent);
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .nav-link, .cta { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="viewport-slice">
+      <div class="backdrop-hint" aria-hidden="true"></div>
+      <header>
+        <a class="brand" href="#home">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="13" height="13" rx="3.5" stroke="#f7f8f8" stroke-width="1.35"/>
+            <path d="M4.5 11.5L11.5 4.5M8 11.5L11.5 8" stroke="#f7f8f8" stroke-width="1.35" stroke-linecap="round"/>
+          </svg>
+          Meridian
+        </a>
+        <nav aria-label="Primary">
+          <a class="nav-link is-active" href="#platform">Platform</a>
+          <a class="nav-link" href="#docs">Docs</a>
+          <a class="nav-link" href="#teams">Teams</a>
+          <a class="nav-link" href="#pricing">Pricing</a>
+          <a class="nav-link" href="#changelog">Now</a>
+          <span class="divider" aria-hidden="true"></span>
+          <a class="nav-link" href="#signin">Log in</a>
+          <a class="cta" href="#signup">Sign up</a>
+        </nav>
+      </header>
+    </div>
+  </div>
+</template>
+
+<!-- 8. Code diff + grouped issue list -->
+<template id="code-diff" data-name="Card · monospace code diff and grouped issue rows" data-w="720">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-sans);
+    }
+    .wrap {
+      padding: 28px;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: 232px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .list-card {
+      background: var(--taste-surface);
+      border: 1px solid var(--taste-line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .group-head {
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 510;
+      color: #d0d6e0;
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid var(--taste-line);
+    }
+    .group-head .cnt {
+      color: #62666d;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
+    .issue-row {
+      padding: 8px 12px;
+      display: grid;
+      grid-template-columns: 12px 52px 12px minmax(0, 1fr);
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      transition: background-color 100ms var(--taste-ease);
+    }
+    .issue-row:last-child {
+      border-bottom: 0;
+    }
+    .issue-row:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .issue-id {
+      font-size: 11px;
+      color: #62666d;
+      font-variant-numeric: tabular-nums;
+    }
+    .issue-name {
+      color: #d0d6e0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .diff-card {
+      background: var(--taste-surface);
+      border: 1px solid var(--taste-line);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+    .diff-bar {
+      height: 36px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--taste-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--taste-mono);
+      font-size: 11.5px;
+      color: var(--taste-ink-soft);
+    }
+    .diff-path {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .diff-body {
+      padding: 10px 0 12px;
+      font-family: var(--taste-mono);
+      font-size: 11.5px;
+      line-height: 21px;
+      font-variant-ligatures: none;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent 100%);
+      mask-image: linear-gradient(90deg, #000 88%, transparent 100%);
+    }
+    .code-line {
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      padding: 0 24px 0 10px;
+      border-left: 2px solid transparent;
+      white-space: pre;
+    }
+    .code-line.del {
+      background: rgba(243, 78, 82, 0.10);
+      border-left-color: #eb5757;
+    }
+    .code-line.add {
+      background: rgba(39, 166, 68, 0.08);
+      border-left-color: #27a644;
+    }
+    .ln {
+      color: #62666d;
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+    }
+    .del .ln { color: #eb5757; }
+    .add .ln { color: #27a644; }
+    .kw { color: #f79ce0; }
+    .fn { color: #83dcdc; }
+    .str { color: #f7bf8b; }
+    .tag { color: #ffdf9f; }
+    .txt { color: #d0d6e0; }
+    @media (prefers-reduced-motion: reduce) {
+      .issue-row { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="split">
+      <div class="list-card">
+        <div class="group-head">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="#27a644" stroke-width="1.4"/><path d="M8 4.2A3.8 3.8 0 1 1 4.2 8H8Z" fill="#27a644"/></svg>
+          In Review <span class="cnt">3</span>
+        </div>
+        <div class="issue-row">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="1" y="7" width="2" height="4" rx="0.5" fill="#8a8f98"/><rect x="5" y="4.5" width="2" height="6.5" rx="0.5" fill="#8a8f98"/><rect x="9" y="2" width="2" height="9" rx="0.5" fill="#8a8f98"/></svg>
+          <span class="issue-id">SYS-109</span>
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="#27a644" stroke-width="1.4"/><path d="M8 4.2A3.8 3.8 0 1 1 4.2 8H8Z" fill="#27a644"/></svg>
+          <span class="issue-name">Unblock cold boot</span>
+        </div>
+        <div class="issue-row">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="1" y="7" width="2" height="4" rx="0.5" fill="#8a8f98"/><rect x="5" y="4.5" width="2" height="6.5" rx="0.5" fill="#8a8f98"/><rect x="9" y="2" width="2" height="9" rx="0.5" fill="#3a3d42"/></svg>
+          <span class="issue-id">SYS-114</span>
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="#27a644" stroke-width="1.4"/><path d="M8 4.2A3.8 3.8 0 1 1 4.2 8H8Z" fill="#27a644"/></svg>
+          <span class="issue-name">Emit warm badge</span>
+        </div>
+        <div class="issue-row">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="1" y="7" width="2" height="4" rx="0.5" fill="#8a8f98"/><rect x="5" y="4.5" width="2" height="6.5" rx="0.5" fill="#3a3d42"/><rect x="9" y="2" width="2" height="9" rx="0.5" fill="#3a3d42"/></svg>
+          <span class="issue-id">SYS-118</span>
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="#27a644" stroke-width="1.4"/><path d="M8 4.2A3.8 3.8 0 1 1 4.2 8H8Z" fill="#27a644"/></svg>
+          <span class="issue-name">Stream checkpoints</span>
+        </div>
+
+        <div class="group-head" style="border-top:1px solid var(--taste-line)">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="#f0bf00" stroke-width="1.4"/><path d="M8 4.2A3.8 3.8 0 0 1 8 11.8Z" fill="#f0bf00"/></svg>
+          In Progress <span class="cnt">2</span>
+        </div>
+        <div class="issue-row">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="1" y="7" width="2" height="4" rx="0.5" fill="#8a8f98"/><rect x="5" y="4.5" width="2" height="6.5" rx="0.5" fill="#8a8f98"/><rect x="9" y="2" width="2" height="9" rx="0.5" fill="#8a8f98"/></svg>
+          <span class="issue-id">ARC-204</span>
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="#f0bf00" stroke-width="1.4"/><path d="M8 4.2A3.8 3.8 0 0 1 8 11.8Z" fill="#f0bf00"/></svg>
+          <span class="issue-name">Bound retry jitter</span>
+        </div>
+        <div class="issue-row">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="1" y="7" width="2" height="4" rx="0.5" fill="#8a8f98"/><rect x="5" y="4.5" width="2" height="6.5" rx="0.5" fill="#8a8f98"/><rect x="9" y="2" width="2" height="9" rx="0.5" fill="#3a3d42"/></svg>
+          <span class="issue-id">ARC-211</span>
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="#f0bf00" stroke-width="1.4"/><path d="M8 4.2A3.8 3.8 0 0 1 8 11.8Z" fill="#f0bf00"/></svg>
+          <span class="issue-name">Dedup delta frames</span>
+        </div>
+      </div>
+
+      <div class="diff-card">
+        <div class="diff-bar">
+          <span class="diff-path">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M4 2.5h5.5L12.5 5.5v8H4v-11Z" stroke="currentColor" stroke-width="1.2"/></svg>
+            atlas-engine/src/runtime/HydrationGate.tsx
+          </span>
+          <span style="font-family:var(--taste-sans);color:#62666d">Meridian ↕</span>
+        </div>
+        <div class="diff-body">
+          <div class="code-line"><span class="ln">01</span><span class="txt"><span class="kw">import</span> { <span class="fn">Shell</span>, <span class="fn">Spinner</span> } <span class="kw">from</span> <span class="str">'./ui'</span></span></div>
+          <div class="code-line del"><span class="ln">02</span><span class="txt"><span class="kw">import</span> { <span class="fn">useCache</span> } <span class="kw">from</span> <span class="str">'./cache'</span></span></div>
+          <div class="code-line add"><span class="ln">02</span><span class="txt"><span class="kw">import</span> { <span class="fn">useCache</span>, <span class="fn">Phase</span> } <span class="kw">from</span> <span class="str">'./cache'</span></span></div>
+          <div class="code-line"><span class="ln">03</span><span class="txt"></span></div>
+          <div class="code-line"><span class="ln">04</span><span class="txt"><span class="kw">export const</span> <span class="fn">HydrationGate</span> = () =&gt; {</span></div>
+          <div class="code-line del"><span class="ln">05</span><span class="txt">  <span class="kw">const</span> { snap, ready } = <span class="fn">useCache</span>()</span></div>
+          <div class="code-line add"><span class="ln">05</span><span class="txt">  <span class="kw">const</span> { snap, phase } = <span class="fn">useCache</span>()</span></div>
+          <div class="code-line del"><span class="ln">06</span><span class="txt">  <span class="kw">if</span> (!ready) <span class="kw">return</span> &lt;<span class="tag">Spinner</span> size=<span class="str">"sm"</span> /&gt;</span></div>
+          <div class="code-line add"><span class="ln">06</span><span class="txt">  <span class="kw">if</span> (phase === <span class="fn">Phase</span>.Cold) <span class="kw">return</span> &lt;<span class="tag">Spinner</span> /&gt;</span></div>
+          <div class="code-line"><span class="ln">07</span><span class="txt">  <span class="kw">return</span> &lt;<span class="tag">Shell</span> state={snap} /&gt;</span></div>
+          <div class="code-line"><span class="ln">08</span><span class="txt">}</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- 9. Blueprint figure cards and isometric wireframes -->
+<template id="blueprints" data-name="Card · blueprint figure cards and isometric wireframes" data-w="720">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-sans);
+    }
+    .wrap {
+      padding: 28px;
+    }
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--taste-line);
+      border-bottom: 1px solid var(--taste-line);
+    }
+    .col {
+      padding: 20px 20px 24px;
+      border-right: 1px solid var(--taste-line);
+      display: flex;
+      flex-direction: column;
+    }
+    .col:first-child {
+      padding-left: 4px;
+    }
+    .col:last-child {
+      border-right: 0;
+      padding-right: 4px;
+    }
+    .fig {
+      font-family: var(--taste-mono);
+      font-size: 10.5px;
+      line-height: 14px;
+      letter-spacing: 0.06em;
+      color: #62666d;
+    }
+    .art {
+      height: 136px;
+      display: grid;
+      place-items: center;
+      margin: 12px 0 14px;
+    }
+    h3 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 510;
+      letter-spacing: -0.012em;
+      color: var(--taste-ink);
+    }
+    p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 20px;
+      letter-spacing: -0.006em;
+      color: var(--taste-ink-soft);
+    }
+  </style>
+  <div class="wrap">
+    <div class="pillars">
+      <div class="col">
+        <span class="fig">FIG 0.1</span>
+        <div class="art">
+          <svg width="132" height="122" viewBox="0 0 140 130" fill="none" aria-label="Isometric stacked precision layers">
+            <path d="M70 18L122 48L70 78L18 48L70 18Z" fill="#0f1011" stroke="rgba(255,255,255,0.42)" stroke-width="1"/>
+            <path d="M18 48V56L70 86L122 56V48" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+            <path d="M18 65L70 95L122 65" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+            <path d="M18 76L70 106L122 76" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+            <path d="M18 87L70 117L122 87" stroke="rgba(255,255,255,0.09)" stroke-width="1"/>
+            <line x1="18" y1="56" x2="18" y2="87" stroke="rgba(255,255,255,0.22)" stroke-dasharray="2 3"/>
+            <line x1="122" y1="56" x2="122" y2="87" stroke="rgba(255,255,255,0.22)" stroke-dasharray="2 3"/>
+            <ellipse cx="70" cy="48" rx="22" ry="12.5" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+            <line x1="54" y1="51" x2="86" y2="51" stroke="rgba(255,255,255,0.18)"/>
+            <line x1="58" y1="55" x2="82" y2="55" stroke="rgba(255,255,255,0.14)"/>
+          </svg>
+        </div>
+        <h3>Built for craft</h3>
+        <p>Shaped around clear invariants, deterministic states, and disciplined scope.</p>
+      </div>
+
+      <div class="col">
+        <span class="fig">FIG 0.2</span>
+        <div class="art">
+          <svg width="132" height="122" viewBox="0 0 140 130" fill="none" aria-label="Clustered isometric worker nodes">
+            <!-- Back cube -->
+            <path d="M70 16L96 31L70 46L44 31L70 16Z" fill="#0f1011" stroke="rgba(255,255,255,0.26)" stroke-width="1"/>
+            <path d="M44 31V60L70 75L96 60V31" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+            <!-- Left cube -->
+            <path d="M46 42L72 57L46 72L20 57L46 42Z" fill="#0f1011" stroke="rgba(255,255,255,0.34)" stroke-width="1"/>
+            <path d="M20 57V84L46 99L72 84V57" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+            <!-- Right cube -->
+            <path d="M94 46L120 61L94 76L68 61L94 46Z" fill="#0f1011" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+            <path d="M68 61V88L94 103L120 88V61" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+            <!-- Front cube with dot grid -->
+            <path d="M70 64L96 79L70 94L44 79L70 64Z" fill="#121315" stroke="rgba(255,255,255,0.44)" stroke-width="1"/>
+            <path d="M44 79V102L70 117L96 102V79" stroke="rgba(255,255,255,0.24)" stroke-width="1"/>
+            <path d="M44 102L70 117L96 102" stroke="rgba(255,255,255,0.46)" stroke-dasharray="1.5 2.5" stroke-width="1.1"/>
+            <circle cx="70" cy="75" r="1.2" fill="rgba(255,255,255,0.55)"/>
+            <circle cx="65" cy="78" r="1.2" fill="rgba(255,255,255,0.35)"/>
+            <circle cx="75" cy="78" r="1.2" fill="rgba(255,255,255,0.35)"/>
+            <circle cx="70" cy="81" r="1.2" fill="rgba(255,255,255,0.55)"/>
+          </svg>
+        </div>
+        <h3>Agent-native</h3>
+        <p>Shared queues for engineers and autonomous workers, from spec to merged diff.</p>
+      </div>
+
+      <div class="col">
+        <span class="fig">FIG 0.3</span>
+        <div class="art">
+          <svg width="132" height="122" viewBox="0 0 140 130" fill="none" aria-label="Stepped velocity planes">
+            <path d="M54 22L108 53V98L54 67V22Z" fill="#0d0e10" stroke="rgba(255,255,255,0.20)" stroke-width="1"/>
+            <path d="M46 34L100 65V102L46 71V34Z" fill="#0d0e10" stroke="rgba(255,255,255,0.24)" stroke-width="1"/>
+            <path d="M38 46L92 77V106L38 75V46Z" fill="#0e0f11" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+            <path d="M30 58L84 89V110L30 79V58Z" fill="#0f1011" stroke="rgba(255,255,255,0.32)" stroke-width="1"/>
+            <path d="M22 70L76 101V114L22 83V70Z" fill="#101112" stroke="rgba(255,255,255,0.38)" stroke-width="1"/>
+            <path d="M16 82L70 113V119L16 88V82Z" fill="#121315" stroke="rgba(255,255,255,0.46)" stroke-width="1"/>
+          </svg>
+        </div>
+        <h3>Zero-latency</h3>
+        <p>Strips visual friction and keeps navigation under a single keyboard chord.</p>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- 10. Motion: real measured keyframes from linear.app -->
+<template id="motion" data-name="Motion · stepped dot-matrix pulse, label sheen and scale-in" data-w="640">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-sans);
+    }
+    .wrap {
+      padding: 28px;
+    }
+    .bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .caption {
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--taste-ink-soft);
+    }
+    .pause {
+      height: 26px;
+      padding: 0 11px;
+      border-radius: 9999px;
+      border: 1px solid var(--taste-line);
+      background: #161718;
+      color: #d0d6e0;
+      font-family: var(--taste-sans);
+      font-size: 11.5px;
+      font-weight: 510;
+      cursor: pointer;
+      transition: background-color 120ms var(--taste-ease), color 120ms var(--taste-ease);
+    }
+    .pause:hover {
+      background: #1f2124;
+      color: var(--taste-ink);
+    }
+    .pause:focus-visible {
+      outline: 2px solid var(--taste-accent);
+      outline-offset: 2px;
+    }
+    .trio {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .tile {
+      background: var(--taste-surface);
+      border: 1px solid var(--taste-line);
+      border-radius: 10px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 124px;
+    }
+    .stage {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tile-meta {
+      font-size: 12px;
+      line-height: 16px;
+      color: #d0d6e0;
+      font-weight: 510;
+    }
+    .tile-sub {
+      margin-top: 2px;
+      font-family: var(--taste-mono);
+      font-size: 10.5px;
+      line-height: 14px;
+      color: #62666d;
+    }
+
+    /* 1. Stepped 5x3 dot-matrix pulse (2.8s steps(1) infinite) */
+    .dot-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 5px);
+      gap: 4px;
+    }
+    .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 1.5px;
+      background: #f7f8f8;
+      opacity: 0.25;
+      animation: dotStep 2.8s steps(1) infinite;
+      animation-delay: calc(var(--d) * -0.2s);
+    }
+    @keyframes dotStep {
+      0%, 14% { opacity: 0.22; }
+      21%, 35% { opacity: 1; }
+      42%, 100% { opacity: 0.22; }
+    }
+
+    /* 2. Agent label luminous sweep (2s linear) + binary cursor blink */
+    .sheen-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--taste-line);
+      background: #161718;
+      font-size: 12px;
+      font-weight: 510;
+    }
+    .sheen-text {
+      background: linear-gradient(90deg, #8a8f98 0%, #8a8f98 35%, #f7f8f8 50%, #8a8f98 65%, #8a8f98 100%);
+      background-size: 220% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: labelSweep 2.4s linear infinite;
+    }
+    .cursor {
+      width: 1.5px;
+      height: 12px;
+      background: #d0d6e0;
+      animation: cursorBlink 1s steps(1) infinite;
+    }
+    @keyframes labelSweep {
+      0% { background-position: 120% 50%; }
+      100% { background-position: -100% 50%; }
+    }
+    @keyframes cursorBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* 3. Micro scale-in popover reveal (scale 0.98 -> 1, opacity 0 -> 1) */
+    .pop-demo {
+      width: 128px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #161718;
+      font-size: 11.5px;
+      color: #d0d6e0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+      transform: scale(0.98);
+      transition: opacity 220ms var(--taste-ease), transform 220ms var(--taste-ease);
+    }
+    .pop-demo.is-open {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .kbd {
+      font-family: var(--taste-mono);
+      font-size: 10px;
+      padding: 1px 4px;
+      border-radius: 3px;
+      border: 1px solid var(--taste-line);
+      color: #8a8f98;
+    }
+
+    .paused .dot,
+    .paused .sheen-text,
+    .paused .cursor {
+      animation-play-state: paused;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .dot { animation: none; opacity: 0.72; }
+      .sheen-text { animation: none; background: none; color: #d0d6e0; }
+      .cursor { animation: none; opacity: 1; }
+      .pop-demo { transition: none; opacity: 1; transform: scale(1); }
+      .pause { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="bar">
+      <span class="caption">Calm loop of active runtime indicators measured on page</span>
+      <button class="pause" type="button">Pause</button>
+    </div>
+    <div class="trio">
+      <div class="tile">
+        <div class="stage">
+          <div class="dot-grid" aria-label="Stepped 5 by 3 dot matrix indicator">
+            <span class="dot" style="--d:0"></span><span class="dot" style="--d:1"></span><span class="dot" style="--d:2"></span><span class="dot" style="--d:1"></span><span class="dot" style="--d:0"></span>
+            <span class="dot" style="--d:1"></span><span class="dot" style="--d:2"></span><span class="dot" style="--d:3"></span><span class="dot" style="--d:2"></span><span class="dot" style="--d:1"></span>
+            <span class="dot" style="--d:2"></span><span class="dot" style="--d:3"></span><span class="dot" style="--d:4"></span><span class="dot" style="--d:3"></span><span class="dot" style="--d:2"></span>
+          </div>
+        </div>
+        <div>
+          <div class="tile-meta">Dot-matrix pulse</div>
+          <div class="tile-sub">Agent activity grid</div>
+        </div>
+      </div>
+
+      <div class="tile">
+        <div class="stage">
+          <span class="sheen-pill">
+            <span class="sheen-text">Checking diff</span>
+            <span class="cursor" aria-hidden="true"></span>
+          </span>
+        </div>
+        <div>
+          <div class="tile-meta">Agent label sheen</div>
+          <div class="tile-sub">Active tool status</div>
+        </div>
+      </div>
+
+      <div class="tile">
+        <div class="stage">
+          <div class="pop-demo is-open">
+            <span>Quick jump</span>
+            <span class="kbd">⌘K</span>
+          </div>
+        </div>
+        <div>
+          <div class="tile-meta">Micro scale-in</div>
+          <div class="tile-sub">Command bar reveal</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('motion', (root) => {
+    const wrap = root.querySelector('.wrap')
+    const btn = root.querySelector('.pause')
+    const pop = root.querySelector('.pop-demo')
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      pop.classList.add('is-open')
+      btn.hidden = true
+      return
+    }
+    let paused = false
+    let open = true
+    const id = setInterval(() => {
+      if (paused) return
+      open = !open
+      pop.classList.toggle('is-open', open)
+    }, 1700)
+    btn.addEventListener('click', () => {
+      paused = !paused
+      wrap.classList.toggle('paused', paused)
+      btn.textContent = paused ? 'Play' : 'Pause'
+      if (paused) pop.classList.add('is-open')
+    })
+    return () => clearInterval(id)
+  })
+</script>
+
+<!-- 11. Application: original deployment policy & release gate card built purely from the taste -->
+<template id="application" data-name="Application · deployment policy and release gate card" data-w="600">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-sans);
+    }
+    .wrap {
+      padding: 28px;
+    }
+    .panel {
+      background: var(--taste-surface);
+      border: 1px solid var(--taste-line);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .head {
+      padding: 18px 20px 16px;
+      border-bottom: 1px solid var(--taste-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .title-col h2 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 510;
+      letter-spacing: -0.012em;
+      color: var(--taste-ink);
+    }
+    .status-line {
+      margin-top: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--taste-ink-soft);
+      font-variant-numeric: tabular-nums;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #27a644;
+    }
+    .segments {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 9999px;
+      background: #08090a;
+      border: 1px solid var(--taste-line);
+    }
+    .seg {
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 9999px;
+      border: 0;
+      background: transparent;
+      color: var(--taste-ink-soft);
+      font-family: var(--taste-sans);
+      font-size: 12px;
+      font-weight: 400;
+      cursor: pointer;
+      transition: background-color 120ms var(--taste-ease), color 120ms var(--taste-ease);
+    }
+    .seg:hover {
+      color: #d0d6e0;
+    }
+    .seg[aria-pressed="true"] {
+      background: #1d1d1e;
+      color: var(--taste-ink);
+      font-weight: 510;
+    }
+
+    .rule-row {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--taste-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      transition: background-color 100ms var(--taste-ease);
+    }
+    .rule-row:hover {
+      background: rgba(255, 255, 255, 0.015);
+    }
+    .rule-title {
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 510;
+      letter-spacing: -0.01em;
+      color: #d0d6e0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rule-desc {
+      margin-top: 3px;
+      font-size: 12.5px;
+      line-height: 18px;
+      color: var(--taste-ink-soft);
+    }
+    .chip {
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      line-height: 15px;
+      color: #d0d6e0;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--taste-line);
+      border-radius: 4px;
+      padding: 1px 5px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      border: 1px solid var(--taste-line);
+      background: rgba(255, 255, 255, 0.02);
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--taste-ink-soft);
+    }
+    .badge i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .switch {
+      flex-shrink: 0;
+      width: 34px;
+      height: 20px;
+      padding: 2px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #161718;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      transition: background-color 120ms var(--taste-ease), border-color 120ms var(--taste-ease);
+    }
+    .switch span {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #8a8f98;
+      transition: transform 140ms var(--taste-ease), background-color 120ms var(--taste-ease);
+    }
+    .switch[aria-checked="true"] {
+      background: rgba(94, 106, 210, 0.28);
+      border-color: rgba(94, 106, 210, 0.72);
+    }
+    .switch[aria-checked="true"] span {
+      transform: translateX(14px);
+      background: #f7f8f8;
+    }
+
+    .foot {
+      padding: 13px 20px;
+      background: rgba(255, 255, 255, 0.01);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .stamp {
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      color: #62666d;
+      font-variant-numeric: tabular-nums;
+    }
+    .actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-secondary {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--taste-radius);
+      border: 1px solid var(--taste-line);
+      background: #161718;
+      color: #d0d6e0;
+      font-family: var(--taste-sans);
+      font-size: 12.5px;
+      font-weight: 510;
+      cursor: pointer;
+      transition: background-color 120ms var(--taste-ease), color 120ms var(--taste-ease);
+    }
+    .btn-secondary:hover {
+      background: #1e2022;
+      color: var(--taste-ink);
+    }
+    .btn-primary {
+      height: 30px;
+      padding: 0 13px;
+      border-radius: 9999px;
+      border: 1px solid #e5e5e6;
+      background: #e5e5e6;
+      color: #08090a;
+      font-family: var(--taste-sans);
+      font-size: 12.5px;
+      font-weight: 510;
+      cursor: pointer;
+      transition: background-color 120ms var(--taste-ease), transform 120ms var(--taste-ease);
+    }
+    .btn-primary:hover {
+      background: #ffffff;
+    }
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+    button:focus-visible {
+      outline: 2px solid var(--taste-accent);
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .seg, .rule-row, .switch, .switch span, .btn-secondary, .btn-primary { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="panel">
+      <div class="head">
+        <div class="title-col">
+          <h2>Release gates</h2>
+          <div class="status-line">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-copy">Production · 2 of 3 checks enforced</span>
+          </div>
+        </div>
+        <div class="segments" role="group" aria-label="Target environment">
+          <button class="seg" type="button" aria-pressed="true" data-env="Production">Production</button>
+          <button class="seg" type="button" aria-pressed="false" data-env="Staging">Staging</button>
+          <button class="seg" type="button" aria-pressed="false" data-env="Preview">Preview</button>
+        </div>
+      </div>
+
+      <div class="rule-row">
+        <div>
+          <div class="rule-title">
+            Verify deterministic artifact hash
+            <span class="badge"><i style="background:#27a644"></i>Required</span>
+          </div>
+          <div class="rule-desc">Match signed build digest before routing edge traffic.</div>
+        </div>
+        <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Verify deterministic artifact hash"><span></span></button>
+      </div>
+
+      <div class="rule-row">
+        <div>
+          <div class="rule-title">
+            Hold rollout on latency regression
+            <span class="chip">p99 &gt; 140ms</span>
+          </div>
+          <div class="rule-desc">Pause canary promotion if tail response crosses budget.</div>
+        </div>
+        <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Hold rollout on latency regression"><span></span></button>
+      </div>
+
+      <div class="rule-row">
+        <div>
+          <div class="rule-title">
+            Auto-revert on error spike
+            <span class="badge"><i style="background:#f0bf00"></i>Canary</span>
+          </div>
+          <div class="rule-desc">Restore prior release snapshot when 5xx rate exceeds 0.4%.</div>
+        </div>
+        <button class="switch" type="button" role="switch" aria-checked="false" aria-label="Auto-revert on error spike"><span></span></button>
+      </div>
+
+      <div class="foot">
+        <span class="stamp">VERIFIED 14:08:22 UTC · SHA 9f3c2a</span>
+        <div class="actions">
+          <button class="btn-secondary" type="button">Dry run</button>
+          <button class="btn-primary" type="button">Save policy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('application', (root) => {
+    const segs = [...root.querySelectorAll('.seg')]
+    const switches = [...root.querySelectorAll('.switch')]
+    const status = root.querySelector('.status-copy')
+    let env = 'Production'
+    const update = () => {
+      const on = switches.filter((s) => s.getAttribute('aria-checked') === 'true').length
+      status.textContent = `${env} · ${on} of ${switches.length} checks enforced`
+    }
+    segs.forEach((b) =>
+      b.addEventListener('click', () => {
+        env = b.dataset.env
+        segs.forEach((s) => s.setAttribute('aria-pressed', String(s === b)))
+        update()
+      }),
+    )
+    switches.forEach((s) =>
+      s.addEventListener('click', () => {
+        const next = s.getAttribute('aria-checked') !== 'true'
+        s.setAttribute('aria-checked', String(next))
+        update()
+      }),
+    )
+  })
+</script>
+</body>
+</html>

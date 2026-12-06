@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Anthropic Research</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    --canvas: #ebe9e1;
+    --canvas-ink: #5e5d59;
+    --canvas-ink-strong: #141413;
+    --canvas-panel: rgba(250, 249, 245, .94);
+    --canvas-line: rgba(20, 20, 19, .11);
+  }
+  :root {
+    --taste-ground: #faf9f5;
+    --taste-surface: #f5f4ed;
+    --taste-ink: #141413;
+    --taste-ink-soft: #5e5d59;
+    --taste-line: #dedcd1;
+    --taste-accent: #d97757;
+    --taste-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --taste-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    --taste-radius: 8px;
+    --taste-ease: ease-out;
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · Anthropic Research
+Source:   https://www.anthropic.com/research · captured 2026-12-05 (source.png is the reference: not committed, remove it before sharing)
+Feels:    scholarly, warm-paper editorial; monochrome stone chrome framing vivid scientific collage plates and obsidian feature bands
+Rules:    - Warm stone chrome: #faf9f5 ground, #f5f4ed controls, #e8e6dc fills, #141413 ink and dark bands; 1px #dedcd1 borders
+          - Calm scale: 42px/1.12 at 600 hero, 21px/1.25 and 16px/1.30 at 700 headings, 13px/1.54 +0.01em body, 11px upper mono
+          - Strict radius hierarchy: 9999px nav and meta pills, 8px filters and steppers, 4px artwork plates; 0px drop shadows
+          - Editorial split: 36%/64% obsidian monograph band and asymmetric gallery plates on 12-col grid with 80px desktop margins
+          - Restrained motion: 200ms ease-out fill and color shifts, 150ms arrow reveal on hover, inverted #141413 open dropdowns
+Swaps:    Anthropic Sans → DM Sans (licensed proprietary); Anthropic Mono → IBM Plex Mono (licensed proprietary)
+Avoid:    cold #ffffff/#000000 neutrals, colored UI buttons, drop shadows, oversized 64px+ display type, radii above 8px on plates
+-->
+
+<template id="source" data-name="Source · anthropic.com/research, 1440×900" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .shot { display: block; width: 100%; height: auto; border-radius: 4px; border: 1px solid var(--taste-line); }
+    .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 12px; font-size: 12px; line-height: 18px; color: var(--taste-ink-soft); }
+    .mono { font-family: var(--taste-mono); font-size: 11px; letter-spacing: 0.018em; text-transform: uppercase; color: #87867f; }
+  </style>
+  <div class="wrap">
+    <img class="shot" src="source.png" alt="Captured desktop reference screenshot of anthropic.com/research at 1440 by 900 pixels">
+    <div class="meta">
+      <span>anthropic.com/research · desktop first screen</span>
+      <span class="mono">1440 × 900 · 2026-12-05</span>
+    </div>
+  </div>
+</template>
+
+<template id="palette" data-name="Palette · warm stone ground, obsidian band and print pigments" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 400 13px/20px var(--taste-sans); letter-spacing: 0.01em; }
+    .wrap { padding: 28px; }
+    .strip { display: flex; height: 112px; border-radius: 4px; overflow: hidden; border: 1px solid var(--taste-line); }
+    .keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 14px; margin-top: 20px; }
+    .key i { display: block; width: 16px; height: 16px; border-radius: 4px; margin-bottom: 8px; border: 1px solid rgba(20, 20, 19, .14); }
+    .hex { font-family: var(--taste-mono); font-size: 12px; line-height: 16px; color: var(--taste-ink); }
+    .role { font-size: 12px; line-height: 17px; color: var(--taste-ink-soft); margin-top: 2px; }
+    .plates { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--taste-line); }
+    .plates-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+    .plates-label { font-family: var(--taste-mono); font-size: 11px; line-height: 16px; letter-spacing: 0.018em; text-transform: uppercase; color: #87867f; }
+    .plates-note { font-size: 12px; color: var(--taste-ink-soft); }
+    .plate-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .plate-chip { display: grid; gap: 6px; }
+    .plate-chip b { display: block; height: 28px; border-radius: 4px; border: 1px solid rgba(20, 20, 19, .08); }
+    .plate-chip span { font-family: var(--taste-mono); font-size: 11px; line-height: 14px; color: var(--taste-ink-soft); }
+  </style>
+  <div class="wrap">
+    <div class="strip" role="img" aria-label="Proportional palette strip of warm stone grounds and obsidian feature band">
+      <div style="flex:52;background:#faf9f5"></div>
+      <div style="flex:22;background:#e8e6dc"></div>
+      <div style="flex:15;background:#141413"></div>
+      <div style="flex:4;background:#f5f4ed"></div>
+      <div style="flex:3;background:#dedcd1"></div>
+      <div style="flex:2;background:#5e5d59"></div>
+      <div style="flex:1;background:#87867f"></div>
+      <div style="flex:1;background:#262624"></div>
+    </div>
+    <div class="keys">
+      <div class="key"><i style="background:#faf9f5"></i><div class="hex">#faf9f5</div><div class="role">ground · page 52%</div></div>
+      <div class="key"><i style="background:#e8e6dc"></i><div class="hex">#e8e6dc</div><div class="role">stone · pills 22%</div></div>
+      <div class="key"><i style="background:#141413"></i><div class="hex">#141413</div><div class="role">obsidian · ink 15%</div></div>
+      <div class="key"><i style="background:#f5f4ed"></i><div class="hex">#f5f4ed</div><div class="role">paper · controls 4%</div></div>
+      <div class="key"><i style="background:#dedcd1"></i><div class="hex">#dedcd1</div><div class="role">hairline · rules 3%</div></div>
+      <div class="key"><i style="background:#5e5d59"></i><div class="hex">#5e5d59</div><div class="role">body ink · copy 2%</div></div>
+      <div class="key"><i style="background:#87867f"></i><div class="hex">#87867f</div><div class="role">muted · dates 1%</div></div>
+      <div class="key"><i style="background:#262624"></i><div class="hex">#262624</div><div class="role">dark control · 1%</div></div>
+    </div>
+    <div class="plates">
+      <div class="plates-head">
+        <span class="plates-label">Print plate pigments</span>
+        <span class="plates-note">Used strictly inside collage plates, never UI buttons</span>
+      </div>
+      <div class="plate-strip">
+        <div class="plate-chip"><b style="background:#d97757"></b><span>#d97757</span></div>
+        <div class="plate-chip"><b style="background:#6a9bcc"></b><span>#6a9bcc</span></div>
+        <div class="plate-chip"><b style="background:#788c5d"></b><span>#788c5d</span></div>
+        <div class="plate-chip"><b style="background:#bcd1ca"></b><span>#bcd1ca</span></div>
+        <div class="plate-chip"><b style="background:#cbcadb"></b><span>#cbcadb</span></div>
+        <div class="plate-chip"><b style="background:#c46686"></b><span>#c46686</span></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="fonts" data-name="Fonts · warm grotesque sans and archive mono" data-w="580">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; display: grid; gap: 28px; }
+    .specimen { display: grid; grid-template-columns: auto 1fr; gap: 8px 24px; align-items: end; }
+    .specimen + .specimen { padding-top: 24px; border-top: 1px solid var(--taste-line); }
+    .aa { font-size: 96px; line-height: 0.84; letter-spacing: -0.03em; font-weight: 600; color: var(--taste-ink); }
+    .aa.mono { font-family: var(--taste-mono); font-weight: 400; font-size: 80px; letter-spacing: -0.04em; }
+    .set { font-size: 14px; line-height: 21px; letter-spacing: 0.01em; color: var(--taste-ink-soft); word-break: break-word; }
+    .set.mono { font-family: var(--taste-mono); font-size: 12.5px; line-height: 20px; text-transform: uppercase; letter-spacing: 0.02em; }
+    .weights { grid-column: 1 / -1; margin-top: 16px; border-top: 1px solid var(--taste-line); }
+    .weights div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--taste-line); font-size: 19px; line-height: 24px; }
+    .weights .m-row { font-family: var(--taste-mono); font-size: 14px; text-transform: uppercase; letter-spacing: 0.018em; }
+    .weights span { font-family: var(--taste-sans); font-size: 12px; font-weight: 400; letter-spacing: 0.01em; text-transform: none; color: var(--taste-ink-soft); white-space: nowrap; }
+    .swap { grid-column: 1 / -1; margin-top: 6px; font-size: 12px; line-height: 18px; color: #87867f; }
+    .swap strong { color: var(--taste-ink); font-weight: 500; }
+  </style>
+  <div class="wrap">
+    <div class="specimen">
+      <div class="aa">Aa</div>
+      <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 · — / ( )</div>
+      <div class="weights">
+        <div style="font-weight:700">Observing lattice dynamics <span>700 · headings & card titles</span></div>
+        <div style="font-weight:600">Observing lattice dynamics <span>600 · hero statement</span></div>
+        <div style="font-weight:400">Observing lattice dynamics <span>400 · body, nav & metadata</span></div>
+      </div>
+      <div class="swap"><strong>DM Sans</strong> ← swap for licensed Anthropic Sans (neo-grotesque with open apertures)</div>
+    </div>
+    <div class="specimen">
+      <div class="aa mono">01</div>
+      <div class="set mono">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>0123456789 / · —</div>
+      <div class="weights">
+        <div class="m-row" style="font-weight:400">184 Monographs · 01 / 07 <span>400 · upper counts & steppers</span></div>
+      </div>
+      <div class="swap"><strong>IBM Plex Mono</strong> ← swap for licensed Anthropic Mono (tabular archival indices)</div>
+    </div>
+  </div>
+</template>
+
+<template id="type-scale" data-name="Type scale · calm 42px statement down to 11px index" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .row { display: grid; grid-template-columns: 1fr 264px; align-items: baseline; gap: 24px; padding: 16px 28px; border-top: 1px solid var(--taste-line); }
+    .row:first-child { border-top: 0; padding-top: 28px; }
+    .row:last-child { padding-bottom: 28px; }
+    .label { font-family: var(--taste-mono); font-size: 11px; line-height: 16px; letter-spacing: 0.012em; color: #87867f; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .dark-chip { display: inline-block; background: var(--taste-ink); color: #b0aea5; padding: 10px 14px; border-radius: 4px; }
+  </style>
+  <div class="row">
+    <span style="font: 600 42.35px/1.12 var(--taste-sans); letter-spacing: 0">Field teams map dynamical systems from first principles.</span>
+    <span class="label">display · 600 · 42.4/47.4 · 0</span>
+  </div>
+  <div class="row">
+    <span style="font: 700 21.37px/1.25 var(--taste-sans); letter-spacing: 0">Continuum Mechanics</span>
+    <span class="label">heading · 700 · 21.4/26.7 · 0</span>
+  </div>
+  <div class="row">
+    <span style="font: 700 16.37px/1.30 var(--taste-sans); letter-spacing: 0">Bounding phase shifts in coupled lattice flows</span>
+    <span class="label">card title · 700 · 16.4/21.3 · 0</span>
+  </div>
+  <div class="row">
+    <span class="dark-chip" style="font: 400 14.69px/1.50 var(--taste-sans); letter-spacing: 0">Analytical solvers resolve two stability bounds for nonlinear wave transport across stratified media.</span>
+    <span class="label">lead dark · 400 · 14.7/22.0 · 0</span>
+  </div>
+  <div class="row">
+    <span style="font: 400 13px/1.54 var(--taste-sans); letter-spacing: 0.010em; color: var(--taste-ink-soft)">Published quarterly by independent investigators across five collaborating laboratories.</span>
+    <span class="label">body · 400 · 13/20 · +0.010em</span>
+  </div>
+  <div class="row">
+    <span style="font: 400 13px/1.54 var(--taste-mono); letter-spacing: 0.010em; text-transform: uppercase"><span style="color:var(--taste-ink)">184</span> <span style="color:#87867f;margin-left:8px">Monographs</span></span>
+    <span class="label">mono index · 400 · 13/20 · +0.01em</span>
+  </div>
+  <div class="row">
+    <span style="font: 400 11px/1.50 var(--taste-mono); letter-spacing: 0.018em; text-transform: uppercase; color: var(--taste-ink-soft)">01 / 07</span>
+    <span class="label">mono micro · 400 · 11/16.5 · +0.018em</span>
+  </div>
+</template>
+
+<template id="signature" data-name="Signature · parchment statement over obsidian monograph split" data-w="960">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .upper { padding: 48px 44px 36px; }
+    h1 { margin: 0 0 40px; max-width: 872px; font-size: 42.35px; line-height: 1.12; font-weight: 600; letter-spacing: 0; color: var(--taste-ink); }
+    .teams { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+    .team { display: block; padding-top: 20px; border-top: 1px solid var(--taste-line); text-decoration: none; color: inherit; }
+    .team-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .team-icon { flex: none; width: 34px; height: 34px; color: var(--taste-ink); }
+    .team-title { font-size: 21.37px; line-height: 1.25; font-weight: 700; color: var(--taste-ink); display: inline-flex; align-items: center; gap: 6px; }
+    .team-arrow { display: inline-flex; align-items: center; opacity: 0; transform: translateX(-4px); transition: opacity 150ms var(--taste-ease), transform 150ms var(--taste-ease); }
+    .team:hover .team-arrow, .team:focus-visible .team-arrow { opacity: 1; transform: translateX(0); }
+    .team-count { font-size: 13px; line-height: 1.54; letter-spacing: 0.01em; color: var(--taste-ink-soft); margin-top: 2px; }
+    .team-desc { margin: 0; font-size: 13px; line-height: 1.54; letter-spacing: 0.01em; color: var(--taste-ink-soft); }
+    .team:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 6px; border-radius: 4px; }
+    .stepper { display: flex; justify-content: center; align-items: center; gap: 18px; margin-top: 32px; }
+    .step-btn { width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--taste-radius); border: 1px solid var(--taste-line); background: var(--taste-surface); color: var(--taste-ink); cursor: pointer; transition: background-color 200ms ease, border-color 200ms ease; }
+    .step-btn:hover { background: #e8e6dc; border-color: #d1cfc5; }
+    .step-btn:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    .counter { font-family: var(--taste-mono); font-size: 11px; line-height: 1.5; letter-spacing: 0.018em; color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; min-width: 48px; text-align: center; }
+
+    .split { display: grid; grid-template-columns: 36% 64%; min-height: 416px; background: var(--taste-ink); color: var(--taste-ground); }
+    .split-copy { padding: 44px 36px 40px 44px; display: flex; flex-direction: column; justify-content: space-between; gap: 28px; }
+    .meta-row { display: flex; align-items: center; gap: 10px; font-size: 13px; line-height: 1.54; letter-spacing: 0.01em; color: #87867f; margin-bottom: 16px; }
+    .dots-pill { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 18px; border-radius: 9999px; background: #30302e; color: #b0aea5; }
+    .split h2 { margin: 0 0 16px; font-size: 21.37px; line-height: 1.25; font-weight: 700; color: var(--taste-ground); }
+    .split p { margin: 0; font-size: 14.69px; line-height: 1.5; color: #b0aea5; }
+    .dark-stepper { display: flex; align-items: center; gap: 16px; }
+    .dark-btn { width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--taste-radius); border: 1px solid #3d3d3a; background: #262624; color: var(--taste-ground); cursor: pointer; transition: background-color 200ms ease, border-color 200ms ease; }
+    .dark-btn:hover { background: #30302e; border-color: #5e5d59; }
+    .dark-btn:focus-visible { outline: 2px solid var(--taste-ground); outline-offset: 2px; }
+    .dark-counter { font-family: var(--taste-mono); font-size: 11px; line-height: 1.5; letter-spacing: 0.018em; color: #87867f; font-variant-numeric: tabular-nums; min-width: 48px; text-align: center; }
+    .art-pane { position: relative; overflow: hidden; background: #1c2836; }
+    .art-canvas { display: block; width: 100%; height: 100%; }
+    @media (prefers-reduced-motion: reduce) {
+      .team-arrow, .step-btn, .dark-btn { transition: none; }
+    }
+  </style>
+  <div class="upper">
+    <h1>Our research groups probe physical limits, verify formal proofs, and publish open data.</h1>
+    <div class="teams">
+      <a class="team" href="#fluid-dynamics">
+        <div class="team-head">
+          <svg class="team-icon" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
+            <circle cx="18" cy="18" r="2.2"/><circle cx="11" cy="12" r="2"/><circle cx="25" cy="12" r="2"/>
+            <circle cx="11" cy="24" r="2"/><circle cx="25" cy="24" r="2"/><circle cx="18" cy="7" r="2.1"/>
+            <circle cx="18" cy="29" r="2.1"/><circle cx="7" cy="18" r="1.8"/><circle cx="29" cy="18" r="1.8"/>
+            <circle cx="14.5" cy="14.8" r="1.5"/><circle cx="21.5" cy="14.8" r="1.5"/>
+            <circle cx="14.5" cy="21.2" r="1.5"/><circle cx="21.5" cy="21.2" r="1.5"/>
+            <circle cx="14" cy="9.2" r="1.4"/><circle cx="22" cy="9.2" r="1.4"/>
+            <circle cx="14" cy="26.8" r="1.4"/><circle cx="22" cy="26.8" r="1.4"/>
+          </svg>
+          <div>
+            <div class="team-title">Fluid Dynamics<span class="team-arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8 H13 M9 4 L13 8 L9 12"/></svg></span></div>
+            <div class="team-count">48 papers</div>
+          </div>
+        </div>
+        <p class="team-desc">Measures turbulence cascades and boundary instabilities across high-Reynolds laboratory channels.</p>
+      </a>
+      <a class="team" href="#formal-proofs">
+        <div class="team-head">
+          <svg class="team-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="7" x2="10" y2="18"/><line x1="18" y1="7" x2="26" y2="18"/>
+            <line x1="10" y1="18" x2="7" y2="28"/><line x1="10" y1="18" x2="15" y2="28"/>
+            <line x1="26" y1="18" x2="21" y2="28"/><line x1="26" y1="18" x2="29" y2="28"/>
+            <circle cx="18" cy="7" r="2.4" fill="currentColor"/><circle cx="10" cy="18" r="2.2" fill="currentColor"/>
+            <circle cx="26" cy="18" r="2.2" fill="currentColor"/><circle cx="7" cy="28" r="2" fill="currentColor"/>
+            <circle cx="15" cy="28" r="2" fill="currentColor"/><circle cx="21" cy="28" r="2" fill="currentColor"/>
+            <circle cx="29" cy="28" r="2" fill="currentColor"/>
+          </svg>
+          <div>
+            <div class="team-title">Formal Proofs<span class="team-arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8 H13 M9 4 L13 8 L9 12"/></svg></span></div>
+            <div class="team-count">31 papers</div>
+          </div>
+        </div>
+        <p class="team-desc">Builds machine-checked verification kernels for numerical PDE solvers and symbolic integrators.</p>
+      </a>
+      <a class="team" href="#biophysics">
+        <div class="team-head">
+          <svg class="team-icon" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
+            <circle cx="18" cy="7" r="2.2"/><circle cx="25.5" cy="10" r="2.1"/><circle cx="29" cy="17.5" r="2.2"/>
+            <circle cx="26" cy="25" r="2.1"/><circle cx="18.5" cy="29" r="2.2"/><circle cx="10.5" cy="25.5" r="2.1"/>
+            <circle cx="7" cy="18" r="2.2"/><circle cx="10" cy="10.5" r="2.1"/>
+            <circle cx="18" cy="13.5" r="1.5"/><circle cx="22.5" cy="18" r="1.5"/>
+            <circle cx="18" cy="22.5" r="1.5"/><circle cx="13.5" cy="18" r="1.5"/>
+          </svg>
+          <div>
+            <div class="team-title">Biophysics<span class="team-arrow" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8 H13 M9 4 L13 8 L9 12"/></svg></span></div>
+            <div class="team-count">27 papers</div>
+          </div>
+        </div>
+        <p class="team-desc">Maps folding pathways and structural assemblies inside cellular macromolecular complexes.</p>
+      </a>
+    </div>
+    <div class="stepper" aria-label="Research groups pagination">
+      <button class="step-btn" type="button" aria-label="Previous group">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8 H3 M7 4 L3 8 L7 12"/></svg>
+      </button>
+      <span class="counter">01 / 06</span>
+      <button class="step-btn" type="button" aria-label="Next group">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8 H13 M9 4 L13 8 L9 12"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="split">
+    <div class="split-copy">
+      <div>
+        <div class="meta-row">
+          <span class="dots-pill" aria-hidden="true"><svg width="14" height="6" viewBox="0 0 14 6" fill="currentColor"><circle cx="2.5" cy="3" r="1.15"/><circle cx="7" cy="3" r="1.15"/><circle cx="11.5" cy="3" r="1.15"/></svg></span>
+          <span class="js-cat">Physics</span>
+          <span class="js-date">Nov 14, 2026</span>
+        </div>
+        <h2 class="js-title">Exact bounds on vortex reconnection in turbulent superfluids</h2>
+        <p class="js-body">Analytical solvers establish two stability criteria for quantized filaments near critical viscosity thresholds and open questions in quantum transport.</p>
+      </div>
+      <div class="dark-stepper">
+        <button class="dark-btn js-prev" type="button" aria-label="Previous monograph">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8 H3 M7 4 L3 8 L7 12"/></svg>
+        </button>
+        <span class="dark-counter js-count">01 / 04</span>
+        <button class="dark-btn js-next" type="button" aria-label="Next monograph">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8 H13 M9 4 L13 8 L9 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="art-pane">
+      <canvas class="art-canvas" role="img" aria-label="Marbled mineral paper collage in cobalt and raw sienna with a feathered obsidian void eclipse"></canvas>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('signature', (root) => {
+    const slides = [
+      {
+        cat: 'Physics',
+        date: 'Nov 14, 2026',
+        title: 'Exact bounds on vortex reconnection in turbulent superfluids',
+        body: 'Analytical solvers establish two stability criteria for quantized filaments near critical viscosity thresholds and open questions in quantum transport.',
+        mode: 0
+      },
+      {
+        cat: 'Materials',
+        date: 'Oct 29, 2026',
+        title: 'Thermal invariance across layered ceramic phase boundaries',
+        body: 'High-resolution calorimetry isolates lattice scattering modes that govern heat retention under cyclic pressure shifts.',
+        mode: 1
+      },
+      {
+        cat: 'Formal Proofs',
+        date: 'Oct 12, 2026',
+        title: 'Certified error envelopes for symplectic orbital integrators',
+        body: 'A compact proof kernel bounds long-horizon energy drift across million-step Hamiltonian trajectories.',
+        mode: 2
+      },
+      {
+        cat: 'Biophysics',
+        date: 'Sep 28, 2026',
+        title: 'Acoustic imaging of membrane curvature in live vesicles',
+        body: 'Sub-millisecond scatter reconstructions expose elastic ripple states before bilayer fusion begins.',
+        mode: 3
+      }
+    ]
+    let idx = 0
+    const canvas = root.querySelector('.art-canvas')
+    const catEl = root.querySelector('.js-cat')
+    const dateEl = root.querySelector('.js-date')
+    const titleEl = root.querySelector('.js-title')
+    const bodyEl = root.querySelector('.js-body')
+    const countEl = root.querySelector('.js-count')
+
+    const hash = (x, y) => {
+      const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123
+      return n - Math.floor(n)
+    }
+
+    function drawPlate(mode) {
+      const w = canvas.clientWidth || 614
+      const h = canvas.clientHeight || 416
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const pw = Math.max(1, Math.round(w * dpr))
+      const ph = Math.max(1, Math.round(h * dpr))
+      if (canvas.width !== pw || canvas.height !== ph) {
+        canvas.width = pw
+        canvas.height = ph
+      }
+      const ctx = canvas.getContext('2d')
+      const rw = Math.round(w)
+      const rh = Math.round(h)
+      const off = document.createElement('canvas')
+      off.width = rw
+      off.height = rh
+      const ox = off.getContext('2d')
+      const img = ox.createImageData(rw, rh)
+      const data = img.data
+
+      const cx = rw * 0.56
+      const cy = rh * 0.55
+      const seamY = rh * 0.69
+      const coreR = Math.min(rw, rh) * 0.37
+
+      const palettes = [
+        {
+          top: [[26, 66, 126], [224, 166, 98], [234, 227, 213], [86, 102, 120], [18, 30, 50]],
+          bot: [[154, 104, 64], [210, 196, 176], [108, 118, 124], [78, 54, 38], [228, 220, 206]]
+        },
+        {
+          top: [[95, 128, 104], [217, 119, 87], [236, 232, 222], [58, 76, 68], [188, 209, 202]],
+          bot: [[196, 102, 134], [226, 218, 206], [106, 155, 204], [52, 52, 48], [210, 198, 184]]
+        },
+        {
+          top: [[106, 155, 204], [203, 202, 219], [240, 236, 226], [36, 60, 96], [158, 146, 132]],
+          bot: [[120, 140, 93], [227, 218, 204], [74, 96, 78], [46, 54, 48], [217, 119, 87]]
+        },
+        {
+          top: [[176, 98, 74], [232, 224, 210], [88, 116, 142], [44, 52, 62], [210, 174, 122]],
+          bot: [[70, 98, 124], [218, 212, 202], [148, 110, 82], [38, 42, 46], [186, 196, 188]]
+        }
+      ]
+      const pal = palettes[mode % palettes.length]
+
+      const mixCol = (stops, t) => {
+        const u = Math.max(0, Math.min(0.9999, t)) * (stops.length - 1)
+        const i = Math.floor(u)
+        const f = u - i
+        const s = f * f * (3 - 2 * f)
+        const a = stops[i]
+        const b = stops[i + 1]
+        return [
+          a[0] + (b[0] - a[0]) * s,
+          a[1] + (b[1] - a[1]) * s,
+          a[2] + (b[2] - a[2]) * s
+        ]
+      }
+
+      for (let y = 0; y < rh; y++) {
+        const lower = y > seamY
+        const stops = lower ? pal.bot : pal.top
+        for (let x = 0; x < rw; x++) {
+          const dx = x - cx
+          const dy = y - cy
+          const dist = Math.hypot(dx, dy)
+          const ang = Math.atan2(dy, dx)
+
+          // Multi-octave folded ebru marbling concentric around the eclipse
+          const nx = (x / rw) * 5.2 + (lower ? 0.85 : 0)
+          const ny = (y / rh) * 4.4 + (lower ? -0.45 : 0)
+          const swirl = Math.exp(-Math.pow(dist / (coreR * 2.15), 1.4)) * 3.4
+          const wx1 = nx + 0.62 * Math.sin(ny * 2.6 + ang * 1.0 + swirl + mode)
+          const wy1 = ny + 0.62 * Math.cos(nx * 2.4 - ang * 1.0 - swirl + mode * 0.7)
+          const wx2 = wx1 + 0.34 * Math.sin(wy1 * 5.4 - wx1 * 3.1)
+          const wy2 = wy1 + 0.34 * Math.cos(wx1 * 5.1 + wy1 * 3.4)
+          const ring = Math.sin(dist * 0.088 + wx2 * 2.9 + Math.sin(wy2 * 4.2) * 1.55)
+          const filament = Math.abs(Math.sin(wx2 * 5.6 - wy2 * 4.9 + ring * 2.2))
+          const t = 0.5 + 0.32 * ring + 0.22 * (filament * 2 - 1)
+
+          let [r, g, b] = mixCol(stops, t)
+
+          // Fine archival print paper grain
+          const grain = (hash(x, y) - 0.5) * 18
+          r += grain; g += grain; b += grain
+
+          // Crisp warm cream corona hugging the obsidian eclipse
+          const haloDist = Math.abs(dist - coreR * 1.03)
+          if (haloDist < coreR * 0.24) {
+            const hGlow = Math.pow(1 - haloDist / (coreR * 0.24), 2.1) * 0.62
+            r = r + (244 - r) * hGlow
+            g = g + (238 - g) * hGlow
+            b = b + (226 - b) * hGlow
+          }
+
+          // Velvety fine-stippled obsidian void core
+          const edgeNoise = (hash(x * 1.9, y * 1.9) - 0.5) * 18 + Math.sin(ang * 13 + dist * 0.14) * 2
+          const edge = (dist + edgeNoise - coreR) / 14
+          if (edge < 1) {
+            const mask = edge <= 0 ? 1 : 1 - edge * edge * (3 - 2 * edge)
+            r = r * (1 - mask) + 10 * mask
+            g = g * (1 - mask) + 10 * mask
+            b = b * (1 - mask) + 9 * mask
+          }
+
+          // Archival collage cut seam hairline
+          if (Math.abs(y - seamY) < 1 && dist > coreR * 1.01) {
+            r *= 0.86; g *= 0.86; b *= 0.86
+          }
+
+          const p = (y * rw + x) * 4
+          data[p] = Math.max(0, Math.min(255, r))
+          data[p + 1] = Math.max(0, Math.min(255, g))
+          data[p + 2] = Math.max(0, Math.min(255, b))
+          data[p + 3] = 255
+        }
+      }
+      ox.putImageData(img, 0, 0)
+      ctx.save()
+      ctx.scale(dpr, dpr)
+      ctx.drawImage(off, 0, 0, w, h)
+      ctx.restore()
+    }
+
+    function render() {
+      const s = slides[idx]
+      catEl.textContent = s.cat
+      dateEl.textContent = s.date
+      titleEl.textContent = s.title
+      bodyEl.textContent = s.body
+      countEl.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0')
+      drawPlate(s.mode)
+    }
+
+    const onPrev = () => { idx = (idx - 1 + slides.length) % slides.length; render() }
+    const onNext = () => { idx = (idx + 1) % slides.length; render() }
+    root.querySelector('.js-prev').addEventListener('click', onPrev)
+    root.querySelector('.js-next').addEventListener('click', onNext)
+
+    const ro = new ResizeObserver(() => drawPlate(slides[idx].mode))
+    ro.observe(canvas)
+    render()
+
+    return () => {
+      ro.disconnect()
+      root.querySelector('.js-prev').removeEventListener('click', onPrev)
+      root.querySelector('.js-next').removeEventListener('click', onNext)
+    }
+  })
+</script>
+
+<template id="navigation" data-name="Navigation · floating pill bar and inverted dropdown state" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px 32px 32px; }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .cluster { display: flex; align-items: center; gap: 6px; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 13px; border-radius: 9999px; border: 1px solid var(--taste-line); background: var(--taste-surface); color: var(--taste-ink); font: 400 13px/1 var(--taste-sans); letter-spacing: 0.01em; text-decoration: none; cursor: pointer; transition: background-color 200ms ease, color 200ms var(--taste-ease), border-color 200ms ease; }
+    .pill:hover { background: #e8e6dc; border-color: #d1cfc5; }
+    .pill.is-open { background: var(--taste-ink); border-color: var(--taste-ink); color: var(--taste-ground); }
+    .pill:focus-visible, .icon-btn:focus-visible, .menu-link:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    .chev { width: 10px; height: 10px; stroke: currentColor; stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .mark { font-size: 15px; font-weight: 700; letter-spacing: 0.14em; color: var(--taste-ink); white-space: nowrap; }
+    .mark span { display: inline-block; transform: skewX(-18deg); margin: 0 1px; }
+    .icon-btn { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--taste-line); background: var(--taste-surface); color: var(--taste-ink); cursor: pointer; transition: background-color 200ms ease; }
+    .icon-btn.round { border-radius: 9999px; }
+    .icon-btn.sq { border-radius: var(--taste-radius); }
+    .icon-btn:hover { background: #e8e6dc; }
+    .dropdown-anchor { position: relative; margin-top: 10px; padding-left: 80px; }
+    .dropdown { width: 268px; background: var(--taste-ground); border: 1px solid var(--taste-line); border-radius: 12px; padding: 8px; display: grid; gap: 2px; }
+    .menu-link { display: block; padding: 9px 12px; border-radius: var(--taste-radius); text-decoration: none; transition: background-color 150ms ease; }
+    .menu-link:hover { background: var(--taste-surface); }
+    .menu-title { font-size: 13px; line-height: 1.4; font-weight: 600; color: var(--taste-ink); }
+    .menu-sub { font-size: 12px; line-height: 1.45; color: var(--taste-ink-soft); margin-top: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      .pill, .icon-btn, .menu-link { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <nav class="bar" aria-label="Primary navigation example">
+      <div class="cluster">
+        <a class="pill" href="#journal">Journal</a>
+        <button class="pill is-open" type="button" aria-expanded="true">
+          <span>Research</span>
+          <svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 6.5 L5 3.5 L8 6.5"/></svg>
+        </button>
+        <button class="pill" type="button" aria-expanded="false">
+          <span>Charter</span>
+          <svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 L5 6.5 L8 3.5"/></svg>
+        </button>
+      </div>
+      <div class="mark">MERID<span>/</span>AN</div>
+      <div class="cluster">
+        <button class="pill" type="button" aria-expanded="false">
+          <span>Institute</span>
+          <svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 L5 6.5 L8 3.5"/></svg>
+        </button>
+        <button class="icon-btn round" type="button" aria-label="Search archive">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 L14 14" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="icon-btn sq" type="button" aria-label="Open directory">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 5 H13 M3 8 H13 M3 11 H9.5"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+    <div class="dropdown-anchor">
+      <div class="dropdown" role="menu">
+        <a class="menu-link" href="#overview" role="menuitem">
+          <div class="menu-title">Research overview</div>
+          <div class="menu-sub">Active laboratories, monographs, and open datasets</div>
+        </a>
+        <a class="menu-link" href="#benchmarks" role="menuitem">
+          <div class="menu-title">Verification suites</div>
+          <div class="menu-sub">Reproducible protocols and published error envelopes</div>
+        </a>
+        <a class="menu-link" href="#fellows" role="menuitem">
+          <div class="menu-title">Visiting fellows</div>
+          <div class="menu-sub">Annual collaborations and preprint seminars</div>
+        </a>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="buttons" data-name="Button · pills, steppers and dark-band actions across states" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .band { padding: 28px; }
+    .band.dark { background: var(--taste-ink); color: var(--taste-ground); }
+    .band-head { font-family: var(--taste-mono); font-size: 11px; line-height: 16px; letter-spacing: 0.018em; text-transform: uppercase; color: #87867f; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: 96px repeat(4, auto); justify-content: start; justify-items: start; gap: 14px 18px; align-items: center; }
+    .col-h { font-family: var(--taste-mono); font-size: 11px; color: #87867f; letter-spacing: 0.012em; }
+    .row-h { font-size: 12px; color: var(--taste-ink-soft); }
+    .dark .row-h { color: #b0aea5; }
+    button { font: 400 13px/1 var(--taste-sans); letter-spacing: 0.01em; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background-color 200ms ease, color 200ms var(--taste-ease), border-color 200ms ease, transform 150ms var(--taste-ease); }
+    .pill { height: 32px; padding: 0 14px; border-radius: 9999px; border: 1px solid var(--taste-line); background: var(--taste-surface); color: var(--taste-ink); }
+    .pill:hover, .pill.is-hover { background: #e8e6dc; border-color: #d1cfc5; }
+    .pill.is-open { background: var(--taste-ink); border-color: var(--taste-ink); color: var(--taste-ground); }
+    .ctrl { height: 32px; padding: 0 12px; border-radius: var(--taste-radius); border: 1px solid var(--taste-line); background: var(--taste-surface); color: var(--taste-ink); }
+    .ctrl:hover, .ctrl.is-hover { background: #e8e6dc; border-color: #d1cfc5; }
+    .ctrl:active, .ctrl.is-press { transform: scale(0.97); background: #e8e6dc; }
+    .step { width: 32px; height: 32px; padding: 0; border-radius: var(--taste-radius); border: 1px solid var(--taste-line); background: var(--taste-surface); color: var(--taste-ink); }
+    .step:hover, .step.is-hover { background: #e8e6dc; border-color: #d1cfc5; }
+    .step:active, .step.is-press { transform: scale(0.96); background: #dedcd1; }
+    .pill:focus-visible, .pill.is-focus, .ctrl:focus-visible, .ctrl.is-focus, .step:focus-visible, .step.is-focus { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+
+    .d-step { width: 32px; height: 32px; padding: 0; border-radius: var(--taste-radius); border: 1px solid #3d3d3a; background: #262624; color: var(--taste-ground); }
+    .d-step:hover, .d-step.is-hover { background: #30302e; border-color: #5e5d59; }
+    .d-step:active, .d-step.is-press { transform: scale(0.96); background: #3d3d3a; }
+    .d-step:focus-visible, .d-step.is-focus { outline: 2px solid var(--taste-ground); outline-offset: 2px; }
+    .d-pill { height: 22px; width: 32px; padding: 0; border-radius: 9999px; border: 1px solid transparent; background: #30302e; color: #b0aea5; }
+    .d-pill:hover, .d-pill.is-hover { background: #3d3d3a; color: var(--taste-ground); }
+    .d-pill:active, .d-pill.is-press { transform: scale(0.96); }
+    .d-pill:focus-visible, .d-pill.is-focus { outline: 2px solid var(--taste-ground); outline-offset: 2px; }
+    .chev { width: 10px; height: 10px; stroke: currentColor; stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    @media (prefers-reduced-motion: reduce) {
+      button { transition: none; }
+    }
+  </style>
+  <div class="band">
+    <div class="band-head">Light paper ground</div>
+    <div class="grid">
+      <span></span><span class="col-h">rest</span><span class="col-h">hover</span><span class="col-h">active / press</span><span class="col-h">focus</span>
+      <span class="row-h">Nav pill</span>
+      <button class="pill" type="button">Journal</button>
+      <button class="pill is-hover" type="button">Journal</button>
+      <button class="pill is-open" type="button"><span>Research</span><svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 6.5 L5 3.5 L8 6.5"/></svg></button>
+      <button class="pill is-focus" type="button">Journal</button>
+
+      <span class="row-h">Toolbar</span>
+      <button class="ctrl" type="button"><span>Filter</span><svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 L5 6.5 L8 3.5"/></svg></button>
+      <button class="ctrl is-hover" type="button"><span>Filter</span><svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 L5 6.5 L8 3.5"/></svg></button>
+      <button class="ctrl is-press" type="button"><span>Filter</span><svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 L5 6.5 L8 3.5"/></svg></button>
+      <button class="ctrl is-focus" type="button"><span>Filter</span><svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 L5 6.5 L8 3.5"/></svg></button>
+
+      <span class="row-h">Stepper</span>
+      <button class="step" type="button" aria-label="Next rest"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8 H13 M9 4 L13 8 L9 12"/></svg></button>
+      <button class="step is-hover" type="button" aria-label="Next hover"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8 H13 M9 4 L13 8 L9 12"/></svg></button>
+      <button class="step is-press" type="button" aria-label="Next press"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8 H13 M9 4 L13 8 L9 12"/></svg></button>
+      <button class="step is-focus" type="button" aria-label="Next focus"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8 H13 M9 4 L13 8 L9 12"/></svg></button>
+    </div>
+  </div>
+  <div class="band dark">
+    <div class="band-head">Obsidian feature band</div>
+    <div class="grid">
+      <span class="row-h">Dark step</span>
+      <button class="d-step" type="button" aria-label="Dark next rest"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8 H13 M9 4 L13 8 L9 12"/></svg></button>
+      <button class="d-step is-hover" type="button" aria-label="Dark next hover"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8 H13 M9 4 L13 8 L9 12"/></svg></button>
+      <button class="d-step is-press" type="button" aria-label="Dark next press"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8 H13 M9 4 L13 8 L9 12"/></svg></button>
+      <button class="d-step is-focus" type="button" aria-label="Dark next focus"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8 H13 M9 4 L13 8 L9 12"/></svg></button>
+
+      <span class="row-h">Meta pill</span>
+      <button class="d-pill" type="button" aria-label="Actions rest"><svg width="14" height="6" viewBox="0 0 14 6" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="3" r="1.15"/><circle cx="7" cy="3" r="1.15"/><circle cx="11.5" cy="3" r="1.15"/></svg></button>
+      <button class="d-pill is-hover" type="button" aria-label="Actions hover"><svg width="14" height="6" viewBox="0 0 14 6" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="3" r="1.15"/><circle cx="7" cy="3" r="1.15"/><circle cx="11.5" cy="3" r="1.15"/></svg></button>
+      <button class="d-pill is-press" type="button" aria-label="Actions press"><svg width="14" height="6" viewBox="0 0 14 6" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="3" r="1.15"/><circle cx="7" cy="3" r="1.15"/><circle cx="11.5" cy="3" r="1.15"/></svg></button>
+      <button class="d-pill is-focus" type="button" aria-label="Actions focus"><svg width="14" height="6" viewBox="0 0 14 6" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="3" r="1.15"/><circle cx="7" cy="3" r="1.15"/><circle cx="11.5" cy="3" r="1.15"/></svg></button>
+    </div>
+  </div>
+</template>
+
+<template id="team-card" data-name="Card · research group row with hover arrow reveal" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px 32px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+    .col-tag { font-family: var(--taste-mono); font-size: 11px; line-height: 16px; letter-spacing: 0.018em; text-transform: uppercase; color: #87867f; margin-bottom: 14px; }
+    .card { display: block; padding-top: 20px; border-top: 1px solid var(--taste-line); text-decoration: none; color: inherit; }
+    .card:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 6px; border-radius: 4px; }
+    .head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
+    .glyph { flex: none; width: 36px; height: 36px; color: var(--taste-ink); }
+    .title { font-size: 21.37px; line-height: 1.25; font-weight: 700; color: var(--taste-ink); display: inline-flex; align-items: center; gap: 7px; }
+    .arrow { display: inline-flex; align-items: center; opacity: 0; transform: translateX(-4px); transition: opacity 150ms var(--taste-ease), transform 150ms var(--taste-ease); }
+    .card:hover .arrow, .card.is-hover .arrow, .card:focus-visible .arrow { opacity: 1; transform: translateX(0); }
+    .count { font-size: 13px; line-height: 1.54; letter-spacing: 0.01em; color: var(--taste-ink-soft); margin-top: 2px; }
+    .desc { margin: 0; font-size: 13px; line-height: 1.54; letter-spacing: 0.01em; color: var(--taste-ink-soft); }
+    @media (prefers-reduced-motion: reduce) {
+      .arrow { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div>
+      <div class="col-tag">Rest state</div>
+      <a class="card" href="#atmospherics">
+        <div class="head">
+          <svg class="glyph" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
+            <circle cx="12" cy="9" r="1.8"/><circle cx="18" cy="8" r="1.9"/><circle cx="24" cy="9" r="1.8"/>
+            <circle cx="8" cy="14" r="1.7"/><circle cx="14" cy="14" r="2.1"/><circle cx="22" cy="14" r="2.1"/><circle cx="28" cy="14" r="1.7"/>
+            <circle cx="7" cy="20" r="1.8"/><circle cx="13" cy="20" r="2.2"/><circle cx="19" cy="20" r="2.2"/><circle cx="25" cy="20" r="2.2"/><circle cx="29.5" cy="20" r="1.5"/>
+            <circle cx="10" cy="25.5" r="1.8"/><circle cx="16" cy="26" r="2.0"/><circle cx="22" cy="26" r="2.0"/><circle cx="27" cy="25.5" r="1.7"/>
+            <circle cx="15" cy="30" r="1.5"/><circle cx="21" cy="30" r="1.5"/>
+          </svg>
+          <div>
+            <div class="title">Atmospherics<span class="arrow" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8 H13 M9 4 L13 8 L9 12"/></svg></span></div>
+            <div class="count">34 papers</div>
+          </div>
+        </div>
+        <p class="desc">Models radiative transfer, cloud microphysics, and decadal ocean-atmosphere coupling at kilometer resolution.</p>
+      </a>
+    </div>
+    <div>
+      <div class="col-tag">Hover state · arrow reveal</div>
+      <a class="card is-hover" href="#cryogenics">
+        <div class="head">
+          <svg class="glyph" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <line x1="18" y1="6" x2="18" y2="30"/><line x1="7.6" y1="12" x2="28.4" y2="24"/><line x1="28.4" y1="12" x2="7.6" y2="24"/>
+            <circle cx="18" cy="6" r="2.2" fill="currentColor"/><circle cx="18" cy="30" r="2.2" fill="currentColor"/>
+            <circle cx="7.6" cy="12" r="2.2" fill="currentColor"/><circle cx="28.4" cy="24" r="2.2" fill="currentColor"/>
+            <circle cx="28.4" cy="12" r="2.2" fill="currentColor"/><circle cx="7.6" cy="24" r="2.2" fill="currentColor"/>
+            <circle cx="18" cy="18" r="2.8" fill="currentColor"/>
+          </svg>
+          <div>
+            <div class="title">Cryogenics<span class="arrow" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8 H13 M9 4 L13 8 L9 12"/></svg></span></div>
+            <div class="count">22 papers</div>
+          </div>
+        </div>
+        <p class="desc">Designs low-noise dilution stages and thermal shielding for precision sub-kelvin measurement rigs.</p>
+      </a>
+    </div>
+  </div>
+</template>
+
+<template id="article-cards" data-name="Card · asymmetric gallery plates and metadata header" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .grid { padding: 28px 32px 32px; display: grid; grid-template-columns: 1.48fr 1fr; gap: 36px; align-items: start; }
+    .card { display: block; text-decoration: none; color: inherit; }
+    .card.stagger { margin-top: 64px; }
+    .card:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 6px; border-radius: 4px; }
+    .meta { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px; line-height: 1.54; letter-spacing: 0.01em; color: var(--taste-ink-soft); }
+    .pill { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 18px; border-radius: 9999px; background: #e8e6dc; color: var(--taste-ink-soft); }
+    .plate { display: block; width: 100%; height: auto; border-radius: 4px; overflow: hidden; transition: transform 250ms ease; }
+    .card:hover .plate { transform: scale(1.01); }
+    h3 { margin: 14px 0 8px; font-size: 16.37px; line-height: 1.3; font-weight: 700; color: var(--taste-ink); transition: color 200ms var(--taste-ease); }
+    .card:hover h3 { color: #3d3d3a; }
+    p { margin: 0; font-size: 13px; line-height: 1.54; letter-spacing: 0.01em; color: var(--taste-ink-soft); }
+    @media (prefers-reduced-motion: reduce) {
+      .plate, h3 { transition: none; }
+    }
+  </style>
+  <div class="grid">
+    <a class="card" href="#thermal-drift">
+      <div class="meta">
+        <span class="pill" aria-hidden="true"><svg width="14" height="6" viewBox="0 0 14 6" fill="currentColor"><circle cx="2.5" cy="3" r="1.15"/><circle cx="7" cy="3" r="1.15"/><circle cx="11.5" cy="3" r="1.15"/></svg></span>
+        <span>Materials</span>
+        <time datetime="2026-12-01">Dec 1, 2026</time>
+      </div>
+      <svg class="plate" viewBox="0 0 380 248" role="img" aria-label="Split heather and angled halftone lattice scientific print collage">
+        <defs>
+          <pattern id="halftone-grid" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(7)">
+            <rect width="13" height="13" fill="#dcdbe6"/>
+            <circle cx="6.5" cy="6.5" r="3.4" fill="#63626e" opacity="0.62"/>
+            <circle cx="7.4" cy="5.8" r="1.9" fill="#3d3d45" opacity="0.52"/>
+            <circle cx="0" cy="0" r="1.2" fill="#9a99a8" opacity="0.48"/>
+            <circle cx="13" cy="0" r="1.2" fill="#9a99a8" opacity="0.48"/>
+          </pattern>
+          <pattern id="fine-mm" width="16" height="16" patternUnits="userSpaceOnUse">
+            <path d="M 16 0 L 0 0 0 16" fill="none" stroke="#a6a5ba" stroke-width="0.6" opacity="0.55"/>
+          </pattern>
+        </defs>
+        <rect width="380" height="248" fill="#cbcadb"/>
+        <rect width="150" height="248" fill="url(#fine-mm)"/>
+        <polygon points="148,0 380,0 380,248 124,248" fill="url(#halftone-grid)"/>
+        <line x1="148" y1="0" x2="124" y2="248" stroke="#87867f" stroke-width="1"/>
+        <circle cx="78" cy="176" r="22" fill="#d97757" opacity="0.9"/>
+        <circle cx="78" cy="176" r="22" fill="url(#fine-mm)" opacity="0.42"/>
+        <path d="M78 144 V150 M78 202 V208 M46 176 H52 M104 176 H110" stroke="#5e5d59" stroke-width="0.8" opacity="0.65"/>
+      </svg>
+      <h3>Calibrating thermal drift in superconducting sensor arrays</h3>
+      <p>We measure low-frequency noise across forty cryostat runs and weigh the trade-offs of active flux compensation.</p>
+    </a>
+    <a class="card stagger" href="#replay-pipelines">
+      <div class="meta">
+        <span class="pill" aria-hidden="true"><svg width="14" height="6" viewBox="0 0 14 6" fill="currentColor"><circle cx="2.5" cy="3" r="1.15"/><circle cx="7" cy="3" r="1.15"/><circle cx="11.5" cy="3" r="1.15"/></svg></span>
+        <span>Systems</span>
+        <time datetime="2026-11-24">Nov 24, 2026</time>
+      </div>
+      <svg class="plate" viewBox="0 0 248 212" role="img" aria-label="Sage studio ground with six circular millimeter-gridded pigment discs">
+        <defs>
+          <pattern id="disc-grid" width="8" height="8" patternUnits="userSpaceOnUse">
+            <path d="M 8 0 L 0 0 0 8" fill="none" stroke="#141413" stroke-width="0.65" opacity="0.34"/>
+          </pattern>
+        </defs>
+        <rect width="248" height="212" fill="#7aa996"/>
+        <g>
+          <circle cx="66" cy="54" r="22" fill="#2d8a4b"/><circle cx="66" cy="54" r="22" fill="url(#disc-grid)"/>
+          <circle cx="164" cy="44" r="22" fill="#2a6de0"/><circle cx="164" cy="44" r="22" fill="url(#disc-grid)"/>
+          <circle cx="114" cy="108" r="22" fill="#e59e38"/><circle cx="114" cy="108" r="22" fill="url(#disc-grid)"/>
+          <circle cx="192" cy="100" r="22" fill="#d95f57"/><circle cx="192" cy="100" r="22" fill="url(#disc-grid)"/>
+          <circle cx="68" cy="156" r="22" fill="#7c73c4"/><circle cx="68" cy="156" r="22" fill="url(#disc-grid)"/>
+          <circle cx="136" cy="168" r="22" fill="#e294b4"/><circle cx="136" cy="168" r="22" fill="url(#disc-grid)"/>
+        </g>
+      </svg>
+      <h3>Rewriting telemetry ingest for deterministic replay</h3>
+      <p>How we moved our instrument stream recorder from interpreted scripts to zero-copy binary logs.</p>
+    </a>
+  </div>
+</template>
+
+<template id="toolbar" data-name="Controls · index header, filter bar and search field" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px 32px; }
+    .index-head { display: flex; align-items: baseline; gap: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--taste-line); }
+    .num { font-family: var(--taste-mono); font-size: 13px; line-height: 1.54; letter-spacing: 0.01em; color: var(--taste-ink); font-variant-numeric: tabular-nums; }
+    .noun { font-family: var(--taste-mono); font-size: 13px; line-height: 1.54; letter-spacing: 0.01em; text-transform: uppercase; color: #87867f; }
+    .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; }
+    .left, .right { display: flex; align-items: center; gap: 8px; }
+    .ctrl { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: var(--taste-radius); border: 1px solid var(--taste-line); background: var(--taste-surface); color: var(--taste-ink); font: 400 13px/1 var(--taste-sans); letter-spacing: 0.01em; cursor: pointer; transition: background-color 200ms ease, border-color 200ms ease; }
+    .ctrl:hover { background: #e8e6dc; border-color: #d1cfc5; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 9999px; border: 1px solid var(--taste-line); background: #e8e6dc; color: var(--taste-ink); font: 400 12px/1 var(--taste-sans); cursor: pointer; transition: background-color 150ms ease; }
+    .chip:hover { background: #dedcd1; }
+    .search-box { position: relative; display: flex; align-items: center; }
+    .search { width: 188px; height: 32px; padding: 0 32px 0 12px; border-radius: var(--taste-radius); border: 1px solid var(--taste-line); background: var(--taste-surface); color: var(--taste-ink); font: 400 13px/1 var(--taste-sans); letter-spacing: 0.01em; transition: border-color 200ms ease, background-color 200ms ease; }
+    .search::placeholder { color: #87867f; }
+    .search:hover { border-color: #c2c0b6; }
+    .search:focus-visible, .ctrl:focus-visible, .chip:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    .mag { position: absolute; right: 10px; width: 13px; height: 13px; color: #87867f; pointer-events: none; }
+    .chev { width: 10px; height: 10px; stroke: var(--taste-ink-soft); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    @media (prefers-reduced-motion: reduce) {
+      .ctrl, .chip, .search { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="index-head">
+      <span class="num">184</span>
+      <span class="noun">Monographs</span>
+    </div>
+    <div class="bar">
+      <div class="left">
+        <button class="ctrl" type="button">
+          <span>Filter</span>
+          <svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 L5 6.5 L8 3.5"/></svg>
+        </button>
+        <button class="chip" type="button" aria-label="Remove Physics filter">Physics ×</button>
+      </div>
+      <div class="right">
+        <button class="ctrl" type="button">
+          <span>Most recent</span>
+          <svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 L5 6.5 L8 3.5"/></svg>
+        </button>
+        <button class="ctrl" type="button">
+          <span>Gallery view</span>
+          <svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 L5 6.5 L8 3.5"/></svg>
+        </button>
+        <label class="search-box">
+          <input class="search" type="search" placeholder="Enter search..." aria-label="Search monographs">
+          <svg class="mag" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.6"/><path d="M10.6 10.6 L14 14" stroke-linecap="round"/>
+          </svg>
+        </label>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="application" data-name="Application · peer-review reproducibility ledger" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 32px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--taste-line); }
+    .top-idx { display: flex; align-items: baseline; gap: 10px; font-family: var(--taste-mono); font-size: 13px; line-height: 1.54; letter-spacing: 0.01em; text-transform: uppercase; }
+    .top-idx b { font-weight: 400; color: var(--taste-ink); }
+    .top-idx span { color: #87867f; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: var(--taste-radius); border: 1px solid var(--taste-line); background: var(--taste-surface); color: var(--taste-ink); font: 400 13px/1 var(--taste-sans); letter-spacing: 0.01em; cursor: pointer; transition: background-color 200ms ease, border-color 200ms ease; }
+    .btn:hover { background: #e8e6dc; border-color: #d1cfc5; }
+    .btn:focus-visible, .dark-action:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    .intro { padding: 24px 0 20px; }
+    h2 { margin: 0 0 8px; font-size: 21.37px; line-height: 1.25; font-weight: 700; color: var(--taste-ink); }
+    .deck { margin: 0; max-width: 520px; font-size: 13px; line-height: 1.54; letter-spacing: 0.01em; color: var(--taste-ink-soft); }
+    .rows { border-top: 1px solid var(--taste-line); }
+    .row { display: grid; grid-template-columns: 36px 1fr auto; align-items: baseline; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--taste-line); }
+    .code { font-family: var(--taste-mono); font-size: 11px; line-height: 1.5; letter-spacing: 0.018em; color: #87867f; font-variant-numeric: tabular-nums; }
+    .name { font-size: 14.69px; line-height: 1.4; font-weight: 600; color: var(--taste-ink); }
+    .sub { font-size: 13px; line-height: 1.54; letter-spacing: 0.01em; color: var(--taste-ink-soft); margin-top: 2px; }
+    .tag { display: inline-flex; align-items: center; height: 22px; padding: 0 10px; border-radius: 9999px; background: #e8e6dc; color: var(--taste-ink); font: 400 12px/1 var(--taste-sans); letter-spacing: 0.01em; }
+    .tag.soft { background: var(--taste-surface); border: 1px solid var(--taste-line); color: var(--taste-ink-soft); }
+    .footer-band { margin-top: 20px; padding: 18px 20px; border-radius: 4px; background: var(--taste-ink); color: var(--taste-ground); display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .digest-label { font-family: var(--taste-mono); font-size: 11px; line-height: 1.5; letter-spacing: 0.018em; text-transform: uppercase; color: #87867f; }
+    .digest-val { font-family: var(--taste-mono); font-size: 12.5px; line-height: 1.5; color: #b0aea5; margin-top: 2px; }
+    .dark-action { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px; border-radius: var(--taste-radius); border: 1px solid #3d3d3a; background: #262624; color: var(--taste-ground); font: 400 13px/1 var(--taste-sans); letter-spacing: 0.01em; cursor: pointer; transition: background-color 200ms ease, border-color 200ms ease; }
+    .dark-action:hover { background: #30302e; border-color: #5e5d59; }
+    .dark-action:focus-visible { outline: 2px solid var(--taste-ground); outline-offset: 2px; }
+    .chev { width: 10px; height: 10px; stroke: var(--taste-ink-soft); stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    @media (prefers-reduced-motion: reduce) {
+      .btn, .dark-action { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="top">
+      <div class="top-idx"><b>04</b><span>Verification checks</span></div>
+      <button class="btn" type="button">
+        <span>Export bundle</span>
+        <svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 L5 6.5 L8 3.5"/></svg>
+      </button>
+    </div>
+    <div class="intro">
+      <h2>Pre-publication replication ledger</h2>
+      <p class="deck">Every published figure and bound regenerates deterministically from the frozen seed archive and hardware manifest.</p>
+    </div>
+    <div class="rows">
+      <div class="row">
+        <span class="code">01</span>
+        <div>
+          <div class="name">Numerical solver convergence</div>
+          <div class="sub">Max L2 residual below 1.4e-9 across 128 grid refinements</div>
+        </div>
+        <span class="tag">Verified</span>
+      </div>
+      <div class="row">
+        <span class="code">02</span>
+        <div>
+          <div class="name">Dataset checksum & provenance</div>
+          <div class="sub">Raw instrument traces match archival manifest sha256:8f2a</div>
+        </div>
+        <span class="tag">Verified</span>
+      </div>
+      <div class="row">
+        <span class="code">03</span>
+        <div>
+          <div class="name">Independent figure regeneration</div>
+          <div class="sub">Plates 01 through 08 rendered cleanly on fresh container</div>
+        </div>
+        <span class="tag">Verified</span>
+      </div>
+      <div class="row">
+        <span class="code">04</span>
+        <div>
+          <div class="name">External laboratory cross-check</div>
+          <div class="sub">Awaiting secondary cryostat calibration sign-off</div>
+        </div>
+        <span class="tag soft">Queued</span>
+      </div>
+    </div>
+    <div class="footer-band">
+      <div>
+        <div class="digest-label">Locked environment · 48h replay</div>
+        <div class="digest-val">MRD-2026.11 · SHA-256 8F2A91C4</div>
+      </div>
+      <button class="dark-action js-copy" type="button">
+        <span class="js-copy-label">Copy citation</span>
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8 H13 M9 4 L13 8 L9 12"/></svg>
+      </button>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('application', (root) => {
+    const btn = root.querySelector('.js-copy')
+    const label = root.querySelector('.js-copy-label')
+    let t
+    const onClick = () => {
+      label.textContent = 'Citation copied'
+      clearTimeout(t)
+      t = setTimeout(() => { label.textContent = 'Copy citation' }, 1600)
+    }
+    btn.addEventListener('click', onClick)
+    return () => { clearTimeout(t); btn.removeEventListener('click', onClick) }
+  })
+</script>
+
+</body>
+</html>

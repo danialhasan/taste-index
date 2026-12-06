@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Modal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Inter:wght@400;500&display=swap">
+<style>
+  /* Dark canvas surround for a dark-mode source. */
+  :root {
+    --canvas: #141414;
+    --canvas-ink: #8a8a8a;
+    --canvas-ink-strong: #ededed;
+    --canvas-panel: rgba(28, 28, 28, .92);
+    --canvas-line: rgba(255, 255, 255, .1);
+  }
+  /* Taste values, named by role so any builder can lift them in one go. */
+  :root {
+    --taste-ground: #040804;
+    --taste-surface: #131412;
+    --taste-ink: #e3e5e1;
+    --taste-ink-soft: #a8aba6;
+    --taste-line: rgba(255, 255, 255, 0.05);
+    --taste-accent: #7fee64;
+    --taste-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    --taste-mono: "DM Mono", ui-monospace, monospace;
+    --taste-radius: 10px;
+    --taste-ease: cubic-bezier(0.165, 0.84, 0.44, 1);
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · Modal
+Source:   https://modal.com/ · captured 2026-12-05 (source.png is the reference: not committed, remove it before sharing)
+Feels:    precision dark infrastructure; moss-tinted obsidian, sage off-white pills, and phosphor-lime glyph matrices
+Rules:    - Moss-tinted darks (#040804 ground, #10120f band, #131412 cards) and sage ink (#e3e5e1, #a8aba6); light bands use #daded7
+          - Phosphor lime #7fee64 stays below 3% of area: top banner, 2-word hero accent, live status glow, and 3D glyph art
+          - Max weight 500 across the whole system: hero 60/64 (-0.025em), H2 38/44 (-0.01em), body 16/24 at 400, mono 12/20 (+0.03em)
+          - Radii split cleanly: 48px full pills on CTAs and active tabs, 10px on frames, 7px on nested inputs and rows
+          - Hairlines are 1px white at 5% (10% on controls); ambient shadow 0 2px 32px rgba(4,8,4,.6), glow only on live dots
+          - UI hovers shift fill or ink in 150ms; micro-motion uses 1.5px chevron nudge (1.6s) and 3.2s opacity pulse (0.3 to 0.85)
+Swaps:    ABC Diatype → Inter (weights 400, 500; ABC Diatype is commercially licensed by Dinamo); DM Mono is native Google Fonts
+Avoid:    bold 600–700 weights, pure #000/#fff surfaces at rest, blue-tinted dark greys, neon chrome outside live states, heavy drop shadows
+-->
+
+<!-- 1. Source reference (whole, never referenced in any other piece) -->
+<template id="source" data-name="Source · modal.com desktop hero (1440×900)" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .shot { display: block; width: 100%; height: auto; border-radius: var(--taste-radius); border: 1px solid rgba(255, 255, 255, 0.08); }
+    .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 14px; font-size: 12px; line-height: 18px; color: var(--taste-ink-soft); }
+    .mono { font-family: var(--taste-mono); letter-spacing: 0.03em; color: #6c6e6a; }
+  </style>
+  <div class="wrap">
+    <img class="shot" src="source.png" alt="Desktop capture of modal.com hero at 1440 by 900 pixels">
+    <div class="meta">
+      <span>modal.com · first desktop screen · reference only</span>
+      <span class="mono">1440×900 · captured 2026-12-05</span>
+    </div>
+  </div>
+</template>
+
+<!-- 2. Palette: proportional strip + role keys (dark void ladder, light band, inks, phosphor lime) -->
+<template id="palette" data-name="Palette · moss-black void, sage neutrals, and phosphor lime" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 13px/18px var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .strip { display: flex; height: 112px; border-radius: var(--taste-radius); overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.10); }
+    .keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 16px; margin-top: 22px; }
+    .swatch { display: block; width: 100%; height: 22px; border-radius: 5px; margin-bottom: 8px; border: 1px solid rgba(255, 255, 255, 0.10); }
+    .hex { font: 400 12px/16px var(--taste-mono); letter-spacing: 0.03em; color: var(--taste-ink); }
+    .role { margin-top: 3px; font-size: 12px; line-height: 16px; color: var(--taste-ink-soft); }
+    .sub-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--taste-line); font-size: 12px; color: var(--taste-ink-soft); }
+    .chips { display: flex; gap: 14px; flex-wrap: wrap; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; font: 400 11px/16px var(--taste-mono); letter-spacing: 0.03em; color: var(--taste-ink-soft); }
+    .dot { width: 9px; height: 9px; border-radius: 3px; }
+  </style>
+  <div class="wrap">
+    <div class="strip">
+      <div style="flex:44;background:#040804"></div>
+      <div style="flex:22;background:#10120f"></div>
+      <div style="flex:10;background:#131412"></div>
+      <div style="flex:4;background:#1a1c19"></div>
+      <div style="flex:9;background:#daded7"></div>
+      <div style="flex:5;background:#e3e5e1"></div>
+      <div style="flex:4;background:#a8aba6"></div>
+      <div style="flex:2;background:#7fee64"></div>
+    </div>
+    <div class="keys">
+      <div><span class="swatch" style="background:#040804"></span><div class="hex">#040804</div><div class="role">void ground · 44%</div></div>
+      <div><span class="swatch" style="background:#10120f"></span><div class="hex">#10120f</div><div class="role">stepped band · 22%</div></div>
+      <div><span class="swatch" style="background:#131412"></span><div class="hex">#131412</div><div class="role">card surface · 10%</div></div>
+      <div><span class="swatch" style="background:#1a1c19"></span><div class="hex">#1a1c19</div><div class="role">nested widget · 4%</div></div>
+      <div><span class="swatch" style="background:#daded7"></span><div class="hex">#daded7</div><div class="role">light band · 9%</div></div>
+      <div><span class="swatch" style="background:#e3e5e1"></span><div class="hex">#e3e5e1</div><div class="role">primary ink &amp; pill · 5%</div></div>
+      <div><span class="swatch" style="background:#a8aba6"></span><div class="hex">#a8aba6</div><div class="role">body &amp; nav ink · 4%</div></div>
+      <div><span class="swatch" style="background:#7fee64;box-shadow:0 0 12px rgba(127,238,100,0.35)"></span><div class="hex">#7fee64</div><div class="role">phosphor accent · 2%</div></div>
+    </div>
+    <div class="sub-row">
+      <span>Diagram-only schematic accents (10–20% tint, never UI chrome)</span>
+      <div class="chips">
+        <span class="chip"><span class="dot" style="background:#e66f54"></span>#e66f54 compute</span>
+        <span class="chip"><span class="dot" style="background:#56d8ff"></span>#56d8ff cli / net</span>
+        <span class="chip"><span class="dot" style="background:#ad75f7"></span>#ad75f7 isolates</span>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- 3. Fonts: Inter (for ABC Diatype) and DM Mono -->
+<template id="fonts" data-name="Fonts · Inter (for ABC Diatype) and DM Mono" data-w="620">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; display: grid; gap: 26px; }
+    .family { display: grid; grid-template-columns: auto 1fr; gap: 8px 28px; align-items: end; }
+    .family + .family { padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+    .glyph { font-size: 108px; line-height: 0.82; letter-spacing: -0.04em; font-weight: 500; color: var(--taste-ink); }
+    .glyph-mono { font-family: var(--taste-mono); font-size: 92px; line-height: 0.84; letter-spacing: -0.02em; font-weight: 400; color: var(--taste-accent); }
+    .charset { font-size: 14px; line-height: 22px; letter-spacing: 0.02em; color: var(--taste-ink-soft); word-break: break-word; font-feature-settings: "zero" 1; }
+    .charset-mono { font-family: var(--taste-mono); font-size: 13px; line-height: 21px; letter-spacing: 0.03em; color: var(--taste-ink-soft); word-break: break-word; }
+    .weights { grid-column: 1 / -1; margin-top: 18px; border-top: 1px solid var(--taste-line); }
+    .w-row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--taste-line); font-size: 20px; line-height: 26px; }
+    .w-row.mono-sample { font-family: var(--taste-mono); font-size: 16px; letter-spacing: 0.03em; }
+    .w-meta { font-family: var(--taste-sans); font-size: 12px; font-weight: 400; letter-spacing: 0.01em; color: var(--taste-ink-soft); text-align: right; white-space: nowrap; }
+    .swap { grid-column: 1 / -1; margin-top: 6px; font-size: 12px; line-height: 18px; color: #6c6e6a; }
+    .swap strong { font-weight: 500; color: var(--taste-ink-soft); }
+  </style>
+  <div class="wrap">
+    <div class="family">
+      <div class="glyph">Aa</div>
+      <div class="charset">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz · 0123456789</div>
+      <div class="weights">
+        <div class="w-row" style="font-weight:500;letter-spacing:-0.01em">Sub-second cluster scheduling<span class="w-meta">500 · display, H2, CTAs, banner</span></div>
+        <div class="w-row" style="font-weight:400">Dedicated compute for live fleets<span class="w-meta">400 · body, quotes, nav, micro</span></div>
+      </div>
+      <div class="swap"><strong>Inter</strong> — swapped for licensed <strong>ABC Diatype</strong> (Dinamo); capped strictly at weight 500</div>
+    </div>
+    <div class="family">
+      <div class="glyph-mono">01</div>
+      <div class="charset-mono">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz · 0123456789 @()=</div>
+      <div class="weights">
+        <div class="w-row mono-sample">04:18am · 64 H200s · @fleet.worker<span class="w-meta">400 · CLI, decorators, chart ticks</span></div>
+      </div>
+      <div class="swap"><strong>DM Mono</strong> — native Google Font used directly by the source (no swap)</div>
+    </div>
+  </div>
+</template>
+
+<!-- 4. Type scale: every style in use, largest first, at 1:1 real size -->
+<template id="type-scale" data-name="Type scale · hero display to micro telemetry" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 24px; padding: 16px 28px; border-top: 1px solid var(--taste-line); }
+    .row:first-child { border-top: 0; padding-top: 28px; }
+    .row:last-child { padding-bottom: 28px; }
+    .label { font-family: var(--taste-mono); font-size: 11px; line-height: 16px; letter-spacing: 0.02em; color: #6c6e6a; text-align: right; white-space: nowrap; }
+    .lime { color: var(--taste-accent); }
+  </style>
+  <div class="row">
+    <span style="font: 500 60px/64px var(--taste-sans); letter-spacing: -0.025em">Compute for <span class="lime">neural fleets</span></span>
+    <span class="label">display · 500 · 60/64 · −0.025em</span>
+  </div>
+  <div class="row">
+    <span style="font: 500 38px/44px var(--taste-sans); letter-spacing: -0.01em">Elastic clusters without queue overhead</span>
+    <span class="label">heading · 500 · 38/44 · −0.01em</span>
+  </div>
+  <div class="row">
+    <span style="font: 400 28px/36px var(--taste-sans); letter-spacing: 0">“Cold boots dropped under half a second across every region.”</span>
+    <span class="label">quote · 400 · 28/36 · 0</span>
+  </div>
+  <div class="row">
+    <span style="font: 400 18px/24px var(--taste-sans); color: var(--taste-ink-soft)">Spin up isolated runtimes across twenty regions on demand.</span>
+    <span class="label">lead · 400 · 18/24 · 0</span>
+  </div>
+  <div class="row">
+    <span style="font: 400 16px/24px var(--taste-sans); color: var(--taste-ink-soft)">Serverless endpoints, ephemeral sandboxes, and batch workers scaled cleanly from zero to thousands of accelerators.</span>
+    <span class="label">body · 400 · 16/24 · 0</span>
+  </div>
+  <div class="row">
+    <span style="font: 400 15px/22px var(--taste-sans); letter-spacing: 0.01em; color: var(--taste-ink-soft)">Platform · Benchmarks · Pricing · Docs</span>
+    <span class="label">nav · 400 · 15/22 · +0.01em</span>
+  </div>
+  <div class="row">
+    <span style="font: 500 14px/20px var(--taste-sans); color: var(--taste-ink)">Kestrel 4.2 weights now cached globally at 420 tok/s</span>
+    <span class="label">banner · 500 · 14/20 · 0</span>
+  </div>
+  <div class="row">
+    <span style="font: 400 12px/20px var(--taste-mono); letter-spacing: 0.03em; color: #eef2eb">@fleet.worker(gpu="H200:8", idle=45) · 04:18am</span>
+    <span class="label">mono · 400 · 12/20 · +0.03em</span>
+  </div>
+  <div class="row">
+    <span style="font: 400 10px/16px var(--taste-sans); letter-spacing: 0.01em; color: var(--taste-ink-soft)">Audit Stream · Filter by action, actor, region...</span>
+    <span class="label">micro · 400 · 10/16 · +0.01em</span>
+  </div>
+</template>
+
+<!-- 5. Signature: top phosphor banner + moss-void hero + 4 real-time 3D isometric glyph-matrix primitives -->
+<template id="signature" data-name="Signature · phosphor hero and 3D glyph-matrix primitives" data-w="960">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); position: relative; overflow: hidden; }
+    .banner { background: var(--taste-accent); color: #040804; padding: 8px 28px; display: flex; justify-content: center; align-items: center; gap: 10px; font: 500 14px/20px var(--taste-sans); }
+    .banner a { color: #040804; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; display: inline-flex; align-items: center; gap: 4px; border-radius: 3px; transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1); }
+    .banner a:hover { opacity: 0.72; }
+    .banner a:focus-visible { outline: 2px solid #040804; outline-offset: 2px; }
+    .hero { padding: 56px 40px 24px; text-align: center; }
+    h1 { margin: 0 auto; font: 500 54px/60px var(--taste-sans); letter-spacing: -0.025em; color: var(--taste-ink); max-width: 880px; }
+    .lime { color: var(--taste-accent); }
+    .sub { margin: 18px auto 0; max-width: 520px; font: 400 18px/24px var(--taste-sans); color: var(--taste-ink-soft); }
+    .ctas { display: flex; justify-content: center; gap: 14px; margin-top: 28px; }
+    .btn { font: 500 16px/24px var(--taste-sans); padding: 8px 18px; border-radius: 48px; cursor: pointer; border: 1px solid transparent; white-space: nowrap; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), transform 150ms ease; }
+    .btn-primary { background: var(--taste-ink); color: #10120f; }
+    .btn-primary:hover { background: #ffffff; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.05); color: var(--taste-ink); border-color: rgba(255, 255, 255, 0.09); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.10); border-color: rgba(255, 255, 255, 0.16); }
+    .btn:active { transform: scale(0.98); }
+    .btn:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 3px; }
+    .stage-wrap { position: relative; padding: 14px 28px 44px; }
+    canvas { display: block; width: 100%; height: 268px; }
+    .pause { position: absolute; right: 28px; bottom: 14px; font: 400 11px/16px var(--taste-mono); letter-spacing: 0.03em; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); color: var(--taste-ink-soft); border-radius: 48px; padding: 3px 10px; cursor: pointer; transition: color 150ms ease, border-color 150ms ease; }
+    .pause:hover { color: var(--taste-ink); border-color: rgba(255, 255, 255, 0.16); }
+    .pause:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      .banner a, .btn, .pause { transition: none; }
+    }
+  </style>
+  <div class="banner">
+    <span>Kestrel 4.2 checkpoints now warm-start across 24 regions at 420 tok/s.</span>
+    <a href="#release">Read notes &#8594;</a>
+  </div>
+  <div class="hero">
+    <h1>Runtime fabric for <span class="lime">adaptive AI</span></h1>
+    <p class="sub">Elastic cloud primitives for teams that train checkpoints, dispatch agents, and serve low-latency models.</p>
+    <div class="ctas">
+      <button type="button" class="btn btn-primary">Deploy cluster</button>
+      <button type="button" class="btn btn-ghost">Talk to engineering</button>
+    </div>
+  </div>
+  <div class="stage-wrap">
+    <canvas aria-label="Four 3D isometric compute primitives rendered as glowing phosphor-green glyph matrices"></canvas>
+    <button type="button" class="pause">Pause</button>
+  </div>
+</template>
+<script>
+  taste.setup('signature', (root) => {
+    const canvas = root.querySelector('canvas')
+    const btn = root.querySelector('.pause')
+    const ctx = canvas.getContext('2d')
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    let paused = reduce
+    if (reduce) btn.hidden = true
+
+    // Build point-cloud surfaces for 4 iconic 3D isometric primitives
+    const buildCubeFrame = () => {
+      const pts = []
+      const s = 0.78, r = 0.105
+      const edges = [
+        [[-s,-s,-s],[s,-s,-s]], [[s,-s,-s],[s,s,-s]], [[s,s,-s],[-s,s,-s]], [[-s,s,-s],[-s,-s,-s]],
+        [[-s,-s,s],[s,-s,s]], [[s,-s,s],[s,s,s]], [[s,s,s],[-s,s,s]], [[-s,s,s],[-s,-s,s]],
+        [[-s,-s,-s],[-s,-s,s]], [[s,-s,-s],[s,-s,s]], [[s,s,-s],[s,s,s]], [[-s,s,-s],[-s,s,s]],
+      ]
+      for (const [a, b] of edges) {
+        const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2]
+        for (let i = 0; i <= 22; i++) {
+          const t = i / 22
+          const cx = a[0] + dx * t, cy = a[1] + dy * t, cz = a[2] + dz * t
+          for (let u = -1; u <= 1; u++) {
+            for (let v = -1; v <= 1; v++) {
+              if (dx !== 0) pts.push([cx, cy + u * r, cz + v * r, 0, u, v, 0.92])
+              else if (dy !== 0) pts.push([cx + u * r, cy, cz + v * r, u, 0, v, 0.92])
+              else pts.push([cx + u * r, cy + v * r, cz, u, v, 0, 0.92])
+            }
+          }
+        }
+      }
+      return pts
+    }
+
+    const buildStackedSlabs = () => {
+      const pts = []
+      const ys = [-0.68, 0.0, 0.68]
+      for (const y0 of ys) {
+        for (let i = -12; i <= 12; i++) {
+          for (let j = -12; j <= 12; j++) {
+            const x = (i / 12) * 0.86, z = (j / 12) * 0.86
+            const frontRim = i >= 11 || j >= 11
+            const backRim = i <= -11 || j <= -11
+            const boost = frontRim ? 1.25 : backRim ? 0.52 : 0.34
+            pts.push([x, y0 + 0.03, z, 0, 1, 0, boost])
+            if (frontRim) pts.push([x, y0 - 0.04, z, 0.6, 0.2, 0.6, 1.3])
+          }
+        }
+      }
+      return pts
+    }
+
+    const buildCluster = () => {
+      const pts = []
+      const centers = [
+        [0, 0, -0.35],
+        [-0.74, 0.42, 0.25], [0.02, 0.84, 0.10], [0.76, 0.32, 0.35],
+        [-0.68, -0.36, 0.22], [0.04, -0.82, 0.38], [0.70, -0.44, 0.18],
+      ]
+      const h = 0.175
+      for (const [cx, cy, cz] of centers) {
+        const isCenter = cx === 0 && cy === 0
+        const boost = isCenter ? 0.38 : 1.05
+        for (let i = -3; i <= 3; i++) {
+          for (let j = -3; j <= 3; j++) {
+            const u = (i / 3) * h, v = (j / 3) * h
+            pts.push([cx + u, cy + h, cz + v, 0, 1, 0, boost])
+            pts.push([cx + u, cy - h, cz + v, 0, -1, 0, boost])
+            pts.push([cx + h, cy + u, cz + v, 1, 0, 0, boost])
+            pts.push([cx - h, cy + u, cz + v, -1, 0, 0, boost])
+            pts.push([cx + u, cy + v, cz + h, 0, 0, 1, boost])
+            pts.push([cx + u, cy + v, cz - h, 0, 0, -1, boost])
+          }
+        }
+      }
+      return pts
+    }
+
+    const buildSteppedManifold = () => {
+      const pts = []
+      // 4 ascending isometric bars/columns stepping up-right, frontmost face blazing bright
+      const cols = 4
+      for (let c = 0; c < cols; c++) {
+        const x0 = -0.68 + c * 0.42
+        const x1 = x0 + 0.30
+        const topY = -0.05 + c * 0.28
+        const botY = -0.76
+        const z0 = -0.58 + c * 0.14
+        const z1 = 0.62
+        const isFront = c === cols - 1
+        for (let i = 0; i <= 7; i++) {
+          const x = x0 + (i / 7) * (x1 - x0)
+          for (let k = 0; k <= 12; k++) {
+            const z = z0 + (k / 12) * (z1 - z0)
+            // top face
+            pts.push([x, topY, z, 0, 1, 0, isFront ? 1.15 : 0.45 + c * 0.14])
+          }
+          for (let j = 0; j <= 11; j++) {
+            const y = botY + (j / 11) * (topY - botY)
+            // front Z face
+            pts.push([x, y, z1, 0, 0.2, 1, isFront ? 1.35 : 0.65 + c * 0.16])
+          }
+        }
+        // right side face of each block
+        for (let j = 0; j <= 11; j++) {
+          const y = botY + (j / 11) * (topY - botY)
+          for (let k = 0; k <= 12; k++) {
+            const z = z0 + (k / 12) * (z1 - z0)
+            pts.push([x1, y, z, 1, 0.1, 0.2, isFront ? 1.32 : 0.55 + c * 0.14])
+          }
+        }
+      }
+      return pts
+    }
+
+    const shapes = [buildCubeFrame(), buildStackedSlabs(), buildCluster(), buildSteppedManifold()]
+    let angle = 0.0
+    let raf = 0
+
+    const drawGlyph = (g, x, y, size, lum) => {
+      const cx = x + size * 0.5, cy = y + size * 0.5
+      if (lum > 0.80) {
+        g.fillStyle = '#c5f984'
+        g.shadowColor = 'rgba(127, 238, 100, 0.72)'
+        g.shadowBlur = 7
+        g.beginPath()
+        g.roundRect(x + 0.7, y + 0.7, size - 1.4, size - 1.4, 1.3)
+        g.fill()
+        g.shadowBlur = 0
+        g.fillStyle = '#153616'
+        g.fillRect(cx - 0.65, cy - 0.65, 1.3, 1.3)
+      } else if (lum > 0.60) {
+        g.fillStyle = '#7fee64'
+        g.shadowColor = 'rgba(127, 238, 100, 0.48)'
+        g.shadowBlur = 4
+        g.fillRect(cx - 1.8, y + 1.0, 3.6, 1.2)
+        g.fillRect(cx - 0.65, y + 1.0, 1.3, size - 2.0)
+        g.shadowBlur = 0
+      } else if (lum > 0.40) {
+        g.fillStyle = '#3bb54a'
+        g.fillRect(cx - 1.7, cy - 0.6, 3.4, 1.2)
+        g.fillRect(cx - 0.6, cy - 1.7, 1.2, 3.4)
+      } else if (lum > 0.24) {
+        g.fillStyle = '#24662c'
+        g.fillRect(cx - 1.2, cy - 1.2, 1.0, 1.0)
+        g.fillRect(cx + 0.2, cy - 1.2, 1.0, 1.0)
+        g.fillRect(cx - 0.5, cy + 0.1, 1.0, 1.4)
+      } else {
+        g.fillStyle = '#153219'
+        g.fillRect(cx - 0.8, cy - 0.8, 1.6, 1.6)
+      }
+    }
+
+    const render = () => {
+      const w = canvas.clientWidth || 904
+      const h = canvas.clientHeight || 268
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr)
+        canvas.height = Math.round(h * dpr)
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.fillStyle = '#040804'
+      ctx.fillRect(0, 0, w, h)
+
+      const cell = 5.4
+      const slotW = w / 4
+      const scale = Math.min(slotW * 0.35, h * 0.37)
+      const lx = 0.52, ly = 0.58, lz = 0.62
+
+      const baseAngles = [
+        [0.44, 0.52, -0.14], // hollow cube tilted so interior window opens cleanly
+        [0.52, 0.72, 0.0],   // 3 clearly separated tilted horizontal plates
+        [0.22, 0.28, 0.0],   // 7 crisp floating micro-cubes
+        [0.48, -0.68, 0.0],  // stepped ascending bars
+      ]
+
+      shapes.forEach((pts, idx) => {
+        const ox = slotW * (idx + 0.5)
+        const oy = h * 0.51
+        const [bx, by, bz] = baseAngles[idx]
+        const rx = bx
+        const ry = by + Math.sin(angle + idx * 1.1) * 0.16
+        const rz = bz
+        const cx = Math.cos(rx), sx = Math.sin(rx)
+        const cy = Math.cos(ry), sy = Math.sin(ry)
+        const cz = Math.cos(rz), sz = Math.sin(rz)
+        const bins = new Map()
+
+        for (let i = 0; i < pts.length; i++) {
+          const [px, py, pz, nx, ny, nz, boost] = pts[i]
+          // Rotate Y -> X -> Z
+          const x1 = px * cy + pz * sy
+          const z1 = -px * sy + pz * cy
+          const y2 = py * cx - z1 * sx
+          const z2 = py * sx + z1 * cx
+          const x3 = x1 * cz - y2 * sz
+          const y3 = x1 * sz + y2 * cz
+
+          const nx1 = nx * cy + nz * sy
+          const nz1 = -nx * sy + nz * cy
+          const ny2 = ny * cx - nz1 * sx
+          const nz2 = ny * sx + nz1 * cx
+
+          const sxp = ox + x3 * scale
+          const syp = oy - y3 * scale
+          const col = Math.floor(sxp / cell)
+          const row = Math.floor(syp / cell)
+          const key = (col << 12) ^ row
+          const prev = bins.get(key)
+          if (!prev || z2 > prev.z) {
+            const nlen = Math.hypot(nx1, ny2, nz2) || 1
+            const ndl = Math.max(0, (nx1 * lx + ny2 * ly + nz2 * lz) / nlen)
+            const depth = Math.max(0, Math.min(1, (z2 + 1.25) / 2.4))
+            const lum = Math.min(1, (0.12 + ndl * 0.56 + depth * 0.34) * boost)
+            bins.set(key, { z: z2, col, row, lum })
+          }
+        }
+        for (const b of bins.values()) {
+          drawGlyph(ctx, b.col * cell, b.row * cell, cell, b.lum)
+        }
+      })
+    }
+
+    const loop = () => {
+      if (!paused) angle += 0.012
+      render()
+      raf = requestAnimationFrame(loop)
+    }
+
+    const ro = new ResizeObserver(() => render())
+    ro.observe(canvas)
+    render()
+    if (!reduce) raf = requestAnimationFrame(loop)
+
+    btn.addEventListener('click', () => {
+      paused = !paused
+      btn.textContent = paused ? 'Play' : 'Pause'
+    })
+
+    return () => { cancelAnimationFrame(raf); ro.disconnect() }
+  })
+</script>
+
+<!-- 6. Buttons: pill primaries, dark ghosts, compact chevron pill, and banner link states -->
+<template id="buttons" data-name="Button · sage pills, dark ghosts, and banner link states" data-w="700">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .grid { display: grid; grid-template-columns: 76px repeat(4, auto); justify-content: start; align-items: center; gap: 16px 14px; }
+    .col-head { font: 400 11px/16px var(--taste-mono); letter-spacing: 0.03em; color: #6c6e6a; }
+    .row-head { font-size: 12px; color: var(--taste-ink-soft); }
+    button { font: 500 15px/22px var(--taste-sans); border-radius: 48px; padding: 8px 18px; cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms cubic-bezier(0.4, 0, 0.2, 1), transform 150ms ease; }
+    .primary { background: var(--taste-ink); color: #10120f; }
+    .primary:hover, .primary.is-hover { background: #ffffff; }
+    .ghost { background: rgba(255, 255, 255, 0.05); color: var(--taste-ink); border-color: rgba(255, 255, 255, 0.09); }
+    .ghost:hover, .ghost.is-hover { background: rgba(255, 255, 255, 0.10); border-color: rgba(255, 255, 255, 0.16); }
+    .subtle { font-weight: 400; font-size: 14px; padding: 7px 14px; background: var(--taste-surface); color: var(--taste-ink); border-color: rgba(255, 255, 255, 0.08); }
+    .subtle:hover, .subtle.is-hover { background: #1a1c19; border-color: rgba(255, 255, 255, 0.15); }
+    .subtle .chev { display: inline-block; color: var(--taste-ink-soft); transition: transform 150ms var(--taste-ease); }
+    .subtle:hover .chev, .subtle.is-hover .chev { transform: translateX(2px); color: var(--taste-ink); }
+    button:active, button.is-press { transform: scale(0.97); }
+    button:focus-visible, button.is-focus { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+    .bar-strip { margin-top: 22px; padding: 10px 18px; border-radius: 7px; background: var(--taste-accent); color: #040804; display: flex; justify-content: space-between; align-items: center; font: 500 14px/20px var(--taste-sans); }
+    .bar-links { display: flex; gap: 18px; }
+    .bar-link { color: #040804; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; border-radius: 3px; white-space: nowrap; transition: opacity 150ms ease; }
+    .bar-link:hover, .bar-link.is-hover { opacity: 0.65; }
+    .bar-link:focus-visible, .bar-link.is-focus { outline: 2px solid #040804; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { button, .subtle .chev, .bar-link { transition: none; } }
+  </style>
+  <div class="wrap">
+    <div class="grid">
+      <span></span>
+      <span class="col-head">rest</span><span class="col-head">hover</span><span class="col-head">press</span><span class="col-head">focus</span>
+
+      <span class="row-head">Primary</span>
+      <button type="button" class="primary">Launch app</button>
+      <button type="button" class="primary is-hover">Launch app</button>
+      <button type="button" class="primary is-press">Launch app</button>
+      <button type="button" class="primary is-focus">Launch app</button>
+
+      <span class="row-head">Secondary</span>
+      <button type="button" class="ghost">Book demo</button>
+      <button type="button" class="ghost is-hover">Book demo</button>
+      <button type="button" class="ghost is-press">Book demo</button>
+      <button type="button" class="ghost is-focus">Book demo</button>
+
+      <span class="row-head">Compact</span>
+      <button type="button" class="subtle">All models <span class="chev">&#8250;</span></button>
+      <button type="button" class="subtle is-hover">All models <span class="chev">&#8250;</span></button>
+      <button type="button" class="subtle is-press">All models <span class="chev">&#8250;</span></button>
+      <button type="button" class="subtle is-focus">All models <span class="chev">&#8250;</span></button>
+    </div>
+    <div class="bar-strip">
+      <span>Banner inline link</span>
+      <div class="bar-links">
+        <a href="#rest" class="bar-link">Rest &#8594;</a>
+        <a href="#hover" class="bar-link is-hover">Hover &#8594;</a>
+        <a href="#focus" class="bar-link is-focus">Focus &#8594;</a>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- 7. Navigation: sticky top bar + interactive vertical workload pill switcher -->
+<template id="navigation" data-name="Navigation · header bar and vertical workload rail" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; display: grid; gap: 26px; }
+    .navbar { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-radius: var(--taste-radius); background: rgba(16, 18, 15, 0.88); backdrop-filter: blur(20px); border: 1px solid var(--taste-line); }
+    .brand { display: inline-flex; align-items: center; gap: 9px; font: 500 16px/20px var(--taste-sans); letter-spacing: -0.01em; color: var(--taste-ink); }
+    .links { display: flex; gap: 24px; }
+    .links a { font: 400 15px/22px var(--taste-sans); letter-spacing: 0.01em; color: var(--taste-ink-soft); text-decoration: none; border-radius: 4px; transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1); }
+    .links a:hover, .links a.active { color: var(--taste-ink); }
+    .links a:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 3px; }
+    .nav-actions { display: flex; align-items: center; gap: 16px; }
+    .signin { font: 400 15px/22px var(--taste-sans); color: var(--taste-ink); text-decoration: none; border-radius: 4px; transition: opacity 150ms ease; }
+    .signin:hover { opacity: 0.78; }
+    .signin:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 3px; }
+    .signup { font: 500 14px/20px var(--taste-sans); background: var(--taste-ink); color: #10120f; border: 0; border-radius: 48px; padding: 7px 16px; cursor: pointer; transition: background-color 150ms ease; }
+    .signup:hover { background: #ffffff; }
+    .signup:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+    .split { display: grid; grid-template-columns: 168px 1fr; gap: 28px; align-items: start; padding-top: 6px; }
+    .rail { display: grid; gap: 4px; }
+    .tab { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font: 400 15px/22px var(--taste-sans); letter-spacing: 0.01em; color: var(--taste-ink-soft); background: transparent; border: 1px solid transparent; border-radius: 48px; padding: 8px 14px; cursor: pointer; transition: background-color 150ms var(--taste-ease), color 150ms var(--taste-ease), border-color 150ms var(--taste-ease); }
+    .tab:hover { color: var(--taste-ink); }
+    .tab.is-active { background: #1a1c19; border-color: rgba(255, 255, 255, 0.08); color: var(--taste-ink); }
+    .tab svg { width: 16px; height: 16px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.5; transition: stroke 150ms ease, filter 150ms ease; }
+    .tab.is-active svg { stroke: var(--taste-accent); filter: drop-shadow(0 0 4px rgba(127, 238, 100, 0.5)); }
+    .tab:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+    .detail { padding: 14px 18px; border-radius: var(--taste-radius); background: var(--taste-surface); border: 1px solid var(--taste-line); }
+    .detail h3 { margin: 0; font: 400 18px/24px var(--taste-sans); color: var(--taste-ink); }
+    .detail p { margin: 8px 0 0; font: 400 15px/22px var(--taste-sans); color: var(--taste-ink-soft); }
+    .detail-meta { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--taste-line); font: 400 12px/18px var(--taste-mono); letter-spacing: 0.03em; color: #6c6e6a; }
+    @media (prefers-reduced-motion: reduce) { .links a, .signin, .signup, .tab, .tab svg { transition: none; } }
+  </style>
+  <div class="wrap">
+    <nav class="navbar" aria-label="Primary">
+      <div class="brand">
+        <svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true">
+          <polygon points="1,14 6,4 11,4 6,14" fill="#32a846"/>
+          <polygon points="6,14 11,4 15,14 10,14" fill="#7fee64"/>
+          <polygon points="12,14 16,6 21,6 17,14" fill="#7fee64"/>
+        </svg>
+        <span>Kestrel</span>
+      </div>
+      <div class="links">
+        <a href="#platform" class="active">Platform</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#docs">Docs</a>
+      </div>
+      <div class="nav-actions">
+        <a href="#signin" class="signin">Sign in</a>
+        <button type="button" class="signup">Start free</button>
+      </div>
+    </nav>
+    <div class="split">
+      <div class="rail" role="tablist" aria-label="Workload primitives">
+        <button type="button" class="tab" role="tab" aria-selected="false" data-key="inference">
+          <svg viewBox="0 0 16 16"><polygon points="8,1.5 14,5 14,11 8,14.5 2,11 2,5"/><line x1="8" y1="8" x2="14" y2="5"/><line x1="8" y1="8" x2="2" y2="5"/><line x1="8" y1="8" x2="8" y2="14.5"/></svg>
+          <span>Inference</span>
+        </button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-key="sandboxes">
+          <svg viewBox="0 0 16 16"><polygon points="8,2 14,5.5 8,9 2,5.5"/><polyline points="2,8.5 8,12 14,8.5"/><polyline points="2,11.5 8,15 14,11.5"/></svg>
+          <span>Sandboxes</span>
+        </button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-key="training">
+          <svg viewBox="0 0 16 16"><circle cx="8" cy="4" r="2.2"/><circle cx="4" cy="11.5" r="2.2"/><circle cx="12" cy="11.5" r="2.2"/><line x1="6.8" y1="5.9" x2="5.1" y2="9.6"/><line x1="9.2" y1="5.9" x2="10.9" y2="9.6"/></svg>
+          <span>Training</span>
+        </button>
+        <button type="button" class="tab is-active" role="tab" aria-selected="true" data-key="workers">
+          <svg viewBox="0 0 16 16"><polygon points="8,1.8 13.4,4.9 13.4,11.1 8,14.2 2.6,11.1 2.6,4.9"/><circle cx="8" cy="8" r="1.8"/></svg>
+          <span>Workers</span>
+        </button>
+      </div>
+      <div class="detail">
+        <h3 class="d-title">Serverless compute that feels local</h3>
+        <p class="d-body">Fan out arbitrary Python workloads across thousands of accelerators with zero cluster orchestration or cold-pool waste.</p>
+        <div class="detail-meta">cold_boot: 380ms · max_fanout: 4,096 GPUs</div>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('navigation', (root) => {
+    const copy = {
+      inference: ['Accelerating serving from router to kernel', 'Autoscaling OpenAI-compatible endpoints tuned to live token traffic across dedicated GPU pools.', 'p99_ttft: 42ms · throughput: 420 tok/s'],
+      sandboxes: ['Ephemeral micro-VMs for untrusted agents', 'Launch isolated execution environments in under a second and pay only for active CPU and memory.', 'boot_time: 210ms · concurrent_limit: 1M'],
+      training: ['Elastic single or multi-node fine-tuning', 'Burst seamlessly onto InfiniBand-linked B200 and H200 slices with distributed checkpoint caching.', 'fabric: 3.2 Tbps RDMA · framework: PyTorch'],
+      workers: ['Serverless compute that feels local', 'Fan out arbitrary Python workloads across thousands of accelerators with zero cluster orchestration or cold-pool waste.', 'cold_boot: 380ms · max_fanout: 4,096 GPUs'],
+    }
+    const tabs = [...root.querySelectorAll('.tab')]
+    const title = root.querySelector('.d-title'), body = root.querySelector('.d-body'), meta = root.querySelector('.detail-meta')
+    const onClick = (e) => {
+      const btn = e.currentTarget
+      const data = copy[btn.dataset.key]
+      if (!data) return
+      tabs.forEach((t) => { t.classList.toggle('is-active', t === btn); t.setAttribute('aria-selected', String(t === btn)) })
+      title.textContent = data[0]; body.textContent = data[1]; meta.textContent = data[2]
+    }
+    tabs.forEach((t) => t.addEventListener('click', onClick))
+    return () => tabs.forEach((t) => t.removeEventListener('click', onClick))
+  })
+</script>
+
+<!-- 8. Card: nested dark telemetry cards + light editorial band contrast -->
+<template id="observability-cards" data-name="Card · telemetry widgets and light-band editorial polarity" data-w="700">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; display: grid; gap: 18px; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .outer { background: var(--taste-surface); border: 1px solid var(--taste-line); border-radius: var(--taste-radius); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+    .widget { background: #1a1c19; border: 1px solid rgba(255, 255, 255, 0.06); border-radius: var(--taste-radius); padding: 16px; box-shadow: 0 1px 3px rgba(4, 8, 4, 0.5), 0 2px 32px rgba(4, 8, 4, 0.6); }
+    .w-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .stats { display: grid; gap: 6px; font-size: 13px; line-height: 18px; color: var(--taste-ink-soft); }
+    .stats strong { font-family: var(--taste-mono); font-weight: 400; color: var(--taste-ink); margin-left: 6px; }
+    .live { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--taste-ink); }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--taste-accent); box-shadow: 0 0 8px var(--taste-accent); }
+    .well { margin-top: 14px; background: #131412; border: 1px solid var(--taste-line); border-radius: 7px; padding: 12px; }
+    .well-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--taste-ink); }
+    .gpu-pill { font: 400 11px/16px var(--taste-mono); padding: 2px 9px; border-radius: 48px; background: rgba(255, 255, 255, 0.06); color: var(--taste-ink); }
+    .bars { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; margin-top: 12px; height: 26px; align-items: end; }
+    .bars i { display: block; border-radius: 2px; background: rgba(127, 238, 100, 0.22); }
+    .bars i.hi { background: var(--taste-accent); }
+    .card-foot h3 { margin: 0; font: 400 15px/22px var(--taste-sans); color: var(--taste-ink); }
+    .card-foot p { margin: 5px 0 0; font: 400 13px/20px var(--taste-sans); color: var(--taste-ink-soft); }
+    .chart-title { font-size: 13px; color: var(--taste-ink); margin-bottom: 10px; }
+    .chart-svg { display: block; width: 100%; height: 102px; }
+    .legend { display: flex; gap: 14px; margin-top: 8px; font-size: 11px; color: var(--taste-ink-soft); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { width: 7px; height: 7px; border-radius: 2px; display: inline-block; }
+    .light-band { background: #daded7; color: #10120f; border-radius: var(--taste-radius); border: 1px solid rgba(0, 0, 0, 0.06); padding: 22px 24px; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+    .quote { margin: 0; font: 400 20px/28px var(--taste-sans); color: #10120f; max-width: 440px; }
+    .attrib { margin-top: 10px; font: 400 13px/18px var(--taste-sans); color: #4b4d4a; }
+    .dark-pill { flex-shrink: 0; font: 500 14px/20px var(--taste-sans); background: #10120f; color: var(--taste-ink); border: 0; border-radius: 48px; padding: 8px 16px; cursor: pointer; transition: background-color 150ms ease; }
+    .dark-pill:hover { background: #262924; }
+    .dark-pill:focus-visible { outline: 2px solid #10120f; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .dark-pill { transition: none; } }
+  </style>
+  <div class="wrap">
+    <div class="pair">
+      <div class="outer">
+        <div class="widget">
+          <div class="w-top">
+            <div class="stats">
+              <div>Time<strong>04:18am</strong></div>
+              <div>Workers<strong>42</strong></div>
+              <div>GPU Util<strong>84%</strong></div>
+            </div>
+            <span class="live"><span class="live-dot"></span>Live Usage</span>
+          </div>
+          <div class="well">
+            <div class="well-head"><span>H200s</span><span class="gpu-pill">32 GPUs</span></div>
+            <div class="bars" aria-hidden="true">
+              <i style="height:35%"></i><i style="height:48%"></i><i style="height:60%"></i><i style="height:54%"></i>
+              <i style="height:72%"></i><i class="hi" style="height:86%"></i><i class="hi" style="height:92%"></i><i class="hi" style="height:78%"></i>
+              <i style="height:66%"></i><i class="hi" style="height:88%"></i><i class="hi" style="height:95%"></i><i class="hi" style="height:84%"></i>
+              <i class="hi" style="height:90%"></i><i style="height:74%"></i><i class="hi" style="height:82%"></i><i class="hi" style="height:85%"></i>
+            </div>
+          </div>
+        </div>
+        <div class="card-foot">
+          <h3>Billed strictly by active second</h3>
+          <p>Scale across thousands of accelerators with zero idle reservations or upfront quota requests.</p>
+        </div>
+      </div>
+
+      <div class="outer">
+        <div class="widget">
+          <div class="chart-title">Active Containers</div>
+          <svg class="chart-svg" viewBox="0 0 260 102" aria-label="Dual-series container utilization chart">
+            <text x="0" y="16" fill="#6c6e6a" font-family="DM Mono, monospace" font-size="9">100</text>
+            <line x1="26" y1="13" x2="254" y2="13" stroke="rgba(255,255,255,0.08)" stroke-dasharray="2 3"/>
+            <text x="5" y="48" fill="#6c6e6a" font-family="DM Mono, monospace" font-size="9">50</text>
+            <line x1="26" y1="45" x2="254" y2="45" stroke="rgba(255,255,255,0.08)" stroke-dasharray="2 3"/>
+            <line x1="26" y1="78" x2="254" y2="78" stroke="rgba(255,255,255,0.14)"/>
+            <polyline fill="none" stroke="#d97706" stroke-width="1.5" points="26,70 58,64 88,52 120,38 152,44 184,26 218,32 252,22"/>
+            <polyline fill="none" stroke="#f5cb78" stroke-width="1.5" points="26,74 58,70 88,61 120,49 152,55 184,41 218,46 252,37"/>
+            <text x="42" y="94" fill="#6c6e6a" font-family="DM Mono, monospace" font-size="9">Tue 15</text>
+            <text x="122" y="94" fill="#6c6e6a" font-family="DM Mono, monospace" font-size="9">06 AM</text>
+            <text x="206" y="94" fill="#6c6e6a" font-family="DM Mono, monospace" font-size="9">06 PM</text>
+          </svg>
+          <div class="legend">
+            <span><i style="background:#f5cb78"></i>Live</span>
+            <span><i style="background:#d97706"></i>Total</span>
+          </div>
+        </div>
+        <div class="card-foot">
+          <h3>Container-level observability</h3>
+          <p>Live metrics and structured logs exported straight to any OpenTelemetry collector.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="light-band">
+      <div>
+        <p class="quote">“Switching our inference fleet to ephemeral workers cut cold-start tail latency by 70% overnight.”</p>
+        <div class="attrib">Nadia Okafor · Principal Systems Engineer, Northstar Labs</div>
+      </div>
+      <button type="button" class="dark-pill">Read study</button>
+    </div>
+  </div>
+</template>
+
+<!-- 9. Diagram: hairline topology schematic + floating CLI well over hex lattice -->
+<template id="schematics" data-name="Diagram · hairline node topology and CLI code well" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    .panel { background: var(--taste-surface); border: 1px solid var(--taste-line); border-radius: var(--taste-radius); padding: 18px; overflow: hidden; }
+    .panel-cli { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; position: relative; }
+    .cli-stage { position: relative; border-radius: 7px; background: #0c0e0c; border: 1px solid rgba(255, 255, 255, 0.04); height: 118px; display: grid; place-items: center; overflow: hidden; }
+    .hex-bg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.45; }
+    .cli-pill { position: relative; z-index: 1; background: #1a1c19; border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 7px; padding: 10px 16px; font: 400 12px/18px var(--taste-mono); letter-spacing: 0.03em; box-shadow: 0 2px 24px rgba(4, 8, 4, 0.75); display: inline-flex; align-items: center; gap: 6px; }
+    .tok-cmd { color: #f5cb78; }
+    .tok-arg { color: #56d8ff; }
+    .caret { display: inline-block; width: 1.5px; height: 13px; background: var(--taste-ink-soft); }
+    .code-well { background: #161816; border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 7px; padding: 14px 16px; font: 400 11px/19px var(--taste-mono); letter-spacing: 0.02em; color: var(--taste-ink-soft); white-space: pre; overflow-x: auto; }
+    .tok-dec { color: var(--taste-accent); }
+    .tok-str { color: #f5cb78; }
+    .tok-kw { color: #ad75f7; }
+    .tok-fn { color: #e3e5e1; }
+  </style>
+  <div class="wrap">
+    <div class="panel">
+      <svg viewBox="0 0 330 236" width="100%" height="236" aria-label="Hairline topology connecting scheduler diamonds, endpoint hexagons, and isolate squares">
+        <!-- orthogonal connectors -->
+        <path d="M 106 58 L 128 58 M 106 72 L 128 72" stroke="rgba(255,255,255,0.14)" stroke-width="1" fill="none"/>
+        <path d="M 58 112 L 58 176 L 90 176" stroke="rgba(255,255,255,0.12)" stroke-width="1" fill="none"/>
+        <path d="M 294 64 L 314 64 L 314 176 L 294 176" stroke="rgba(255,255,255,0.12)" stroke-width="1" fill="none"/>
+
+        <!-- SCHEDULER box -->
+        <rect x="8" y="8" width="98" height="104" rx="7" fill="#1a1c19" stroke="rgba(255,255,255,0.08)"/>
+        <text x="20" y="27" fill="#a8aba6" font-family="Inter, sans-serif" font-size="9" letter-spacing="0.06em">SCHEDULER</text>
+        <!-- 3x3 coral diamonds -->
+        <g transform="translate(22,42)">
+          <polygon points="10,0 18,8 10,16 2,8" fill="rgba(230,111,84,0.22)" stroke="#e66f54"/>
+          <polygon points="34,0 42,8 34,16 26,8" fill="rgba(230,111,84,0.22)" stroke="#e66f54"/>
+          <polygon points="58,0 66,8 58,16 50,8" fill="rgba(230,111,84,0.14)" stroke="rgba(230,111,84,0.55)"/>
+          <polygon points="10,22 18,30 10,38 2,30" fill="rgba(230,111,84,0.22)" stroke="#e66f54"/>
+          <polygon points="34,22 42,30 34,38 26,30" fill="rgba(230,111,84,0.14)" stroke="rgba(230,111,84,0.55)"/>
+          <polygon points="58,22 66,30 58,38 50,30" fill="none" stroke="rgba(255,255,255,0.12)"/>
+          <polygon points="10,44 18,52 10,60 2,52" fill="rgba(230,111,84,0.22)" stroke="#e66f54"/>
+          <polygon points="34,44 42,52 34,60 26,52" fill="none" stroke="rgba(255,255,255,0.12)"/>
+          <polygon points="58,44 66,52 58,60 50,52" fill="none" stroke="rgba(255,255,255,0.12)"/>
+        </g>
+
+        <!-- ENDPOINTS box -->
+        <rect x="128" y="8" width="166" height="104" rx="7" fill="#1a1c19" stroke="rgba(255,255,255,0.08)"/>
+        <text x="142" y="27" fill="#a8aba6" font-family="Inter, sans-serif" font-size="9" letter-spacing="0.06em">ENDPOINTS</text>
+        <!-- 2x6 hexagons (lime active) -->
+        <g transform="translate(142,44)">
+          <polygon points="9,0 17,4.5 17,13.5 9,18 1,13.5 1,4.5" fill="rgba(127,238,100,0.14)" stroke="#7fee64"/>
+          <polygon points="33,0 41,4.5 41,13.5 33,18 25,13.5 25,4.5" fill="rgba(127,238,100,0.14)" stroke="#7fee64"/>
+          <polygon points="57,0 65,4.5 65,13.5 57,18 49,13.5 49,4.5" fill="rgba(127,238,100,0.14)" stroke="#7fee64"/>
+          <polygon points="81,0 89,4.5 89,13.5 81,18 73,13.5 73,4.5" fill="none" stroke="rgba(255,255,255,0.12)"/>
+          <polygon points="105,0 113,4.5 113,13.5 105,18 97,13.5 97,4.5" fill="none" stroke="rgba(255,255,255,0.12)"/>
+          <polygon points="129,0 137,4.5 137,13.5 129,18 121,13.5 121,4.5" fill="none" stroke="rgba(255,255,255,0.12)"/>
+
+          <polygon points="9,26 17,30.5 17,39.5 9,44 1,39.5 1,30.5" fill="none" stroke="rgba(255,255,255,0.12)"/>
+          <polygon points="33,26 41,30.5 41,39.5 33,44 25,39.5 25,30.5" fill="none" stroke="rgba(255,255,255,0.12)"/>
+          <polygon points="57,26 65,30.5 65,39.5 57,44 49,39.5 49,30.5" fill="none" stroke="rgba(255,255,255,0.12)"/>
+          <polygon points="81,26 89,30.5 89,39.5 81,44 73,39.5 73,30.5" fill="none" stroke="rgba(255,255,255,0.12)"/>
+          <polygon points="105,26 113,30.5 113,39.5 105,44 97,39.5 97,30.5" fill="none" stroke="rgba(255,255,255,0.12)"/>
+          <polygon points="129,26 137,30.5 137,39.5 129,44 121,39.5 121,30.5" fill="none" stroke="rgba(255,255,255,0.12)"/>
+        </g>
+
+        <!-- ISOLATES box -->
+        <rect x="90" y="130" width="204" height="98" rx="7" fill="#1a1c19" stroke="rgba(255,255,255,0.08)"/>
+        <text x="104" y="149" fill="#a8aba6" font-family="Inter, sans-serif" font-size="9" letter-spacing="0.06em">ISOLATES</text>
+        <!-- 3x8 squares (violet active) -->
+        <g transform="translate(104,160)">
+          <rect x="0" y="0" width="15" height="15" rx="2" fill="rgba(173,117,247,0.12)" stroke="#ad75f7"/>
+          <rect x="22" y="0" width="15" height="15" rx="2" fill="rgba(173,117,247,0.12)" stroke="#ad75f7"/>
+          <rect x="44" y="0" width="15" height="15" rx="2" fill="rgba(173,117,247,0.12)" stroke="#ad75f7"/>
+          <rect x="66" y="0" width="15" height="15" rx="2" fill="rgba(173,117,247,0.12)" stroke="#ad75f7"/>
+          <rect x="88" y="0" width="15" height="15" rx="2" fill="rgba(173,117,247,0.12)" stroke="#ad75f7"/>
+          <rect x="110" y="0" width="15" height="15" rx="2" fill="none" stroke="rgba(255,255,255,0.11)"/>
+          <rect x="132" y="0" width="15" height="15" rx="2" fill="none" stroke="rgba(255,255,255,0.11)"/>
+          <rect x="154" y="0" width="15" height="15" rx="2" fill="none" stroke="rgba(255,255,255,0.11)"/>
+
+          <rect x="0" y="21" width="15" height="15" rx="2" fill="none" stroke="rgba(255,255,255,0.10)"/>
+          <rect x="22" y="21" width="15" height="15" rx="2" fill="none" stroke="rgba(255,255,255,0.10)"/>
+          <rect x="44" y="21" width="15" height="15" rx="2" fill="none" stroke="rgba(255,255,255,0.10)"/>
+          <rect x="66" y="21" width="15" height="15" rx="2" fill="none" stroke="rgba(255,255,255,0.10)"/>
+          <rect x="88" y="21" width="15" height="15" rx="2" fill="none" stroke="rgba(255,255,255,0.10)"/>
+          <rect x="110" y="21" width="15" height="15" rx="2" fill="none" stroke="rgba(255,255,255,0.10)"/>
+          <rect x="132" y="21" width="15" height="15" rx="2" fill="none" stroke="rgba(255,255,255,0.10)"/>
+          <rect x="154" y="21" width="15" height="15" rx="2" fill="none" stroke="rgba(255,255,255,0.10)"/>
+
+          <rect x="0" y="42" width="15" height="15" rx="2" fill="none" stroke="rgba(255,255,255,0.08)"/>
+          <rect x="22" y="42" width="15" height="15" rx="2" fill="none" stroke="rgba(255,255,255,0.08)"/>
+          <rect x="44" y="42" width="15" height="15" rx="2" fill="none" stroke="rgba(255,255,255,0.08)"/>
+          <rect x="66" y="42" width="15" height="15" rx="2" fill="none" stroke="rgba(255,255,255,0.08)"/>
+          <rect x="88" y="42" width="15" height="15" rx="2" fill="none" stroke="rgba(255,255,255,0.08)"/>
+          <rect x="110" y="42" width="15" height="15" rx="2" fill="none" stroke="rgba(255,255,255,0.08)"/>
+          <rect x="132" y="42" width="15" height="15" rx="2" fill="none" stroke="rgba(255,255,255,0.08)"/>
+          <rect x="154" y="42" width="15" height="15" rx="2" fill="none" stroke="rgba(255,255,255,0.08)"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="panel panel-cli">
+      <div class="cli-stage">
+        <svg class="hex-bg" viewBox="0 0 240 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <pattern id="hx" width="24" height="22" patternUnits="userSpaceOnUse">
+              <polygon points="12,1 22,6 22,16 12,21 2,16 2,6" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="240" height="120" fill="url(#hx)"/>
+        </svg>
+        <div class="cli-pill"><span class="tok-cmd">kestrel</span><span class="tok-arg">deploy</span><span class="caret"></span></div>
+      </div>
+      <pre class="code-well"><span class="tok-dec">@fleet.worker</span>(
+  gpu=<span class="tok-str">"H200:8"</span>,
+  timeout=<span class="tok-str">24</span> * HOURS,
+  rdma=<span class="tok-kw">True</span>,
+)
+<span class="tok-kw">def</span> <span class="tok-fn">train_epoch</span>(batch):</pre>
+    </div>
+  </div>
+</template>
+
+<!-- 10. Motion: the 4 actual keyframes measured on modal.com -->
+<template id="motion" data-name="Motion · phosphor pulse, chevron nudge, progress bar, and caret" data-w="580">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); position: relative; }
+    .wrap { padding: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .cell { background: var(--taste-surface); border: 1px solid var(--taste-line); border-radius: var(--taste-radius); padding: 18px; display: grid; gap: 12px; align-content: space-between; min-height: 92px; }
+    .title { font: 400 12px/16px var(--taste-mono); letter-spacing: 0.03em; color: var(--taste-ink-soft); }
+    .stage { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+    .pulse-ring { position: relative; width: 14px; height: 14px; display: grid; place-items: center; }
+    .pulse-halo { position: absolute; inset: -4px; border-radius: 50%; background: radial-gradient(circle, rgba(127, 238, 100, 0.7), transparent 70%); animation: glow-pulse 3.2s ease-in-out infinite; }
+    .pulse-core { position: relative; width: 6px; height: 6px; border-radius: 50%; background: var(--taste-accent); box-shadow: 0 0 8px var(--taste-accent); }
+    .status-lbl { font-size: 14px; color: var(--taste-ink); }
+    .nudge-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 48px; background: #1a1c19; border: 1px solid rgba(255, 255, 255, 0.08); font-size: 14px; color: var(--taste-ink); }
+    .nudge-chev { display: inline-block; color: var(--taste-accent); animation: nudge-chevron 1.6s ease-in-out infinite; }
+    .track { width: 100%; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+    .bar { width: 100%; height: 100%; background: var(--taste-accent); transform-origin: left center; animation: grow-x 5s linear infinite; }
+    .term { font: 400 13px/20px var(--taste-mono); letter-spacing: 0.03em; background: #1a1c19; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 7px; padding: 6px 12px; display: inline-flex; align-items: center; gap: 6px; }
+    .caret { width: 2px; height: 14px; background: var(--taste-accent); animation: blink 1s step-end infinite; }
+    .paused .pulse-halo, .paused .nudge-chev, .paused .bar, .paused .caret { animation-play-state: paused; }
+    .foot { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+    .pause { font: 400 11px/16px var(--taste-mono); letter-spacing: 0.03em; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.09); color: var(--taste-ink-soft); border-radius: 48px; padding: 4px 12px; cursor: pointer; transition: color 150ms ease, border-color 150ms ease; }
+    .pause:hover { color: var(--taste-ink); border-color: rgba(255, 255, 255, 0.18); }
+    .pause:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+    @keyframes glow-pulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.85; } }
+    @keyframes nudge-chevron { 0%, 26%, 43%, 100% { transform: translateX(0); } 14% { transform: translateX(1.5px); } 33% { transform: translateX(0.5px); } }
+    @keyframes grow-x { 0% { transform: scaleX(0); } 88% { transform: scaleX(1); } 100% { transform: scaleX(1); } }
+    @keyframes blink { 50% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .pulse-halo, .nudge-chev, .bar, .caret { animation: none; }
+      .bar { transform: scaleX(0.75); }
+      .pause { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="cell">
+      <div class="stage">
+        <span class="pulse-ring"><span class="pulse-halo"></span><span class="pulse-core"></span></span>
+        <span class="status-lbl">Live Usage</span>
+      </div>
+      <div class="title">Live pulse · 3.2s</div>
+    </div>
+    <div class="cell">
+      <div class="stage">
+        <span class="nudge-pill">Inspect pool <span class="nudge-chev">&#8250;</span></span>
+      </div>
+      <div class="title">Chevron nudge · 1.6s</div>
+    </div>
+    <div class="cell">
+      <div class="stage"><div class="track"><div class="bar"></div></div></div>
+      <div class="title">Step fill · 5.0s</div>
+    </div>
+    <div class="cell">
+      <div class="stage">
+        <span class="term"><span style="color:#f5cb78">kestrel</span> <span style="color:#56d8ff">run</span><span class="caret"></span></span>
+      </div>
+      <div class="title">CLI caret · 1.0s</div>
+    </div>
+    <div class="foot"><button type="button" class="pause">Pause</button></div>
+  </div>
+</template>
+<script>
+  taste.setup('motion', (root) => {
+    const wrap = root.querySelector('.wrap'), btn = root.querySelector('.pause')
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { btn.hidden = true; return }
+    let paused = false
+    const toggle = () => { paused = !paused; wrap.classList.toggle('paused', paused); btn.textContent = paused ? 'Play' : 'Pause' }
+    btn.addEventListener('click', toggle)
+    return () => btn.removeEventListener('click', toggle)
+  })
+</script>
+
+<!-- 11. Application: an original component Modal's homepage does not have — Autoscaling Guardrails & Quota Policy -->
+<template id="application" data-name="Application · cluster autoscaling policy panel" data-w="620">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .card { background: var(--taste-surface); border: 1px solid var(--taste-line); border-radius: var(--taste-radius); overflow: hidden; }
+    .head { padding: 22px 24px 18px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 1px solid var(--taste-line); }
+    .head h2 { margin: 0; font: 500 18px/24px var(--taste-sans); letter-spacing: -0.01em; color: var(--taste-ink); }
+    .head p { margin: 5px 0 0; font: 400 14px/20px var(--taste-sans); color: var(--taste-ink-soft); }
+    .status { display: inline-flex; align-items: center; gap: 7px; font: 400 12px/16px var(--taste-mono); letter-spacing: 0.03em; padding: 5px 11px; border-radius: 48px; background: #1a1c19; border: 1px solid rgba(255, 255, 255, 0.08); color: var(--taste-ink); flex-shrink: 0; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--taste-accent); box-shadow: 0 0 8px var(--taste-accent); }
+    .body { padding: 20px 24px; display: grid; gap: 18px; }
+    .field { display: grid; gap: 9px; }
+    .field-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .lbl { font: 400 14px/20px var(--taste-sans); color: var(--taste-ink); }
+    .val { font: 400 12px/18px var(--taste-mono); letter-spacing: 0.03em; color: var(--taste-ink-soft); }
+    .tiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .tier { font: 400 13px/18px var(--taste-mono); letter-spacing: 0.03em; padding: 9px 10px; border-radius: 7px; background: #1a1c19; border: 1px solid var(--taste-line); color: var(--taste-ink-soft); cursor: pointer; text-align: left; display: grid; gap: 2px; transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms ease, background-color 150ms ease; }
+    .tier:hover { color: var(--taste-ink); border-color: rgba(255, 255, 255, 0.14); }
+    .tier.is-selected { color: var(--taste-ink); border-color: rgba(127, 238, 100, 0.45); background: rgba(127, 238, 100, 0.06); }
+    .tier small { font-family: var(--taste-sans); font-size: 11px; color: #6c6e6a; letter-spacing: 0; }
+    .tier.is-selected small { color: var(--taste-accent); }
+    .tier:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+    .toggle-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 7px; background: #1a1c19; border: 1px solid var(--taste-line); }
+    .toggle-copy { font-size: 14px; line-height: 20px; color: var(--taste-ink); }
+    .toggle-sub { font-size: 12px; line-height: 18px; color: var(--taste-ink-soft); margin-top: 2px; }
+    .switch { position: relative; width: 40px; height: 22px; border-radius: 48px; background: rgba(255, 255, 255, 0.10); border: 1px solid rgba(255, 255, 255, 0.12); cursor: pointer; flex-shrink: 0; padding: 0; transition: background-color 150ms ease, border-color 150ms ease; }
+    .switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--taste-ink); transition: transform 150ms var(--taste-ease), background-color 150ms ease; }
+    .switch[aria-checked="true"] { background: rgba(127, 238, 100, 0.22); border-color: rgba(127, 238, 100, 0.55); }
+    .switch[aria-checked="true"]::after { transform: translateX(18px); background: var(--taste-accent); box-shadow: 0 0 8px rgba(127, 238, 100, 0.6); }
+    .switch:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .metric { padding: 12px 14px; border-radius: 7px; background: #10120f; border: 1px solid var(--taste-line); }
+    .m-k { font: 400 11px/16px var(--taste-sans); color: var(--taste-ink-soft); }
+    .m-v { margin-top: 4px; font: 400 15px/20px var(--taste-mono); letter-spacing: 0.02em; color: var(--taste-ink); }
+    .foot { padding: 16px 24px; border-top: 1px solid var(--taste-line); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .note { font: 400 12px/18px var(--taste-mono); letter-spacing: 0.02em; color: #6c6e6a; }
+    .actions { display: flex; gap: 10px; }
+    .btn { font: 500 14px/20px var(--taste-sans); padding: 8px 16px; border-radius: 48px; cursor: pointer; border: 1px solid transparent; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), border-color 150ms ease, transform 150ms ease; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.09); color: var(--taste-ink); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.10); }
+    .btn-primary { background: var(--taste-ink); color: #10120f; }
+    .btn-primary:hover { background: #ffffff; }
+    .btn:active { transform: scale(0.98); }
+    .btn:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .tier, .switch, .switch::after, .btn { transition: none; } }
+  </style>
+  <div class="wrap">
+    <div class="card">
+      <div class="head">
+        <div>
+          <h2>Autoscaling Guardrails</h2>
+          <p>Bound burst limits and idle drain for <span style="font-family:var(--taste-mono);color:#e3e5e1;white-space:nowrap">prod-infer-us</span>.</p>
+        </div>
+        <span class="status"><span class="dot"></span>Enforced</span>
+      </div>
+      <div class="body">
+        <div class="field">
+          <div class="field-row">
+            <span class="lbl">Accelerator class</span>
+            <span class="val tier-readout">H200 · 141 GB HBM3e</span>
+          </div>
+          <div class="tiers" role="radiogroup" aria-label="Accelerator class">
+            <button type="button" class="tier" data-gpu="L40S" data-mem="48 GB GDDR6" data-rate="1.95">L40S<small>$1.95/hr</small></button>
+            <button type="button" class="tier" data-gpu="H100" data-mem="80 GB HBM3" data-rate="3.89">H100<small>$3.89/hr</small></button>
+            <button type="button" class="tier is-selected" data-gpu="H200" data-mem="141 GB HBM3e" data-rate="4.54">H200<small>$4.54/hr</small></button>
+            <button type="button" class="tier" data-gpu="B200" data-mem="192 GB HBM3e" data-rate="6.25">B200<small>$6.25/hr</small></button>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-copy">Scale cleanly to zero after idle window</div>
+            <div class="toggle-sub">Drains warm containers after 45s of zero queued tokens.</div>
+          </div>
+          <button type="button" class="switch" role="switch" aria-checked="true" aria-label="Scale cleanly to zero"></button>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="m-k">Warm floor</div><div class="m-v floor-val">0 GPUs</div></div>
+          <div class="metric"><div class="m-k">Burst ceiling</div><div class="m-v">64 GPUs</div></div>
+          <div class="metric"><div class="m-k">Peak hourly cap</div><div class="m-v cap-val">$290.56</div></div>
+        </div>
+      </div>
+      <div class="foot">
+        <span class="note">Applies without draining live streams</span>
+        <div class="actions">
+          <button type="button" class="btn btn-ghost reset-btn">Reset</button>
+          <button type="button" class="btn btn-primary">Save policy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('application', (root) => {
+    const tiers = [...root.querySelectorAll('.tier')]
+    const sw = root.querySelector('.switch')
+    const resetBtn = root.querySelector('.reset-btn')
+    const readout = root.querySelector('.tier-readout')
+    const floorVal = root.querySelector('.floor-val')
+    const capVal = root.querySelector('.cap-val')
+
+    const applyTier = (btn) => {
+      tiers.forEach((t) => t.classList.toggle('is-selected', t === btn))
+      readout.textContent = `${btn.dataset.gpu} · ${btn.dataset.mem}`
+      capVal.textContent = `$${(parseFloat(btn.dataset.rate) * 64).toFixed(2)}`
+    }
+    const onTier = (e) => applyTier(e.currentTarget)
+    const onSwitch = () => {
+      const next = sw.getAttribute('aria-checked') !== 'true'
+      sw.setAttribute('aria-checked', String(next))
+      floorVal.textContent = next ? '0 GPUs' : '2 GPUs'
+    }
+    const onReset = () => {
+      applyTier(tiers[2])
+      sw.setAttribute('aria-checked', 'true')
+      floorVal.textContent = '0 GPUs'
+    }
+    tiers.forEach((t) => t.addEventListener('click', onTier))
+    sw.addEventListener('click', onSwitch)
+    resetBtn.addEventListener('click', onReset)
+    return () => {
+      tiers.forEach((t) => t.removeEventListener('click', onTier))
+      sw.removeEventListener('click', onSwitch)
+      resetBtn.removeEventListener('click', onReset)
+    }
+  })
+</script>
+</body>
+</html>

@@ -1,0 +1,2008 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Stripe Press</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<style>
+  /* The canvas around the pieces, never the pieces themselves. */
+  :root {
+    --canvas: #dfe1e5;
+    --canvas-ink: #63625e;
+    --canvas-ink-strong: #1c1b19;
+  }
+  /* The taste's values, named by role. Pieces use these, so they can be lifted in one go. */
+  :root {
+    --taste-ground: #e2e9f0;
+    --taste-surface: #e8e7e0;
+    --taste-dark: #191715;
+    --taste-ink: #1c1b19;
+    --taste-ink-soft: rgba(28, 27, 25, 0.72);
+    --taste-ink-light: #f7f7ef;
+    --taste-line: rgba(28, 27, 25, 0.52);
+    --taste-display: 'Instrument Serif', Georgia, serif;
+    --taste-serif: 'Newsreader', Georgia, serif;
+    --taste-sans: 'Inter', system-ui, sans-serif;
+    --taste-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --taste-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · Stripe Press
+Source:   https://press.stripe.com/ · captured 2026-12-05 (source.png is the reference: not committed, remove it before sharing)
+Feels:    archival literary press meets Swiss technical index; iridescent pastel paper washes interrupted by obsidian film bands
+Rules:    - Grounds shift from mist wash #e2e9f0 and blush #f9dfdd to obsidian #191715 bands and archival paper #e8e7e0 with fine grain
+          - Ink #1c1b19 (78% secondary) on light and #f7f7ef on #191715; zero chromatic UI accents, only atmospheric washes and art
+          - Narrow serif titles 53/59 at -0.03em: upright active, italic flanking; 35/39 editorial statements; 11px uppercase mono UI
+          - Bracketed mono chrome ([ TITLE ], [▶], [+]), 1px solid section rules, and 1px dotted row hairlines at 52% charcoal
+          - Flat 8px radius on stage and film frames; 40px outline pills flanked by + glyphs, inverting fill/ink over 500ms ease-out
+          - Carousel shifts over 500ms ease-in-out and film slides travel 36px in 380ms cubic-bezier(.22,1,.36,1); never drop shadows
+Swaps:    Cardinal Fruit → Instrument Serif, Ivar Headline → Newsreader, Suisse Int'l → Inter, Suisse Int'l Mono → IBM Plex Mono (all licensed)
+Avoid:    drop shadows, saturated brand-colour buttons, bold serif weights above 500, thick card borders, decorative gradients on UI chrome
+-->
+
+<!-- 1. Source reference, shown whole, once. -->
+<template id="source" data-name="Source · press.stripe.com desktop capture" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-surface); color: var(--taste-ink); font-family: var(--taste-mono); }
+    .wrap { padding: 24px 28px 22px; }
+    .bar { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--taste-ink); font-size: 11px; letter-spacing: -0.02em; text-transform: uppercase; }
+    .frame { border-radius: 8px; overflow: hidden; border: 1px solid var(--taste-line); background: var(--taste-ground); }
+    img { display: block; width: 100%; height: auto; }
+    .meta { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; padding-top: 10px; border-top: 1px dotted var(--taste-line); font-size: 11px; line-height: 1.4; color: var(--taste-ink-soft); letter-spacing: -0.02em; text-transform: uppercase; }
+  </style>
+  <div class="wrap">
+    <div class="bar">
+      <span>[ Reference Capture ]</span>
+      <span>1440 × 900 px</span>
+    </div>
+    <div class="frame">
+      <img src="source.png" alt="Full first-screen desktop capture of press.stripe.com at 1440 by 900 pixels">
+    </div>
+    <div class="meta">
+      <span>press.stripe.com</span>
+      <span>Captured 2026-12-05 · comparison only</span>
+    </div>
+  </div>
+</template>
+
+<!-- 2. Palette: proportional strip, iridescent wash sweep, and hex/role/share key. -->
+<template id="palette" data-name="Palette · iridescent mist, archival paper and obsidian ink" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-surface); color: var(--taste-ink); font-family: var(--taste-mono); }
+    .wrap { padding: 26px 28px 28px; }
+    .kicker { font-size: 11px; letter-spacing: -0.02em; text-transform: uppercase; padding-bottom: 10px; margin-bottom: 18px; border-bottom: 1px solid var(--taste-ink); display: flex; justify-content: space-between; }
+    .strip { display: flex; height: 108px; border-radius: 8px; overflow: hidden; border: 1px solid var(--taste-line); }
+    .wash-label { display: flex; justify-content: space-between; font-size: 10px; text-transform: uppercase; letter-spacing: -0.01em; color: var(--taste-ink-soft); margin: 14px 0 6px; }
+    .wash { height: 18px; border-radius: 5px; border: 1px solid rgba(28, 27, 25, 0.25); background: linear-gradient(90deg, #e2e9f0 0%, #e1e7dd 16%, #f9dfdd 32%, #eae7f7 48%, #cff4ff 66%, #e7f8c6 84%, #f6ead9 93%, #e2e9f0 100%); }
+    .keys { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 28px; margin-top: 18px; }
+    .row { display: grid; grid-template-columns: 20px 76px 1fr auto; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px dotted var(--taste-line); font-size: 11px; line-height: 1.3; letter-spacing: -0.02em; }
+    .chip { width: 16px; height: 16px; border-radius: 3px; border: 1px solid rgba(28, 27, 25, 0.3); }
+    .hex { font-weight: 500; color: var(--taste-ink); }
+    .role { font-family: var(--taste-sans); font-size: 12px; color: var(--taste-ink-soft); letter-spacing: 0; }
+    .share { color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; }
+  </style>
+  <div class="wrap">
+    <div class="kicker">
+      <span>[ Colour Shares · Light &amp; Dark Bands ]</span>
+      <span>Zero Chromatic UI Accents</span>
+    </div>
+    <div class="strip">
+      <div style="flex:28;background:#e2e9f0" title="#e2e9f0"></div>
+      <div style="flex:24;background:#191715" title="#191715"></div>
+      <div style="flex:18;background:#e8e7e0" title="#e8e7e0"></div>
+      <div style="flex:10;background:#f9dfdd" title="#f9dfdd"></div>
+      <div style="flex:8;background:#d7f2fb" title="#d7f2fb"></div>
+      <div style="flex:7;background:#1c1b19" title="#1c1b19"></div>
+      <div style="flex:5;background:#f7f7ef" title="#f7f7ef"></div>
+    </div>
+    <div class="wash-label">
+      <span>Vertical atmospheric wash across scroll bands</span>
+      <span>#e2e9f0 → #f9dfdd → #cff4ff → #e7f8c6</span>
+    </div>
+    <div class="wash"></div>
+    <div class="keys">
+      <div class="row"><span class="chip" style="background:#e2e9f0"></span><span class="hex">#e2e9f0</span><span class="role">Mist wash · primary ground</span><span class="share">28%</span></div>
+      <div class="row"><span class="chip" style="background:#191715"></span><span class="hex">#191715</span><span class="role">Obsidian · film showcase band</span><span class="share">24%</span></div>
+      <div class="row"><span class="chip" style="background:#e8e7e0"></span><span class="hex">#e8e7e0</span><span class="role">Archival paper · footer surface</span><span class="share">18%</span></div>
+      <div class="row"><span class="chip" style="background:#f9dfdd"></span><span class="hex">#f9dfdd</span><span class="role">Blush wash · catalog top band</span><span class="share">10%</span></div>
+      <div class="row"><span class="chip" style="background:#d7f2fb"></span><span class="hex">#d7f2fb</span><span class="role">Ice mist · mid-scroll band</span><span class="share">8%</span></div>
+      <div class="row"><span class="chip" style="background:#1c1b19"></span><span class="hex">#1c1b19</span><span class="role">Charcoal ink · text &amp; solid rules</span><span class="share">7%</span></div>
+      <div class="row"><span class="chip" style="background:#f7f7ef"></span><span class="hex">#f7f7ef</span><span class="role">Warm bone · ink &amp; pills on dark</span><span class="share">5%</span></div>
+      <div class="row"><span class="chip" style="background:rgba(28,27,25,0.52)"></span><span class="hex">52% ink</span><span class="role">Dotted index hairlines &amp; ticks</span><span class="share">rules</span></div>
+    </div>
+  </div>
+</template>
+
+<!-- 3. Fonts: four families set in the loaded open swaps, with weights and uses. -->
+<template id="fonts" data-name="Fonts · narrow display serif, editorial serif, Swiss sans and mono" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-surface); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 26px 28px 28px; }
+    .top { font-family: var(--taste-mono); font-size: 11px; letter-spacing: -0.02em; text-transform: uppercase; padding-bottom: 10px; margin-bottom: 18px; border-bottom: 1px solid var(--taste-ink); display: flex; justify-content: space-between; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 28px; }
+    .card { padding-top: 12px; border-top: 1px dotted var(--taste-line); display: flex; flex-direction: column; gap: 10px; }
+    .card:nth-child(1), .card:nth-child(2) { border-top: 0; padding-top: 0; }
+    .head { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: end; }
+    .aa { font-size: 68px; line-height: 0.84; letter-spacing: -0.03em; color: var(--taste-ink); }
+    .set { font-size: 11px; line-height: 1.45; color: var(--taste-ink-soft); word-break: break-word; }
+    .weights { border-top: 1px dotted var(--taste-line); }
+    .wrow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 7px 0; border-bottom: 1px dotted var(--taste-line); font-size: 16px; }
+    .wrow span { font-family: var(--taste-mono); font-size: 10px; font-weight: 400; font-style: normal; letter-spacing: -0.02em; text-transform: uppercase; color: var(--taste-ink-soft); white-space: nowrap; }
+    .swap { font-family: var(--taste-mono); font-size: 10.5px; line-height: 1.4; letter-spacing: -0.02em; color: var(--taste-ink-soft); }
+    .f-display { font-family: var(--taste-display); }
+    .f-serif { font-family: var(--taste-serif); }
+    .f-sans { font-family: var(--taste-sans); }
+    .f-mono { font-family: var(--taste-mono); }
+  </style>
+  <div class="wrap">
+    <div class="top">
+      <span>[ Four-Family Editorial System ]</span>
+      <span>All Licensed Faces Swapped</span>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="head">
+          <div class="aa f-display">Aa</div>
+          <div class="set f-display" style="font-size:13px">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</div>
+        </div>
+        <div class="weights">
+          <div class="wrow f-display" style="font-size:21px;letter-spacing:-0.02em">Meridian Monograph <span>400 · active titles</span></div>
+          <div class="wrow f-display" style="font-size:21px;font-style:italic;letter-spacing:-0.02em">Flanking Editions <span>400 italic · side titles</span></div>
+        </div>
+        <div class="swap">Instrument Serif ← Cardinal Fruit</div>
+      </div>
+
+      <div class="card">
+        <div class="head">
+          <div class="aa f-serif">Aa</div>
+          <div class="set f-serif" style="font-size:10px">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</div>
+        </div>
+        <div class="weights">
+          <div class="wrow f-serif" style="font-size:18px;letter-spacing:-0.02em">Ideas worth keeping <span>400 · statements</span></div>
+          <div class="wrow f-serif" style="font-size:18px;font-style:italic;letter-spacing:-0.02em">Collected reprints <span>400 italic · emphasis</span></div>
+        </div>
+        <div class="swap">Newsreader ← Ivar Headline</div>
+      </div>
+
+      <div class="card">
+        <div class="head">
+          <div class="aa f-sans" style="font-weight:400">Aa</div>
+          <div class="set f-sans">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</div>
+        </div>
+        <div class="weights">
+          <div class="wrow f-sans" style="font-weight:400">Readable prose copy <span>400 · body, titles</span></div>
+          <div class="wrow f-sans" style="font-weight:500">+ More info + <span>500 · pill actions</span></div>
+        </div>
+        <div class="swap">Inter ← Suisse Int'l</div>
+      </div>
+
+      <div class="card">
+        <div class="head">
+          <div class="aa f-mono" style="font-size:60px;font-weight:400">Aa</div>
+          <div class="set f-mono" style="font-size:10.5px">ABCDEFGHIJKLM NOPQRSTUVWXYZ<br>abcdefghijklm nopqrstuvwxyz 0123456789</div>
+        </div>
+        <div class="weights">
+          <div class="wrow f-mono" style="font-size:13px;letter-spacing:-0.02em">[ INDEX &amp; META ] <span>400 · chrome, list</span></div>
+          <div class="wrow f-mono" style="font-size:13px;font-weight:500;letter-spacing:-0.02em">RUNTIME [11:40] <span>500 · keys, brand</span></div>
+        </div>
+        <div class="swap">IBM Plex Mono ← Suisse Int'l Mono</div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- 4. Type scale: every text style in use, largest first, at real size. -->
+<template id="type-scale" data-name="Type scale · section display to bracketed mono" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-surface); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 24px 28px 26px; }
+    .head { font-family: var(--taste-mono); font-size: 11px; letter-spacing: -0.02em; text-transform: uppercase; padding-bottom: 10px; border-bottom: 1px solid var(--taste-ink); display: flex; justify-content: space-between; }
+    .row { display: grid; grid-template-columns: 1fr 224px; align-items: baseline; gap: 20px; padding: 14px 0; border-bottom: 1px dotted var(--taste-line); }
+    .row:last-child { border-bottom: 0; padding-bottom: 4px; }
+    .dark-band { margin: 14px -14px 0; padding: 18px 14px; border-radius: 8px; background: var(--taste-dark); color: var(--taste-ink-light); border-bottom: 0; }
+    .dark-band .label { color: rgba(247, 247, 239, 0.65); }
+    .sample { min-width: 0; }
+    .label { font-family: var(--taste-mono); font-size: 11px; line-height: 1.45; letter-spacing: -0.02em; color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; text-align: right; }
+    .sup { position: relative; top: -2.4em; font-family: var(--taste-serif); font-size: 10px; margin-left: 5px; color: var(--taste-ink-soft); font-style: normal; letter-spacing: 0; }
+  </style>
+  <div class="wrap">
+    <div class="head">
+      <span>[ Measured Type Hierarchy · 1:1 ]</span>
+      <span>Role · Weight · Size/Line · Track</span>
+    </div>
+
+    <div class="row dark-band">
+      <div class="sample" style="font: 400 108px/0.94 var(--taste-display); letter-spacing: -0.03em">Archive:</div>
+      <div class="label">section display · 400<br>108/102 · −0.03em · #f7f7ef</div>
+    </div>
+
+    <div class="row">
+      <div class="sample" style="font: 400 53px/1.12 var(--taste-display); letter-spacing: -0.03em">Salt &amp; Timber<span class="sup">(Hardcover)</span></div>
+      <div class="label">carousel active · 400<br>53/59 · −0.03em · roman</div>
+    </div>
+
+    <div class="row">
+      <div class="sample" style="font: italic 400 53px/1.12 var(--taste-display); letter-spacing: -0.03em; color: rgba(28, 27, 25, 0.78)">Quiet Machines<span class="sup">(Hardcover)</span></div>
+      <div class="label">carousel flanking · 400 italic<br>53/59 · −0.03em · 78% ink</div>
+    </div>
+
+    <div class="row">
+      <div class="sample" style="font: 400 35px/1.12 var(--taste-serif); letter-spacing: -0.03em">Durable ideas travel further on paper.</div>
+      <div class="label">statement · 400<br>35/39 · −0.03em</div>
+    </div>
+
+    <div class="row">
+      <div class="sample" style="font: 400 30px/1.10 var(--taste-sans)">Kilnwork: Notes on Slow Porcelain</div>
+      <div class="label">feature title · 400<br>30/33 · 0</div>
+    </div>
+
+    <div class="row">
+      <div class="sample" style="font: 400 17px/1.50 var(--taste-sans)">Some ideas benefit from being seen and heard as well as read in print.</div>
+      <div class="label">lead body · 400<br>17/26 · 0</div>
+    </div>
+
+    <div class="row">
+      <div class="sample" style="font: 400 14px/1.50 var(--taste-sans); color: var(--taste-ink-soft)">Bound in woven bookcloth with smyth-sewn signatures and archival ink.</div>
+      <div class="label">synopsis &amp; note · 400<br>14/21 · 0</div>
+    </div>
+
+    <div class="row">
+      <div class="sample" style="font: 400 13px/1.55 var(--taste-mono); letter-spacing: -0.04em">© 2026 Verdant Editions · 410 Harbor Way, Portland</div>
+      <div class="label">colophon mono · 400<br>13/20 · −0.04em</div>
+    </div>
+
+    <div class="row">
+      <div class="sample" style="font: 400 11px/1.18 var(--taste-mono); letter-spacing: -0.02em; text-transform: uppercase">[ NEW &amp; FEATURED EDITIONS ] &nbsp;·&nbsp; OPEN BOOK [+]</div>
+      <div class="label">chrome kicker · 400<br>11/13 · −0.02em · upper</div>
+    </div>
+  </div>
+</template>
+
+<!-- 5. Signature: full-fidelity hero book stage over painted dusk landscape on iridescent wash. -->
+<template id="signature" data-name="Signature · floating 3D monograph over painted dusk landscape" data-w="960">
+  <style>
+    :host {
+      display: block;
+      position: relative;
+      background: linear-gradient(180deg, #dfe6e2 0%, #e1e7dd 16%, #ece7df 48%, #f8dfdd 100%);
+      color: var(--taste-ink);
+      font-family: var(--taste-mono);
+      overflow: hidden;
+    }
+    .grain {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.22;
+      pointer-events: none;
+      mix-blend-mode: multiply;
+    }
+    .shell { position: relative; z-index: 1; padding: 14px 24px 16px; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 11px;
+      border-bottom: 1px solid var(--taste-ink);
+    }
+    .brand {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .util {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11px;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+    }
+    .region {
+      border-bottom: 1px dotted var(--taste-ink);
+      padding-bottom: 1px;
+    }
+    .subbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0 6px;
+      font-size: 11px;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+    .orb {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid var(--taste-line);
+      background: radial-gradient(circle at 35% 30%, #f4f7fb 0%, #dce2eb 65%, #c7d1de 100%);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 240ms var(--taste-ease);
+    }
+    .orb:hover { transform: scale(1.08); }
+    .orb:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    .carousel {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: baseline;
+      gap: 28px;
+      padding: 4px 8px 16px;
+      font-family: var(--taste-display);
+      letter-spacing: -0.03em;
+    }
+    .c-btn {
+      background: none;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      font-family: var(--taste-display);
+      font-size: 50px;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 400ms ease, color 400ms ease;
+    }
+    .c-btn:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 4px; border-radius: 3px; }
+    .c-side {
+      font-style: italic;
+      color: rgba(28, 27, 25, 0.74);
+    }
+    .c-side:hover { color: var(--taste-ink); }
+    .c-left { justify-self: end; mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0%, #000 32%); -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0%, #000 32%); }
+    .c-right { justify-self: start; mask-image: linear-gradient(270deg, rgba(0, 0, 0, 0.22) 0%, #000 32%); -webkit-mask-image: linear-gradient(270deg, rgba(0, 0, 0, 0.22) 0%, #000 32%); }
+    .c-active {
+      font-style: normal;
+      color: var(--taste-ink);
+    }
+    .binding {
+      position: relative;
+      top: -2.45em;
+      font-family: var(--taste-serif);
+      font-style: normal;
+      font-size: 9.5px;
+      letter-spacing: 0;
+      color: rgba(28, 27, 25, 0.72);
+      margin-left: 4px;
+    }
+    .stage {
+      position: relative;
+      height: 454px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #878ea0;
+    }
+    .painting {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .scene {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .zoom-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 0;
+      background: rgba(25, 23, 21, 0.16);
+      color: var(--taste-ink-light);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 200ms ease;
+    }
+    .zoom-btn:hover { background: rgba(25, 23, 21, 0.36); }
+    .zoom-btn:focus-visible { outline: 2px solid var(--taste-ink-light); outline-offset: 2px; }
+    .footbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      font-size: 11px;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+    .foot-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .foot-sep {
+      width: 1px;
+      height: 12px;
+      border-left: 1px dotted var(--taste-line);
+    }
+    .ctrl-link {
+      background: none;
+      border: 0;
+      padding: 2px 0;
+      font: 400 11px/1.18 var(--taste-mono);
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: var(--taste-ink);
+      cursor: pointer;
+      transition: opacity 150ms ease;
+    }
+    .ctrl-link:hover { opacity: 0.6; }
+    .ctrl-link:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; border-radius: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      .orb, .c-btn, .zoom-btn, .ctrl-link { transition: none; }
+    }
+  </style>
+
+  <svg class="grain" aria-hidden="true">
+    <filter id="sp-grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <rect width="100%" height="100%" filter="url(#sp-grain)"/>
+  </svg>
+
+  <div class="shell">
+    <header class="topbar">
+      <span class="brand">Verdant Press</span>
+      <div class="util">
+        <span>[ Cart 0 ]</span>
+        <span><span class="region">US</span> ▾</span>
+      </div>
+    </header>
+
+    <div class="subbar">
+      <span>[ New &amp; Featured Editions ]</span>
+      <button class="orb" type="button" aria-label="Cycle atmospheric wash"></button>
+    </div>
+
+    <div class="carousel" role="tablist" aria-label="Featured monographs">
+      <button class="c-btn c-side c-left" type="button">The Paper Mill<span class="binding">(Hardcover)</span></button>
+      <button class="c-btn c-active" type="button" aria-selected="true">Field Atlas<span class="binding">(Hardcover)</span></button>
+      <button class="c-btn c-side c-right" type="button">Coastal Engines<span class="binding">(Hardcover)</span></button>
+    </div>
+
+    <div class="stage">
+      <canvas class="painting" aria-hidden="true"></canvas>
+      <svg class="scene" viewBox="0 0 912 454" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Three-dimensional tilted hardcover monograph Field Atlas floating over a painted misty alpine dusk landscape">
+        <defs>
+          <filter id="book-shadow-blur" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="16"/>
+          </filter>
+          <filter id="edge-soft" x="-15%" y="-15%" width="130%" height="130%">
+            <feGaussianBlur stdDeviation="4"/>
+          </filter>
+          <!-- Book cover holographic foil sky -->
+          <linearGradient id="foil-sky" x1="0%" y1="0%" x2="100%" y2="42%">
+            <stop offset="0%" stop-color="#f5d5ce"/>
+            <stop offset="32%" stop-color="#f7e0da"/>
+            <stop offset="60%" stop-color="#e5e0e8"/>
+            <stop offset="82%" stop-color="#c3e5e7"/>
+            <stop offset="100%" stop-color="#d2e4de"/>
+          </linearGradient>
+          <linearGradient id="foil-sheen" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
+            <stop offset="22%" stop-color="#ffffff" stop-opacity="0"/>
+            <stop offset="56%" stop-color="#d5f3f5" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#0d0c09" stop-opacity="0.16"/>
+          </linearGradient>
+          <linearGradient id="spine-cloth" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#696666"/>
+            <stop offset="24%" stop-color="#8b8787"/>
+            <stop offset="72%" stop-color="#7c7879"/>
+            <stop offset="90%" stop-color="#c3bcbe"/>
+            <stop offset="100%" stop-color="#5a5756"/>
+          </linearGradient>
+          <linearGradient id="woodcut-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#aca64a"/>
+            <stop offset="48%" stop-color="#878336"/>
+            <stop offset="100%" stop-color="#5c5925"/>
+          </linearGradient>
+          <!-- Fine engraved woodcut line hatch pattern -->
+          <pattern id="woodcut-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+            <line x1="0" y1="0" x2="0" y2="7" stroke="#161610" stroke-width="1.45"/>
+            <line x1="3.5" y1="0" x2="3.5" y2="7" stroke="#161610" stroke-width="0.7" opacity="0.65"/>
+          </pattern>
+          <pattern id="woodcut-cross" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+            <line x1="0" y1="0" x2="0" y2="6" stroke="#161610" stroke-width="1.3"/>
+          </pattern>
+          <clipPath id="cover-clip">
+            <polygon points="318,32 512,44 612,380 416,406"/>
+          </clipPath>
+          <clipPath id="spine-clip">
+            <polygon points="291,50 318,32 416,406 389,418"/>
+          </clipPath>
+        </defs>
+
+        <!-- Perspective shadow cast by floating book onto the painted hillside -->
+        <polygon points="396,412 606,382 674,454 446,454" fill="#1b1512" opacity="0.34" filter="url(#book-shadow-blur)"/>
+        <ellipse cx="496" cy="416" rx="116" ry="12" fill="#171310" opacity="0.38" filter="url(#edge-soft)"/>
+
+        <!-- 3D Hardcover Book Object -->
+        <g>
+          <!-- Bottom hardcover edge & cream stacked page block -->
+          <polygon points="389,418 416,406 612,380 590,394" fill="#181714"/>
+          <polygon points="413,404 605,379 595,389 409,413" fill="#e1dac9"/>
+          <line x1="412" y1="407" x2="602" y2="382" stroke="#bab2a0" stroke-width="0.85"/>
+          <line x1="411" y1="410" x2="599" y2="385" stroke="#aba390" stroke-width="0.85"/>
+          <polygon points="412,414 594,390 591,395 408,419" fill="#23221d"/>
+
+          <!-- Spine (left plane) -->
+          <g clip-path="url(#spine-clip)">
+            <polygon points="291,50 318,32 416,406 389,418" fill="url(#spine-cloth)"/>
+            <!-- Lower spine dark woodcut wrap matching jacket horizon -->
+            <polygon points="342,232 372,212 416,406 389,418" fill="#171711"/>
+            <path d="M344,230 L364,214 L372,232 L352,248 Z" fill="#7c7834" opacity="0.72"/>
+            <path d="M344,230 L364,214 L372,232 L352,248 Z" fill="url(#woodcut-hatch)" opacity="0.55"/>
+            <!-- Spine hinge groove & specular highlight -->
+            <line x1="315.5" y1="33" x2="413.5" y2="406" stroke="#f7ece9" stroke-width="1.6" opacity="0.72"/>
+            <line x1="317.5" y1="32" x2="415.5" y2="406" stroke="#2c2927" stroke-width="0.8" opacity="0.55"/>
+            <!-- Spine author & title cleanly above dark wrap -->
+            <g transform="translate(306, 60) rotate(75.3)" fill="#22201d" font-family="Newsreader, Georgia, serif">
+              <text x="0" y="0" font-size="9.2" letter-spacing="0.02em">Clara Lindholm</text>
+              <text x="88" y="0" font-size="12.2" letter-spacing="-0.01em">Field Atlas</text>
+            </g>
+            <!-- Spine bottom press colophon mark -->
+            <g transform="translate(390, 382) rotate(-14.5)" stroke="#eeece2" stroke-width="1.15" fill="none" opacity="0.88">
+              <rect x="-4.5" y="-6.5" width="9" height="13" rx="2"/>
+              <path d="M-2,-3 L2,3 M2,-3 L-2,3"/>
+            </g>
+          </g>
+
+          <!-- Front jacket cover -->
+          <g clip-path="url(#cover-clip)">
+            <!-- Pearlescent rose-to-cyan foil upper cover -->
+            <polygon points="318,32 512,44 612,380 416,406" fill="url(#foil-sky)"/>
+
+            <!-- Cover Typography aligned cleanly to top jacket plane -->
+            <g transform="translate(342, 68) rotate(3.6) skewX(15)" fill="#1d1c19" font-family="Newsreader, Georgia, serif">
+              <text x="0" y="0" font-size="12" letter-spacing="0.01em">Clara Lindholm</text>
+              <line x1="0" y1="8.5" x2="14" y2="8.5" stroke="#1d1c19" stroke-width="0.9"/>
+              <text x="0" y="28" font-size="18.5" letter-spacing="-0.02em">Field</text>
+              <text x="0" y="47" font-size="18.5" letter-spacing="-0.02em">Atlas</text>
+            </g>
+
+            <!-- Top-right embossed geometric press emblem stamp -->
+            <g transform="translate(492, 54) rotate(3.6) skewX(14)">
+              <rect x="-4" y="-8" width="22" height="28" fill="#1b1a17"/>
+              <g stroke="#f5f3ea" stroke-width="1.35" fill="none">
+                <circle cx="7" cy="6" r="5.8"/>
+                <path d="M7,0.2 L7,11.8 M1.4,6 L12.6,6"/>
+              </g>
+            </g>
+
+            <!-- Jagged woodcut/linocut mountain range silhouette -->
+            <path d="M350,218 L364,205 L376,208 L390,192 L402,196 L418,176 L430,172 L444,148 L454,132 L464,116 L474,124 L486,118 L498,104 L507,92 L517,102 L532,114 L548,136 L568,184 L588,242 L616,382 L414,408 Z" fill="#171711"/>
+
+            <!-- Lit antique-olive engraved crag facets with layered woodcut hatching -->
+            <g>
+              <path d="M464,116 L478,144 L484,186 L466,222 L444,212 L434,184 L446,148 Z" fill="url(#woodcut-gold)" opacity="0.9"/>
+              <path d="M464,116 L478,144 L484,186 L466,222 L444,212 L434,184 L446,148 Z" fill="url(#woodcut-hatch)" opacity="0.72"/>
+
+              <path d="M507,92 L526,124 L546,174 L532,202 L508,176 L496,134 L498,104 Z" fill="url(#woodcut-gold)" opacity="0.92"/>
+              <path d="M507,92 L526,124 L546,174 L532,202 L508,176 L496,134 L498,104 Z" fill="url(#woodcut-hatch)" opacity="0.68"/>
+
+              <path d="M390,192 L416,216 L410,256 L382,248 L374,218 Z" fill="#858035" opacity="0.82"/>
+              <path d="M390,192 L416,216 L410,256 L382,248 L374,218 Z" fill="url(#woodcut-cross)" opacity="0.65"/>
+
+              <path d="M492,194 L536,208 L576,294 L554,324 L516,274 L486,232 Z" fill="#908b3c" opacity="0.78"/>
+              <path d="M492,194 L536,208 L576,294 L554,324 L516,274 L486,232 Z" fill="url(#woodcut-hatch)" opacity="0.68"/>
+
+              <path d="M428,266 L476,244 L514,274 L558,342 L602,380 L472,398 L442,334 Z" fill="#9a9542" opacity="0.88"/>
+              <path d="M428,266 L476,244 L514,274 L558,342 L602,380 L472,398 L442,334 Z" fill="url(#woodcut-hatch)" opacity="0.58"/>
+            </g>
+
+            <!-- Deep shadow crevices & woodcut gouge highlights -->
+            <g fill="#161610">
+              <path d="M458,128 L466,164 L452,196 L444,174 Z"/>
+              <path d="M505,104 L518,148 L508,176 L498,136 Z"/>
+              <path d="M482,196 L512,248 L494,264 L472,226 Z"/>
+              <path d="M402,216 L432,262 L414,292 L386,248 Z"/>
+              <path d="M524,256 L562,316 L544,332 L512,282 Z"/>
+            </g>
+
+            <!-- Glowing antique-gold mountain switchback pass trail -->
+            <path d="M562,384 Q524,352 496,326 T462,276 Q482,256 512,240 T544,190" fill="none" stroke="#bab354" stroke-width="6.5" stroke-linecap="round" opacity="0.94"/>
+            <path d="M562,384 Q524,352 496,326 T462,276 Q482,256 512,240 T544,190" fill="none" stroke="#161610" stroke-width="1.2" stroke-dasharray="2 5" opacity="0.5"/>
+            <path d="M508,242 L538,224 L562,212" fill="none" stroke="#b0a94c" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+
+            <!-- Tiny dark silhouetted expedition caravan & surveyors ascending the ridge -->
+            <g fill="#15150f">
+              <path d="M479,324 Q484,310 492,314 L495,326 L492,332 L488,325 L483,331 Z"/>
+              <circle cx="481" cy="309" r="2.2"/>
+              <path d="M503,338 L506,326 L510,327 L512,340 L508,345 Z"/>
+              <circle cx="507" cy="323" r="2.1"/>
+              <path d="M522,352 L525,341 L529,342 L531,354 L527,358 Z"/>
+              <circle cx="526" cy="338" r="2.1"/>
+              <path d="M542,366 L545,355 L549,356 L551,368 L547,372 Z"/>
+              <circle cx="546" cy="352" r="2"/>
+            </g>
+
+            <!-- Foreground dark ink crag & stippled conifer silhouettes bottom-left -->
+            <path d="M358,246 L396,262 L428,296 L454,344 L478,398 L416,406 Z" fill="#15150f"/>
+            <path d="M396,294 L424,334 L444,378 L428,386 L390,322 Z" fill="#6b672d" opacity="0.6"/>
+            <path d="M396,294 L424,334 L444,378 L428,386 L390,322 Z" fill="url(#woodcut-hatch)" opacity="0.7"/>
+
+            <!-- Overall foil specular sheen & crisp spine hinge -->
+            <polygon points="318,32 512,44 612,380 416,406" fill="url(#foil-sheen)"/>
+            <line x1="319" y1="32" x2="417" y2="406" stroke="#ffffff" stroke-width="1.5" opacity="0.48"/>
+          </g>
+        </g>
+      </svg>
+
+      <button class="zoom-btn" type="button" aria-label="Inspect cover detail">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25">
+          <circle cx="7" cy="7" r="4.8"/>
+          <path d="M7,4.8 L7,9.2 M4.8,7 L9.2,7 M10.6,10.6 L14,14"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="footbar">
+      <button class="ctrl-link" type="button">[▶] &nbsp;Field Atlas</button>
+      <div class="foot-actions">
+        <button class="ctrl-link" type="button">Open Book [+]</button>
+        <span class="foot-sep" aria-hidden="true"></span>
+        <button class="ctrl-link" type="button">View Details [+]</button>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('signature', (root) => {
+    const canvas = root.querySelector('.painting')
+    if (!canvas) return
+    const draw = () => {
+      const w = canvas.clientWidth, h = canvas.clientHeight
+      if (!w || !h) return
+      const dpr = Math.min(window.devicePixelRatio || 2, 2)
+      canvas.width = Math.round(w * dpr)
+      canvas.height = Math.round(h * dpr)
+      const ctx = canvas.getContext('2d')
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+
+      // Deterministic PRNG for painterly reproducibility
+      let s = 48271
+      const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646 }
+      const fbm = (x, seed) =>
+        Math.sin(x * 0.008 + seed) * 0.45 +
+        Math.sin(x * 0.021 + seed * 2.1) * 0.28 +
+        Math.sin(x * 0.053 + seed * 3.7) * 0.16 +
+        Math.sin(x * 0.13 + seed * 5.3) * 0.11
+
+      // 1. Luminous painted dusk sky wash
+      const sky = ctx.createLinearGradient(0, 0, w * 0.9, h * 0.65)
+      sky.addColorStop(0, '#858ca2')
+      sky.addColorStop(0.28, '#9f98ab')
+      sky.addColorStop(0.56, '#c7b0bd')
+      sky.addColorStop(0.78, '#dfc4be')
+      sky.addColorStop(1, '#c3a8a2')
+      ctx.fillStyle = sky
+      ctx.fillRect(0, 0, w, h)
+
+      // Warm golden-rose sunset break upper right + cool blue-violet haze left
+      const sunGlow = ctx.createRadialGradient(w * 0.72, h * 0.14, 10, w * 0.72, h * 0.14, w * 0.44)
+      sunGlow.addColorStop(0, 'rgba(252, 229, 212, 0.88)')
+      sunGlow.addColorStop(0.4, 'rgba(227, 190, 206, 0.48)')
+      sunGlow.addColorStop(1, 'rgba(133, 140, 162, 0)')
+      ctx.fillStyle = sunGlow
+      ctx.fillRect(0, 0, w, h)
+
+      const coolGlow = ctx.createRadialGradient(w * 0.18, h * 0.34, 20, w * 0.18, h * 0.34, w * 0.42)
+      coolGlow.addColorStop(0, 'rgba(182, 198, 218, 0.56)')
+      coolGlow.addColorStop(1, 'rgba(120, 130, 152, 0)')
+      ctx.fillStyle = coolGlow
+      ctx.fillRect(0, 0, w, h)
+
+      // 2. Painterly layered cloud puffs (organic overlapping washes)
+      for (let i = 0; i < 65; i++) {
+        const cx = rnd() * w
+        const cy = rnd() * h * 0.36
+        const rx = 28 + rnd() * 95
+        const ry = 8 + rnd() * 22
+        const warm = cx > w * 0.42
+        const cg = ctx.createRadialGradient(cx, cy, 2, cx, cy, rx)
+        cg.addColorStop(0, warm ? 'rgba(246, 224, 214, 0.24)' : 'rgba(205, 214, 228, 0.22)')
+        cg.addColorStop(0.6, warm ? 'rgba(196, 170, 184, 0.11)' : 'rgba(148, 156, 178, 0.1)')
+        cg.addColorStop(1, 'rgba(160, 160, 180, 0)')
+        ctx.save()
+        ctx.translate(cx, cy)
+        ctx.scale(1, ry / rx)
+        ctx.fillStyle = cg
+        ctx.beginPath()
+        ctx.arc(0, 0, rx, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.restore()
+      }
+
+      // 3. Layered alpine mountain ranges with atmospheric perspective
+      const ridge = (baseY, amp, seed, topCol, botCol, alpha) => {
+        const g = ctx.createLinearGradient(0, baseY - amp, 0, h)
+        g.addColorStop(0, topCol)
+        g.addColorStop(1, botCol)
+        ctx.save()
+        ctx.globalAlpha = alpha
+        ctx.fillStyle = g
+        ctx.beginPath()
+        ctx.moveTo(0, h)
+        for (let x = 0; x <= w; x += 4) {
+          const peak = Math.sin((x / w) * Math.PI * 2.4 + seed) * amp * 0.55
+          const y = baseY - peak - fbm(x, seed) * amp
+          ctx.lineTo(x, y)
+        }
+        ctx.lineTo(w, h)
+        ctx.closePath()
+        ctx.fill()
+        ctx.restore()
+      }
+
+      // Far misty violet-slate peaks
+      ridge(h * 0.44, 62, 1.2, '#7c819b', '#9899ac', 0.82)
+      // Mid-far glacial valley escarpment
+      ridge(h * 0.54, 52, 2.8, '#666e83', '#8c8a96', 0.85)
+
+      // Atmospheric mist band sitting inside the valley
+      const valleyMist = ctx.createLinearGradient(0, h * 0.42, 0, h * 0.78)
+      valleyMist.addColorStop(0, 'rgba(218, 216, 226, 0)')
+      valleyMist.addColorStop(0.5, 'rgba(214, 214, 224, 0.44)')
+      valleyMist.addColorStop(1, 'rgba(186, 174, 176, 0)')
+      ctx.fillStyle = valleyMist
+      ctx.fillRect(0, h * 0.4, w, h * 0.42)
+
+      // Left rocky plateau & right dark forested flank
+      ctx.fillStyle = 'rgba(104, 114, 132, 0.52)'
+      ctx.beginPath()
+      ctx.moveTo(0, h * 0.3)
+      ctx.lineTo(w * 0.14, h * 0.34)
+      ctx.lineTo(w * 0.26, h * 0.58)
+      ctx.lineTo(w * 0.34, h * 0.78)
+      ctx.lineTo(0, h * 0.82)
+      ctx.closePath()
+      ctx.fill()
+
+      const rightSlope = ctx.createLinearGradient(w * 0.55, h * 0.34, w, h * 0.88)
+      rightSlope.addColorStop(0, '#50564d')
+      rightSlope.addColorStop(0.55, '#59584a')
+      rightSlope.addColorStop(1, '#755c4a')
+      ctx.fillStyle = rightSlope
+      ctx.beginPath()
+      ctx.moveTo(w * 0.52, h * 0.72)
+      for (let x = w * 0.52; x <= w; x += 5) {
+        const t = (x - w * 0.52) / (w * 0.48)
+        const y = h * (0.72 - t * 0.36) + fbm(x, 6.2) * 18
+        ctx.lineTo(x, y)
+      }
+      ctx.lineTo(w, h)
+      ctx.lineTo(w * 0.48, h)
+      ctx.closePath()
+      ctx.fill()
+
+      // 4. Feathery painterly pine & spruce conifers
+      const drawPine = (bx, by, height, width, color, alpha) => {
+        ctx.save()
+        ctx.globalAlpha = alpha
+        ctx.strokeStyle = color
+        ctx.fillStyle = color
+        ctx.lineWidth = Math.max(1.2, width * 0.05)
+        ctx.beginPath()
+        ctx.moveTo(bx, by)
+        ctx.lineTo(bx, by - height)
+        ctx.stroke()
+        const tiers = Math.floor(height / 5.5)
+        for (let i = 0; i < tiers; i++) {
+          const f = i / tiers
+          const y = by - height + f * height * 0.88
+          const span = width * (0.14 + f * 0.52) * (0.78 + rnd() * 0.4)
+          const droop = 2 + f * 5
+          ctx.beginPath()
+          ctx.moveTo(bx, y - 1)
+          ctx.quadraticCurveTo(bx - span * 0.5, y + droop * 0.4, bx - span, y + droop)
+          ctx.lineTo(bx - span * 0.72, y + droop + 2.2)
+          ctx.lineTo(bx, y + 3)
+          ctx.lineTo(bx + span * 0.72, y + droop + 2.2)
+          ctx.lineTo(bx + span, y + droop)
+          ctx.quadraticCurveTo(bx + span * 0.5, y + droop * 0.4, bx, y - 1)
+          ctx.fill()
+        }
+        ctx.restore()
+      }
+
+      // Forested pine clusters on right flank
+      for (let i = 0; i < 52; i++) {
+        const px = w * 0.58 + rnd() * w * 0.44
+        const t = Math.max(0, (px - w * 0.52) / (w * 0.48))
+        const py = h * (0.74 - t * 0.34) + rnd() * h * 0.22
+        drawPine(px, py, 32 + rnd() * 58, 12 + rnd() * 18, i % 3 ? '#434941' : '#535143', 0.42 + rnd() * 0.32)
+      }
+      // Iconic lone tall conifer & distant valley pines left of floating book
+      for (let i = 0; i < 16; i++) {
+        const px = w * 0.04 + rnd() * w * 0.32
+        const py = h * 0.68 + rnd() * h * 0.2
+        drawPine(px, py, 24 + rnd() * 44, 10 + rnd() * 14, '#5a636c', 0.36 + rnd() * 0.22)
+      }
+      drawPine(w * 0.278, h * 0.85, 168, 52, '#41494d', 0.72)
+      drawPine(w * 0.312, h * 0.86, 98, 32, '#4c5457', 0.58)
+
+      // 5. Foreground mossy meadow & heather rocks with organic brushstroke dabs
+      const ground = ctx.createLinearGradient(0, h * 0.74, w, h)
+      ground.addColorStop(0, '#726c72')
+      ground.addColorStop(0.32, '#8b736f')
+      ground.addColorStop(0.68, '#8d6a50')
+      ground.addColorStop(1, '#5d4a3a')
+      ctx.fillStyle = ground
+      ctx.beginPath()
+      ctx.moveTo(0, h * 0.77)
+      for (let x = 0; x <= w; x += 8) {
+        const y = h * 0.78 + Math.sin(x * 0.009) * 14 + fbm(x, 9.1) * 10
+        ctx.lineTo(x, y)
+      }
+      ctx.lineTo(w, h)
+      ctx.lineTo(0, h)
+      ctx.closePath()
+      ctx.fill()
+
+      // Painterly foliage, heather, ochre moss & stone washes (soft oil blend)
+      const dabColors = ['#a66a78', '#8d8052', '#a8784d', '#585c4e', '#c19084', '#695548', '#7d7584']
+      ctx.save()
+      ctx.filter = 'blur(5px)'
+      for (let i = 0; i < 220; i++) {
+        const dx = rnd() * w
+        const dy = h * 0.78 + rnd() * h * 0.24
+        const rx = 10 + rnd() * 34
+        const ry = 4 + rnd() * 11
+        ctx.fillStyle = dabColors[Math.floor(rnd() * dabColors.length)]
+        ctx.globalAlpha = 0.14 + rnd() * 0.22
+        ctx.beginPath()
+        ctx.ellipse(dx, dy, rx, ry, (rnd() - 0.5) * 0.4, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      ctx.restore()
+
+      // 6. Subtle oil-linen weave & fine photographic atmosphere grain
+      ctx.globalAlpha = 0.045
+      for (let i = 0; i < 2400; i++) {
+        ctx.fillStyle = i % 2 ? '#ffffff' : '#181614'
+        ctx.fillRect(rnd() * w, rnd() * h, 1.2, 1.2)
+      }
+      ctx.globalAlpha = 1
+    }
+    draw()
+    const ro = new ResizeObserver(draw)
+    ro.observe(canvas)
+    return () => ro.disconnect()
+  })
+</script>
+
+<!-- 6. Navigation: top utility rail and 2-column dotted-hairline catalog index on blush-lilac wash. -->
+<template id="navigation" data-name="Navigation · utility header and bracketed catalog index" data-w="680">
+  <style>
+    :host {
+      display: block;
+      background: linear-gradient(180deg, #ffe3e4 0%, #f4e4eb 46%, #e7e7f4 100%);
+      color: var(--taste-ink);
+      font-family: var(--taste-mono);
+    }
+    .wrap { padding: 24px 28px 28px; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--taste-ink);
+      font-size: 11px;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+    .brand { font-size: 12.5px; font-weight: 500; letter-spacing: 0.04em; }
+    .region { border-bottom: 1px dotted var(--taste-ink); padding-bottom: 1px; }
+    .index {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      align-items: start;
+    }
+    .col-left { border-right: 1px solid var(--taste-line); }
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      padding: 6.5px 14px 6.5px 2px;
+      background: none;
+      border: 0;
+      border-bottom: 1px dotted var(--taste-line);
+      font: 400 11px/1.18 var(--taste-mono);
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: var(--taste-ink);
+      text-align: left;
+      cursor: pointer;
+      transition: opacity 140ms ease, background-color 140ms ease;
+    }
+    .item:hover { background: rgba(28, 27, 25, 0.04); }
+    .item:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: -2px; }
+    .marker { color: rgba(28, 27, 25, 0.34); transition: color 140ms ease; }
+    .item.is-active .marker, .item:hover .marker { color: var(--taste-ink); }
+    .col-right .row {
+      display: block;
+      width: 100%;
+      padding: 6.5px 4px 6.5px 14px;
+      background: none;
+      border: 0;
+      border-bottom: 1px dotted var(--taste-line);
+      font: 400 11px/1.18 var(--taste-mono);
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: var(--taste-ink);
+      text-align: left;
+      text-decoration: none;
+      cursor: pointer;
+      transition: opacity 140ms ease;
+    }
+    .col-right .row:hover { opacity: 0.62; }
+    .col-right .row:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: -2px; }
+    .col-right .subhead {
+      padding: 8px 4px 6px 14px;
+      font-size: 11px;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: rgba(28, 27, 25, 0.45);
+    }
+    .col-right .path { color: rgba(28, 27, 25, 0.72); }
+    @media (prefers-reduced-motion: reduce) {
+      .item, .marker, .col-right .row { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="top">
+      <span class="brand">Verdant Press</span>
+      <span>[ Cart 0 ] &nbsp; <span class="region">US</span> ▾</span>
+    </div>
+    <div class="index">
+      <div class="col-left" role="listbox" aria-label="Catalog index">
+        <button class="item" type="button"><span class="marker">[▶]</span><span>Botanical Indexing &amp; Grids</span></button>
+        <button class="item" type="button"><span class="marker">[▶]</span><span>Coastal Engines</span></button>
+        <button class="item is-active" type="button" aria-selected="true"><span class="marker">[▶]</span><span>Field Atlas</span></button>
+        <button class="item" type="button"><span class="marker">[▶]</span><span>Glass &amp; Gravity</span></button>
+        <button class="item" type="button"><span class="marker">[▶]</span><span>The Loom &amp; The Grid</span></button>
+        <button class="item" type="button"><span class="marker">[▶]</span><span>Meridian Lines, Part One</span></button>
+        <button class="item" type="button"><span class="marker">[▶]</span><span>The Paper Mill</span></button>
+        <button class="item" type="button"><span class="marker">[▶]</span><span>Quiet Machines</span></button>
+        <button class="item" type="button"><span class="marker">[▶]</span><span>Salt &amp; Timber</span></button>
+        <button class="item" type="button"><span class="marker">[▶]</span><span>Thermal Architecture</span></button>
+      </div>
+      <div class="col-right">
+        <a class="row" href="#books">[ B ]ooks</a>
+        <a class="row" href="#multimedia">[ M ]ultimedia</a>
+        <div class="subhead">Websites</div>
+        <a class="row path" href="#atlas">/atlas</a>
+        <a class="row path" href="#kilnwork">/kilnwork</a>
+        <a class="row path" href="#meridian">/meridian</a>
+        <a class="row path" href="#stonework">/stonework</a>
+        <a class="row path" href="#audiobooks">/audiobooks</a>
+        <a class="row path" href="#cart">/cart</a>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('navigation', (root) => {
+    const items = [...root.querySelectorAll('.col-left .item')]
+    const onClick = (e) => {
+      const btn = e.currentTarget
+      items.forEach((el) => { el.classList.toggle('is-active', el === btn); el.setAttribute('aria-selected', String(el === btn)) })
+    }
+    items.forEach((el) => el.addEventListener('click', onClick))
+    return () => items.forEach((el) => el.removeEventListener('click', onClick))
+  })
+</script>
+
+<!-- 7. Buttons & Controls: plus-flanked 40px pills and bracket controls on both archival and obsidian grounds. -->
+<template id="buttons" data-name="Button · plus-flanked pills and bracket controls, every state" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-surface); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .band { padding: 26px 28px; }
+    .band-dark { background: var(--taste-dark); color: var(--taste-ink-light); }
+    .kicker {
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--taste-line);
+      display: flex;
+      justify-content: space-between;
+    }
+    .band-dark .kicker { border-bottom-color: rgba(247, 247, 239, 0.35); color: rgba(247, 247, 239, 0.78); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, auto);
+      justify-content: start;
+      align-items: center;
+      gap: 14px 20px;
+    }
+    .col-label {
+      font-family: var(--taste-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      color: var(--taste-ink-soft);
+    }
+    .band-dark .col-label { color: rgba(247, 247, 239, 0.56); }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 40px;
+      padding: 0 22px;
+      border-radius: 40px;
+      font: 400 14px/1 var(--taste-sans);
+      cursor: pointer;
+      transition: color 500ms ease-out, background-color 500ms ease-out, transform 150ms ease;
+    }
+    .pill-light {
+      color: var(--taste-ink);
+      background: transparent;
+      border: 1px solid var(--taste-ink);
+    }
+    .pill-light:hover, .pill-light.is-hover {
+      background: var(--taste-ink);
+      color: var(--taste-surface);
+    }
+    .pill-dark {
+      color: var(--taste-ink-light);
+      background: transparent;
+      border: 1px solid var(--taste-ink-light);
+    }
+    .pill-dark:hover, .pill-dark.is-hover {
+      background: var(--taste-ink-light);
+      color: var(--taste-dark);
+    }
+    .pill:active, .pill.is-press { transform: scale(0.97); }
+    .pill-light.is-press { background: var(--taste-ink); color: var(--taste-surface); }
+    .pill-dark.is-press { background: var(--taste-ink-light); color: var(--taste-dark); }
+    .pill-light:focus-visible, .pill-light.is-focus { outline: 2px solid var(--taste-ink); outline-offset: 3px; }
+    .pill-dark:focus-visible, .pill-dark.is-focus { outline: 2px solid var(--taste-ink-light); outline-offset: 3px; }
+
+    .bracket {
+      background: none;
+      border: 0;
+      padding: 4px 6px;
+      margin-left: -6px;
+      font: 400 11px/1.18 var(--taste-mono);
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 150ms ease;
+    }
+    .bracket-light { color: var(--taste-ink); }
+    .bracket-light:hover, .bracket-light.is-hover { opacity: 0.58; }
+    .bracket-light:active, .bracket-light.is-press { opacity: 0.36; }
+    .bracket-light:focus-visible, .bracket-light.is-focus { outline: 1.5px solid var(--taste-ink); outline-offset: 2px; border-radius: 3px; }
+
+    .bracket-dark { color: var(--taste-ink-light); }
+    .bracket-dark:hover, .bracket-dark.is-hover { opacity: 0.62; }
+    .bracket-dark:active, .bracket-dark.is-press { opacity: 0.38; }
+    .bracket-dark:focus-visible, .bracket-dark.is-focus { outline: 1.5px solid var(--taste-ink-light); outline-offset: 2px; border-radius: 3px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pill, .bracket { transition: none; }
+    }
+  </style>
+  <div class="band">
+    <div class="kicker"><span>[ Light Archival Surface ]</span><span>Pill &amp; Bracket Controls</span></div>
+    <div class="grid">
+      <span class="col-label">rest</span><span class="col-label">hover</span><span class="col-label">press</span><span class="col-label">focus</span>
+      <button class="pill pill-light" type="button">+ Submit +</button>
+      <button class="pill pill-light is-hover" type="button">+ Submit +</button>
+      <button class="pill pill-light is-press" type="button">+ Submit +</button>
+      <button class="pill pill-light is-focus" type="button">+ Submit +</button>
+      <button class="bracket bracket-light" type="button">Open Book [+]</button>
+      <button class="bracket bracket-light is-hover" type="button">Open Book [+]</button>
+      <button class="bracket bracket-light is-press" type="button">Open Book [+]</button>
+      <button class="bracket bracket-light is-focus" type="button">Open Book [+]</button>
+    </div>
+  </div>
+  <div class="band band-dark">
+    <div class="kicker"><span>[ Obsidian Showcase Band ]</span><span>Inverted Controls</span></div>
+    <div class="grid">
+      <span class="col-label">rest</span><span class="col-label">hover</span><span class="col-label">press</span><span class="col-label">focus</span>
+      <button class="pill pill-dark" type="button">+ More info +</button>
+      <button class="pill pill-dark is-hover" type="button">+ More info +</button>
+      <button class="pill pill-dark is-press" type="button">+ More info +</button>
+      <button class="pill pill-dark is-focus" type="button">+ More info +</button>
+      <button class="bracket bracket-dark" type="button">[▶] Watch Film</button>
+      <button class="bracket bracket-dark is-hover" type="button">[▶] Watch Film</button>
+      <button class="bracket bracket-dark is-press" type="button">[▶] Watch Film</button>
+      <button class="bracket bracket-dark is-focus" type="button">[▶] Watch Film</button>
+    </div>
+  </div>
+</template>
+
+<!-- 8. Card: obsidian multimedia showcase band with painted chiaroscuro still and 3-column metadata. -->
+<template id="media-card" data-name="Card · obsidian multimedia showcase band" data-w="700">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-dark);
+      color: var(--taste-ink-light);
+      font-family: var(--taste-sans);
+    }
+    .wrap { padding: 24px 28px 30px; }
+    .rule { border-top: 1px solid rgba(247, 247, 239, 0.35); padding-top: 10px; margin-bottom: 18px; }
+    .kicker {
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      line-height: 1.5;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      color: rgba(247, 247, 239, 0.85);
+    }
+    .display {
+      font-family: var(--taste-display);
+      font-size: 74px;
+      line-height: 0.96;
+      letter-spacing: -0.03em;
+      font-weight: 400;
+      margin: 10px 0 14px;
+      color: var(--taste-ink-light);
+    }
+    .intro {
+      max-width: 440px;
+      margin: 0 0 22px;
+      font-size: 15px;
+      line-height: 1.5;
+      color: rgba(247, 247, 239, 0.88);
+    }
+    .frames {
+      display: grid;
+      grid-template-columns: 1fr 122px;
+      gap: 12px;
+    }
+    .still {
+      border-radius: 8px;
+      overflow: hidden;
+      height: 248px;
+      background: #100906;
+    }
+    .still canvas { display: block; width: 100%; height: 100%; }
+    .still-peek {
+      border-radius: 8px 0 0 8px;
+      overflow: hidden;
+      height: 248px;
+      background: #1e2329;
+    }
+    .still-peek canvas { display: block; width: 100%; height: 100%; }
+    .meta-row {
+      display: grid;
+      grid-template-columns: 184px 1fr auto;
+      gap: 20px;
+      align-items: start;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(247, 247, 239, 0.2);
+    }
+    .film-title {
+      margin: 0 0 8px;
+      font-size: 23px;
+      line-height: 1.12;
+      font-weight: 400;
+      color: var(--taste-ink-light);
+    }
+    .byline {
+      font-family: var(--taste-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      color: rgba(247, 247, 239, 0.72);
+    }
+    .byline em {
+      font-family: var(--taste-serif);
+      font-style: italic;
+      text-transform: none;
+      font-size: 12px;
+      margin-right: 4px;
+    }
+    .desc {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: rgba(247, 247, 239, 0.84);
+    }
+    .specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      font-family: var(--taste-mono);
+      font-size: 10.5px;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: rgba(247, 247, 239, 0.85);
+    }
+    .specs b { font-weight: 500; margin-right: 4px; color: var(--taste-ink-light); }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      height: 38px;
+      padding: 0 18px;
+      border-radius: 40px;
+      border: 1px solid var(--taste-ink-light);
+      background: transparent;
+      color: var(--taste-ink-light);
+      font: 400 13.5px/1 var(--taste-sans);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 500ms ease-out, background-color 500ms ease-out;
+    }
+    .pill:hover { background: var(--taste-ink-light); color: var(--taste-dark); }
+    .pill:focus-visible { outline: 2px solid var(--taste-ink-light); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .pill { transition: none; } }
+  </style>
+  <div class="wrap">
+    <div class="rule">
+      <div class="kicker">[ Films, Digital Editions, and Audio ]</div>
+    </div>
+    <div class="display">Documentaries:</div>
+    <p class="intro">Some subjects come alive through sound and motion as well as print. Alongside our hardcover editions, we produce short films and field recordings that trace craft in practice.</p>
+
+    <div class="frames">
+      <div class="still">
+        <canvas class="kiln-still" role="img" aria-label="Chiaroscuro documentary film still of glowing wood-fired kiln hearth and drifting incandescent embers"></canvas>
+      </div>
+      <div class="still-peek" aria-hidden="true">
+        <canvas class="peek-still"></canvas>
+      </div>
+    </div>
+
+    <div class="meta-row">
+      <div>
+        <h3 class="film-title">Stonework: Dry Walls of Connemara</h3>
+        <div class="byline"><em>by</em> Verdant Press</div>
+      </div>
+      <div>
+        <p class="desc">An intimate study of fourth-generation masons building mortarless limestone walls along Ireland's Atlantic coast—showing how tacit judgment lives in the hands long before it reaches a manual.</p>
+        <div class="specs">
+          <span><b>Runtime</b>[11:40]</span>
+          <span><b>Release Date</b>[October 14, 2026]</span>
+        </div>
+      </div>
+      <button class="pill" type="button">+ More info +</button>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('media-card', (root) => {
+    const main = root.querySelector('.kiln-still')
+    const peek = root.querySelector('.peek-still')
+    if (!main || !peek) return
+    const paintMain = () => {
+      const w = main.clientWidth, h = main.clientHeight
+      if (!w || !h) return
+      const dpr = Math.min(window.devicePixelRatio || 2, 2)
+      main.width = Math.round(w * dpr); main.height = Math.round(h * dpr)
+      const ctx = main.getContext('2d')
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+
+      let s = 91823
+      const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646 }
+
+      // Deep velvety darkroom shadows
+      ctx.fillStyle = '#090402'
+      ctx.fillRect(0, 0, w, h)
+
+      // Ambient warm kiln cavity glow
+      const glow = ctx.createRadialGradient(w * 0.48, h * 0.84, 8, w * 0.48, h * 0.72, w * 0.7)
+      glow.addColorStop(0, '#fff7dc')
+      glow.addColorStop(0.16, '#ffb94a')
+      glow.addColorStop(0.42, '#b63c07')
+      glow.addColorStop(0.72, '#2d0b03')
+      glow.addColorStop(1, '#090402')
+      ctx.fillStyle = glow
+      ctx.fillRect(0, 0, w, h)
+
+      // Distant glowing furnace smoke wisps
+      for (let i = 0; i < 24; i++) {
+        const cx = w * 0.1 + rnd() * w * 0.8
+        const cy = rnd() * h * 0.65
+        const r = 24 + rnd() * 56
+        const sg = ctx.createRadialGradient(cx, cy, 2, cx, cy, r)
+        sg.addColorStop(0, 'rgba(218, 92, 18, 0.14)')
+        sg.addColorStop(1, 'rgba(18, 6, 2, 0)')
+        ctx.fillStyle = sg
+        ctx.beginPath()
+        ctx.arc(cx, cy, r, 0, Math.PI * 2)
+        ctx.fill()
+      }
+
+      // Out-of-focus artisan hammer / forged iron silhouette catching incandescent rim light
+      ctx.save()
+      ctx.filter = 'blur(3.5px)'
+      ctx.fillStyle = '#240b03'
+      ctx.beginPath()
+      ctx.moveTo(w * 0.47, h * 0.68)
+      ctx.lineTo(w * 0.52, h * 0.36)
+      ctx.lineTo(w * 0.58, h * 0.31)
+      ctx.lineTo(w * 0.56, h * 0.47)
+      ctx.lineTo(w * 0.51, h * 0.70)
+      ctx.closePath()
+      ctx.fill()
+      ctx.strokeStyle = 'rgba(255, 212, 134, 0.85)'
+      ctx.lineWidth = 3.5
+      ctx.beginPath()
+      ctx.moveTo(w * 0.48, h * 0.64)
+      ctx.lineTo(w * 0.525, h * 0.37)
+      ctx.stroke()
+      ctx.restore()
+
+      // White-hot glowing horizontal forge/kiln bar in shallow DOF
+      ctx.save()
+      ctx.filter = 'blur(5px)'
+      const bar = ctx.createLinearGradient(w * 0.08, h * 0.85, w, h * 0.55)
+      bar.addColorStop(0, '#ffd480')
+      bar.addColorStop(0.45, '#fffbe6')
+      bar.addColorStop(0.75, '#ffbe55')
+      bar.addColorStop(1, '#e67214')
+      ctx.fillStyle = bar
+      ctx.beginPath()
+      ctx.moveTo(w * 0.08, h * 0.82)
+      ctx.lineTo(w * 1.02, h * 0.55)
+      ctx.lineTo(w * 1.02, h * 0.78)
+      ctx.lineTo(w * 0.08, h * 0.94)
+      ctx.closePath()
+      ctx.fill()
+      ctx.restore()
+
+      // Dark foreground anvil / slate hearth edge with glowing reflection
+      const bench = ctx.createLinearGradient(0, h * 0.82, 0, h)
+      bench.addColorStop(0, 'rgba(34, 12, 4, 0.62)')
+      bench.addColorStop(0.45, 'rgba(22, 8, 3, 0.88)')
+      bench.addColorStop(1, 'rgba(10, 4, 2, 0.96)')
+      ctx.fillStyle = bench
+      ctx.beginPath()
+      ctx.moveTo(0, h * 0.87)
+      ctx.lineTo(w, h * 0.76)
+      ctx.lineTo(w, h)
+      ctx.lineTo(0, h)
+      ctx.closePath()
+      ctx.fill()
+
+      // Luminous specular orange pool reflected on foreground bench
+      ctx.save()
+      ctx.filter = 'blur(6px)'
+      const refl = ctx.createRadialGradient(w * 0.32, h * 0.92, 4, w * 0.32, h * 0.92, w * 0.28)
+      refl.addColorStop(0, 'rgba(255, 220, 145, 0.52)')
+      refl.addColorStop(0.6, 'rgba(210, 92, 18, 0.2)')
+      refl.addColorStop(1, 'rgba(15, 5, 2, 0)')
+      ctx.fillStyle = refl
+      ctx.fillRect(0, h * 0.76, w, h * 0.24)
+      ctx.restore()
+
+      // 85 cinematic motion-blurred sparks and bokeh embers at multiple focal planes
+      for (let i = 0; i < 85; i++) {
+        const sx = w * 0.05 + rnd() * w * 0.9
+        const sy = h * 0.03 + rnd() * h * 0.76
+        const angle = (sx < w * 0.48 ? -0.35 : 0.32) + (rnd() - 0.5) * 0.55
+        const len = 4 + rnd() * 24
+        const thick = 0.8 + rnd() * 2.8
+        const bright = rnd()
+        ctx.save()
+        ctx.translate(sx, sy)
+        ctx.rotate(angle)
+        ctx.filter = bright > 0.68 ? 'blur(0.7px)' : 'blur(2.4px)'
+        ctx.fillStyle = bright > 0.7 ? '#fff1c1' : bright > 0.35 ? '#ffab36' : '#e0580c'
+        ctx.globalAlpha = 0.32 + rnd() * 0.62
+        ctx.beginPath()
+        ctx.ellipse(0, 0, thick, len * 0.5, 0, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.restore()
+      }
+
+      // Fine 35mm documentary film grain
+      ctx.globalAlpha = 0.055
+      for (let i = 0; i < 1600; i++) {
+        ctx.fillStyle = i % 2 ? '#ffe5c4' : '#080402'
+        ctx.fillRect(rnd() * w, rnd() * h, 1.1, 1.1)
+      }
+      ctx.globalAlpha = 1
+    }
+
+    const paintPeek = () => {
+      const w = peek.clientWidth, h = peek.clientHeight
+      if (!w || !h) return
+      const dpr = Math.min(window.devicePixelRatio || 2, 2)
+      peek.width = Math.round(w * dpr); peek.height = Math.round(h * dpr)
+      const ctx = peek.getContext('2d')
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+
+      let s = 31415
+      const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646 }
+
+      // Moody overcast Atlantic slate-twilight documentary still
+      const bg = ctx.createLinearGradient(0, 0, 0, h)
+      bg.addColorStop(0, '#3a322e')
+      bg.addColorStop(0.45, '#2b323b')
+      bg.addColorStop(1, '#1a2026')
+      ctx.fillStyle = bg
+      ctx.fillRect(0, 0, w, h)
+
+      // Distant soft misty headland & Atlantic horizon
+      ctx.save()
+      ctx.filter = 'blur(4px)'
+      ctx.fillStyle = '#485666'
+      ctx.fillRect(0, h * 0.32, w, h * 0.16)
+      ctx.fillStyle = '#252d36'
+      ctx.beginPath()
+      ctx.moveTo(0, h * 0.44)
+      ctx.lineTo(w * 0.55, h * 0.36)
+      ctx.lineTo(w, h * 0.4)
+      ctx.lineTo(w, h)
+      ctx.lineTo(0, h)
+      ctx.closePath()
+      ctx.fill()
+      ctx.restore()
+
+      // Softly out-of-focus stacked Connemara dry-stone wall masonry courses
+      ctx.save()
+      ctx.filter = 'blur(1.5px)'
+      for (let row = 0; row < 6; row++) {
+        let x = -8
+        const y = h * 0.52 + row * 22
+        while (x < w + 10) {
+          const sw = 24 + rnd() * 34
+          const sh = 17 + rnd() * 5
+          const shade = 44 + Math.floor(rnd() * 30)
+          ctx.fillStyle = `rgb(${shade}, ${shade + 4}, ${shade + 9})`
+          ctx.beginPath()
+          ctx.roundRect(x, y + (rnd() - 0.5) * 3, sw - 2, sh, 4)
+          ctx.fill()
+          x += sw
+        }
+      }
+      ctx.restore()
+
+      // Soft dark vignette matching inactive adjacent film frame
+      const vig = ctx.createLinearGradient(0, 0, w, 0)
+      vig.addColorStop(0, 'rgba(12, 11, 10, 0.25)')
+      vig.addColorStop(1, 'rgba(12, 11, 10, 0.55)')
+      ctx.fillStyle = vig
+      ctx.fillRect(0, 0, w, h)
+    }
+
+    const drawAll = () => { paintMain(); paintPeek() }
+    drawAll()
+    const ro = new ResizeObserver(drawAll)
+    ro.observe(main)
+    ro.observe(peek)
+    return () => ro.disconnect()
+  })
+</script>
+
+<!-- 9. Controls: warm archival editorial statement, underline monospace form, and dotted colophon. -->
+<template id="newsletter" data-name="Controls · archival statement, underline form and colophon" data-w="680">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-surface);
+      color: var(--taste-ink);
+      font-family: var(--taste-sans);
+    }
+    .wrap { padding: 26px 28px 26px; }
+    .rule-solid { border-top: 1px solid var(--taste-line); padding-top: 10px; }
+    .kicker {
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: var(--taste-ink);
+      margin-bottom: 18px;
+    }
+    .statement {
+      margin: 0 0 34px;
+      max-width: 600px;
+      font-family: var(--taste-serif);
+      font-size: 31px;
+      line-height: 1.14;
+      letter-spacing: -0.03em;
+      font-weight: 400;
+      color: var(--taste-ink);
+    }
+    .lead {
+      margin: 0 0 14px;
+      font-size: 17px;
+      line-height: 1.45;
+      color: var(--taste-ink);
+    }
+    .form-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 12px;
+    }
+    .email-input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 0 9px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--taste-line);
+      font: 400 16px/1.3 var(--taste-mono);
+      letter-spacing: -0.02em;
+      color: var(--taste-ink);
+      transition: border-color 150ms ease;
+    }
+    .email-input::placeholder { color: rgba(28, 27, 25, 0.36); }
+    .email-input:focus-visible { outline: none; border-bottom-color: var(--taste-ink); box-shadow: 0 1px 0 var(--taste-ink); }
+    .pill {
+      height: 40px;
+      padding: 0 22px;
+      border-radius: 40px;
+      border: 1px solid var(--taste-ink);
+      background: transparent;
+      color: var(--taste-ink);
+      font: 400 14px/1 var(--taste-sans);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 500ms ease-out, background-color 500ms ease-out;
+    }
+    .pill:hover { background: var(--taste-ink); color: var(--taste-surface); }
+    .pill:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; }
+    .fine {
+      margin: 0 0 26px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--taste-ink-soft);
+    }
+    .fine a { color: var(--taste-ink); text-underline-offset: 2px; }
+    .fine a:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; border-radius: 2px; }
+    .colophon {
+      padding-top: 16px;
+      border-top: 1px dotted var(--taste-line);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      font-family: var(--taste-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      letter-spacing: -0.04em;
+      color: var(--taste-ink);
+    }
+    .addr { text-align: right; }
+    @media (prefers-reduced-motion: reduce) {
+      .email-input, .pill { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="rule-solid">
+      <div class="kicker">[ Editorial Note ]</div>
+    </div>
+    <p class="statement">Verdant publishes monographs for working scientists, historians, and builders. Some editions gather new field research, while others restore out-of-print classics whose ideas have gained fresh relevance today.</p>
+    <div class="kicker" style="margin-bottom:8px">[ Get Updates ]</div>
+    <p class="lead">Share your email for notes on new printings and films</p>
+    <div class="form-row">
+      <input class="email-input" type="email" placeholder="ada@analyticalengine.org" aria-label="Email address">
+      <button class="pill" type="button">+ Submit +</button>
+    </div>
+    <p class="fine">You can unsubscribe at any time. Read our <a href="#privacy">Privacy Policy.</a></p>
+    <div class="colophon">
+      <div>© 2026 Verdant<br>Editions, Inc.</div>
+      <div class="addr">410 Harbor Way<br>Portland, OR, 97209</div>
+    </div>
+  </div>
+</template>
+
+<!-- 10. Motion: measured carousel shift (500ms ease-in-out) and 36px film slide reveal (380ms). -->
+<template id="motion" data-name="Motion · carousel title shift and 36px film reveal" data-w="580">
+  <style>
+    :host {
+      display: block;
+      position: relative;
+      background: linear-gradient(180deg, #e2e9f0 0%, #eae7f4 55%, #f9dfdd 100%);
+      color: var(--taste-ink);
+      font-family: var(--taste-mono);
+    }
+    .wrap { padding: 24px 28px 26px; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--taste-ink);
+      font-size: 11px;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+    .pause {
+      background: none;
+      border: 1px solid var(--taste-line);
+      border-radius: 40px;
+      padding: 4px 12px;
+      font: 400 10.5px/1 var(--taste-mono);
+      text-transform: uppercase;
+      color: var(--taste-ink);
+      cursor: pointer;
+      transition: background-color 200ms ease, color 200ms ease;
+    }
+    .pause:hover { background: var(--taste-ink); color: var(--taste-surface); }
+    .pause:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+
+    .carousel-demo {
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      gap: 24px;
+      padding: 12px 0 20px;
+      border-bottom: 1px dotted var(--taste-line);
+    }
+    .t {
+      font-family: var(--taste-display);
+      font-size: 38px;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      font-style: italic;
+      color: rgba(28, 27, 25, 0.45);
+      transform: translateX(0);
+      transition: transform 500ms ease-in-out, opacity 400ms ease, color 400ms ease;
+    }
+    .t.is-on {
+      font-style: normal;
+      color: var(--taste-ink);
+      transform: translateY(-2px);
+    }
+
+    .slide-stage {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: 8px;
+      background: var(--taste-dark);
+      color: var(--taste-ink-light);
+      overflow: hidden;
+    }
+    .slide-kicker {
+      font-size: 10.5px;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: rgba(247, 247, 239, 0.62);
+      margin-bottom: 10px;
+    }
+    .slide-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      opacity: 0;
+      transform: translateX(36px);
+      transition: opacity 380ms var(--taste-ease), transform 380ms var(--taste-ease);
+    }
+    .slide-card.is-in {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .slide-title {
+      font-family: var(--taste-sans);
+      font-size: 18px;
+      line-height: 1.25;
+      color: var(--taste-ink-light);
+    }
+    .slide-meta {
+      font-size: 10.5px;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: rgba(247, 247, 239, 0.72);
+      white-space: nowrap;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pause, .t, .slide-card { transition: none; }
+      .slide-card { opacity: 1; transform: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="top">
+      <span>[ Measured Page Motion ]</span>
+      <button class="pause" type="button">Pause</button>
+    </div>
+
+    <div class="carousel-demo">
+      <span class="t" data-idx="0">Tidal Charts</span>
+      <span class="t is-on" data-idx="1">Timber &amp; Iron</span>
+      <span class="t" data-idx="2">Solar Glass</span>
+    </div>
+
+    <div class="slide-stage">
+      <div class="slide-kicker">[ Now Screening ]</div>
+      <div class="slide-card is-in">
+        <span class="slide-title">Episode 02 · Tidal Observatory</span>
+        <span class="slide-meta">Runtime [08:25]</span>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('motion', (root) => {
+    const titles = [...root.querySelectorAll('.t')]
+    const card = root.querySelector('.slide-card')
+    const slideTitle = root.querySelector('.slide-title')
+    const slideMeta = root.querySelector('.slide-meta')
+    const btn = root.querySelector('.pause')
+    const episodes = [
+      ['Episode 01 · Sea Chart Engraving', 'Runtime [09:15]'],
+      ['Episode 02 · Tidal Observatory', 'Runtime [08:25]'],
+      ['Episode 03 · Kiln Optics Lab', 'Runtime [12:04]'],
+    ]
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      btn.hidden = true
+      card.classList.add('is-in')
+      return
+    }
+    let step = 1, paused = false, timer = null
+    const advance = () => {
+      if (paused) return
+      step = (step + 1) % titles.length
+      titles.forEach((el, i) => el.classList.toggle('is-on', i === step))
+      card.classList.remove('is-in')
+      timer = setTimeout(() => {
+        slideTitle.textContent = episodes[step][0]
+        slideMeta.textContent = episodes[step][1]
+        card.classList.add('is-in')
+      }, 260)
+    }
+    const id = setInterval(advance, 2200)
+    const toggle = () => {
+      paused = !paused
+      btn.textContent = paused ? 'Play' : 'Pause'
+    }
+    btn.addEventListener('click', toggle)
+    return () => {
+      clearInterval(id)
+      clearTimeout(timer)
+      btn.removeEventListener('click', toggle)
+    }
+  })
+</script>
+
+<!-- 11. Application: an archival reading-room hold slip built purely from the values and rules. -->
+<template id="application" data-name="Application · archival reading room hold slip" data-w="620">
+  <style>
+    :host {
+      display: block;
+      background: linear-gradient(180deg, #e2e9f0 0%, #eae9ee 58%, #f7e4e2 100%);
+      color: var(--taste-ink);
+      font-family: var(--taste-sans);
+    }
+    .wrap { padding: 26px 28px 28px; }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--taste-ink);
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      margin: 18px 0 14px;
+    }
+    h3 {
+      margin: 0;
+      font-family: var(--taste-serif);
+      font-size: 30px;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      font-weight: 400;
+    }
+    .filters {
+      display: flex;
+      gap: 12px;
+      font-family: var(--taste-mono);
+    }
+    .fbtn {
+      background: none;
+      border: 0;
+      padding: 3px 0;
+      font: 400 11px/1.2 var(--taste-mono);
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: rgba(28, 27, 25, 0.54);
+      cursor: pointer;
+      border-bottom: 1px solid transparent;
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+    .fbtn:hover { color: var(--taste-ink); }
+    .fbtn.is-active { color: var(--taste-ink); border-bottom-color: var(--taste-ink); }
+    .fbtn:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; border-radius: 2px; }
+
+    .ledger {
+      margin-bottom: 20px;
+      border-top: 1px solid var(--taste-line);
+    }
+    .lrow {
+      display: grid;
+      grid-template-columns: 74px 1fr auto auto;
+      align-items: baseline;
+      gap: 14px;
+      padding: 10px 2px;
+      border-bottom: 1px dotted var(--taste-line);
+    }
+    .call {
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      letter-spacing: -0.02em;
+      color: var(--taste-ink-soft);
+    }
+    .book {
+      font-family: var(--taste-display);
+      font-size: 24px;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: var(--taste-ink);
+    }
+    .book small {
+      position: relative;
+      top: -0.95em;
+      font-family: var(--taste-serif);
+      font-size: 10px;
+      color: var(--taste-ink-soft);
+      margin-left: 5px;
+    }
+    .edition {
+      font-family: var(--taste-mono);
+      font-size: 10.5px;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: var(--taste-ink-soft);
+    }
+    .status {
+      font-family: var(--taste-mono);
+      font-size: 10.5px;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: var(--taste-ink);
+      text-align: right;
+    }
+    .status.is-muted { color: rgba(28, 27, 25, 0.45); }
+
+    .slip {
+      padding: 18px 20px;
+      border-radius: 8px;
+      background: var(--taste-surface);
+      border: 1px solid rgba(28, 27, 25, 0.24);
+    }
+    .slip-kicker {
+      font-family: var(--taste-mono);
+      font-size: 10.5px;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      color: var(--taste-ink-soft);
+      margin-bottom: 10px;
+    }
+    .slip-form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+    .field {
+      width: 100%;
+      padding: 7px 0 8px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--taste-line);
+      font: 400 14px/1.3 var(--taste-mono);
+      letter-spacing: -0.02em;
+      color: var(--taste-ink);
+      transition: border-color 150ms ease;
+    }
+    .field::placeholder { color: rgba(28, 27, 25, 0.38); }
+    .field:focus-visible { outline: none; border-bottom-color: var(--taste-ink); box-shadow: 0 1px 0 var(--taste-ink); }
+    .pill {
+      height: 38px;
+      padding: 0 20px;
+      border-radius: 40px;
+      border: 1px solid var(--taste-ink);
+      background: transparent;
+      color: var(--taste-ink);
+      font: 400 13.5px/1 var(--taste-sans);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 500ms ease-out, background-color 500ms ease-out;
+    }
+    .pill:hover { background: var(--taste-ink); color: var(--taste-surface); }
+    .pill:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; }
+    .note {
+      margin: 10px 0 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--taste-ink-soft);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fbtn, .field, .pill { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="head">
+      <span>[ Reading Room · Hold Ledger ]</span>
+      <span>Table 04 · 3 Copies</span>
+    </div>
+
+    <div class="title-row">
+      <h3>Reading Room Request</h3>
+      <div class="filters" role="tablist" aria-label="Filter bindings">
+        <button class="fbtn is-active" type="button" data-filter="all">[ All ]</button>
+        <button class="fbtn" type="button" data-filter="hardcover">[ Hardcover ]</button>
+        <button class="fbtn" type="button" data-filter="folio">[ Folio ]</button>
+      </div>
+    </div>
+
+    <div class="ledger">
+      <div class="lrow" data-kind="hardcover">
+        <span class="call">VP-014</span>
+        <span class="book">Botanical Indexing<small>(Hardcover)</small></span>
+        <span class="edition">2nd Print</span>
+        <span class="status">[ In Archive ]</span>
+      </div>
+      <div class="lrow" data-kind="folio">
+        <span class="call">VP-029</span>
+        <span class="book">Thermal Architecture<small>(Folio)</small></span>
+        <span class="edition">1st Print</span>
+        <span class="status">[ In Archive ]</span>
+      </div>
+      <div class="lrow" data-kind="hardcover">
+        <span class="call">VP-041</span>
+        <span class="book">The Loom &amp; The Grid<small>(Hardcover)</small></span>
+        <span class="edition">1st Print</span>
+        <span class="status is-muted">[ On Loan ]</span>
+      </div>
+    </div>
+
+    <div class="slip">
+      <div class="slip-kicker">[ Reader Pass · Same-Day Desk Hold ]</div>
+      <div class="slip-form">
+        <input class="field" type="text" placeholder="PASS-2026-084 · VP-014" aria-label="Reader pass and call number">
+        <button class="pill" type="button">+ Reserve copy +</button>
+      </div>
+      <p class="note">Held at the reading desk for 48 hours. Archival folios are consulted on site without flash photography.</p>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('application', (root) => {
+    const btns = [...root.querySelectorAll('.fbtn')]
+    const rows = [...root.querySelectorAll('.lrow')]
+    const onClick = (e) => {
+      const f = e.currentTarget.dataset.filter
+      btns.forEach((b) => b.classList.toggle('is-active', b === e.currentTarget))
+      rows.forEach((r) => { r.style.display = f === 'all' || r.dataset.kind === f ? '' : 'none' })
+    }
+    btns.forEach((b) => b.addEventListener('click', onClick))
+    return () => btns.forEach((b) => b.removeEventListener('click', onClick))
+  })
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Aesop</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Belleza&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  /* The canvas around the pieces, never the pieces themselves. */
+  :root {
+    --canvas: #e6e4db;
+    --canvas-ink: #64635c;
+    --canvas-ink-strong: #252525;
+    --canvas-panel: rgba(255, 254, 242, .92);
+    --canvas-line: rgba(51, 51, 51, .14);
+  }
+  /* The taste's values, named by role. Pieces use these, so they can be lifted in one go. */
+  :root {
+    --taste-ground: #fffef2;
+    --taste-surface: #f6f5e8;
+    --taste-dark: #252525;
+    --taste-ink: #333333;
+    --taste-ink-soft: #666666;
+    --taste-line: rgba(51, 51, 51, 0.2);
+    --taste-accent: #945c26;
+    --taste-display: 'Belleza', Georgia, serif;
+    --taste-sans: 'Inter', system-ui, sans-serif;
+    --taste-ease: 250ms ease-out;
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · Aesop
+Source:   https://www.aesop.com/ · captured 2026-12-05 (source.png is the reference: not committed, remove it before sharing)
+Feels:    warm apothecary parchment, hushed literary restraint, sharp zero-radius hairlines, and charcoal counter-bands
+Rules:    - Parchment #fffef2 ground alternating with #f6f5e8 linen bands and #252525 charcoal strips; never pure #ffffff white
+          - Primary ink #333333 and muted #666666; reserve amber ochre #945c26 solely for 11px product metadata eyebrows
+          - Display headings in Belleza 400 at 31px/1.33, 0 tracking; body Inter 400 at 14px–16px/1.50, actions 500, titles 700
+          - Strictly 0px radius on cards, inputs, and 48px-tall buttons; zero drop shadows; only 50% circular icon controls
+          - Light borders 1px #333333 at 20% opacity; dark-band rules 1px #fffef2; colour-only hover inversion in 250ms ease-out
+          - Asymmetric editorial splits place copy in a 38% column beside full-bleed imagery; 1200px max content measure
+Swaps:    Zapf-Humanist 400 → Belleza 400 (licensed Optima-class flared humanist display); SuisseIntl 400/500/700 → Inter 400/500/700 (licensed Swiss neo-grotesque)
+Avoid:    pure white #ffffff surfaces, rounded corners above 0px on boxes or buttons, drop shadows, loud amber button fills, uppercase tracked headings, bouncy hover scaling
+-->
+
+<!-- 1. Source: shown whole once for comparison only. -->
+<template id="source" data-name="Source · desktop viewport reference" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .shot { display: block; width: 100%; height: auto; border: 1px solid var(--taste-line); }
+    .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 14px; font-size: 12px; line-height: 1.5; color: var(--taste-ink-soft); }
+    .meta strong { font-weight: 500; color: var(--taste-ink); }
+  </style>
+  <div class="wrap">
+    <img class="shot" src="source.png" alt="Full desktop first-screen capture of the reference storefront at 1440 by 900 pixels">
+    <div class="meta">
+      <span><strong>www.aesop.com</strong> · US storefront</span>
+      <span>1440 × 900 px · captured 2026-12-05</span>
+    </div>
+  </div>
+</template>
+
+<!-- 2. Palette: proportional surface & ink bands, sharp rectilinear swatches, hairline spec. -->
+<template id="palette" data-name="Palette · parchment, warm linen, charcoal and amber ochre" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 13px/1.45 var(--taste-sans); }
+    .wrap { padding: 32px; }
+    .strip { display: flex; height: 112px; border: 1px solid var(--taste-line); }
+    .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 24px; margin-top: 24px; }
+    .key { display: flex; flex-direction: column; gap: 4px; }
+    .chip { width: 18px; height: 18px; border: 1px solid var(--taste-line); margin-bottom: 4px; }
+    .hex { font-size: 13px; font-weight: 500; color: var(--taste-ink); font-variant-numeric: tabular-nums; }
+    .role { font-size: 12px; line-height: 1.45; color: var(--taste-ink-soft); }
+    .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--taste-line); }
+    .rule-sample { padding: 14px 16px; font-size: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .rule-light { background: var(--taste-ground); border: 1px solid var(--taste-line); color: var(--taste-ink-soft); }
+    .rule-dark { background: var(--taste-dark); color: var(--taste-ground); }
+    .hair-l { height: 1px; background: var(--taste-line); }
+    .hair-d { height: 1px; background: var(--taste-ground); }
+  </style>
+  <div class="wrap">
+    <div class="strip" role="img" aria-label="Proportional colour distribution: 42% parchment, 22% warm linen, 17% matte charcoal, 12% graphite ink, 5% muted stone, 2% amber ochre">
+      <div style="flex:42;background:#fffef2"></div>
+      <div style="flex:22;background:#f6f5e8"></div>
+      <div style="flex:17;background:#252525"></div>
+      <div style="flex:12;background:#333333"></div>
+      <div style="flex:5;background:#666666"></div>
+      <div style="flex:2;background:#945c26"></div>
+    </div>
+    <div class="keys">
+      <div class="key">
+        <span class="chip" style="background:#fffef2"></span>
+        <span class="hex">#fffef2</span>
+        <span class="role">ground · 42% · primary parchment, dark-band ink, footer inputs</span>
+      </div>
+      <div class="key">
+        <span class="chip" style="background:#f6f5e8"></span>
+        <span class="hex">#f6f5e8</span>
+        <span class="role">surface · 22% · alternating warm linen editorial bands</span>
+      </div>
+      <div class="key">
+        <span class="chip" style="background:#252525"></span>
+        <span class="hex">#252525</span>
+        <span class="role">dark band · 17% · shipping strip and architectural footer</span>
+      </div>
+      <div class="key">
+        <span class="chip" style="background:#333333"></span>
+        <span class="hex">#333333</span>
+        <span class="role">primary ink · 12% · headlines, solid buttons, 20% borders</span>
+      </div>
+      <div class="key">
+        <span class="chip" style="background:#666666"></span>
+        <span class="hex">#666666</span>
+        <span class="role">soft ink · 5% · descriptions, sizes, reading times</span>
+      </div>
+      <div class="key">
+        <span class="chip" style="background:#945c26"></span>
+        <span class="hex">#945c26</span>
+        <span class="role">accent · 2% · small product eyebrows only, never fills</span>
+      </div>
+    </div>
+    <div class="rules">
+      <div class="rule-sample rule-light">
+        <div class="hair-l"></div>
+        <span>1px #333333 @ 20% · light borders, ghost buttons, inputs</span>
+      </div>
+      <div class="rule-sample rule-dark">
+        <div class="hair-d"></div>
+        <span>1px #fffef2 · dark section underlines, hero ghost buttons</span>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- 3. Fonts: flared humanist display + Swiss neo-grotesque body/UI. -->
+<template id="fonts" data-name="Fonts · flared humanist display and Swiss neo-grotesque" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 32px; display: grid; gap: 32px; }
+    .family { display: grid; grid-template-columns: auto 1fr; gap: 8px 28px; align-items: end; }
+    .family + .family { padding-top: 28px; border-top: 1px solid var(--taste-line); }
+    .aa { font-size: 92px; line-height: .82; color: var(--taste-ink); font-weight: 400; }
+    .aa.disp { font-family: var(--taste-display); }
+    .aa.sans { font-family: var(--taste-sans); letter-spacing: -0.02em; }
+    .set { font-size: 14px; line-height: 1.65; color: var(--taste-ink-soft); word-break: break-word; }
+    .set.disp { font-family: var(--taste-display); font-size: 16px; line-height: 1.5; }
+    .weights { grid-column: 1 / -1; margin-top: 18px; border-top: 1px solid var(--taste-line); }
+    .wrow { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--taste-line); font-size: 20px; line-height: 1.3; }
+    .wrow.disp { font-family: var(--taste-display); font-size: 24px; }
+    .wrow small { font-family: var(--taste-sans); font-size: 12px; font-weight: 400; color: var(--taste-ink-soft); text-align: right; }
+    .swap { grid-column: 1 / -1; margin-top: 10px; font-size: 12px; line-height: 1.5; color: var(--taste-ink-soft); }
+    .swap strong { font-weight: 500; color: var(--taste-ink); }
+  </style>
+  <div class="wrap">
+    <div class="family">
+      <div class="aa disp">Aa</div>
+      <div class="set disp">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      <div class="weights">
+        <div class="wrow disp" style="font-weight:400">Quiet architectural calm <small>400 · section titles, literary quotes</small></div>
+      </div>
+      <div class="swap"><strong>Belleza</strong> · open-licence swap for <strong>Zapf-Humanist</strong> (licensed flared humanist display, weight 400 only)</div>
+    </div>
+
+    <div class="family">
+      <div class="aa sans">Aa</div>
+      <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      <div class="weights">
+        <div class="wrow" style="font-weight:700">Vetiver Root Hand Balm <small>700 · product titles, category headings</small></div>
+        <div class="wrow" style="font-weight:500">Consult the formulation guide <small>500 · buttons, eyebrows, navigation</small></div>
+        <div class="wrow" style="font-weight:400">Distilled in small winter batches <small>400 · body copy, prices, legal captions</small></div>
+      </div>
+      <div class="swap"><strong>Inter</strong> · open-licence swap for <strong>SuisseIntl / SuisseIntl-Medium</strong> (licensed Swiss neo-grotesque)</div>
+    </div>
+  </div>
+</template>
+
+<!-- 4. Type scale: every measured text style, largest first, at real size. -->
+<template id="type-scale" data-name="Type scale · flared display to ochre eyebrow" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .row { display: grid; grid-template-columns: 1fr 224px; align-items: baseline; gap: 24px; padding: 16px 32px; border-top: 1px solid var(--taste-line); }
+    .row:first-child { border-top: 0; padding-top: 30px; }
+    .row:last-child { padding-bottom: 30px; }
+    .spec { font-size: 12px; line-height: 1.5; color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; text-align: right; }
+  </style>
+  <div class="row">
+    <span style="font-family:var(--taste-display);font-size:31px;line-height:1.33;font-weight:400;letter-spacing:0">A study in botanical restraint</span>
+    <span class="spec">display · 400 · 31/41 · 0</span>
+  </div>
+  <div class="row">
+    <span style="font-size:16px;line-height:1.70;font-weight:400">Introducing the autumn compendium of distilled resins</span>
+    <span class="spec">editorial · 400 · 16/27 · 0</span>
+  </div>
+  <div class="row">
+    <span style="font-size:16px;line-height:1.50;font-weight:400">Discover considered formulations composed for daily ablutions across skin, hair, and quiet interiors.</span>
+    <span class="spec">lead · 400 · 16/24 · 0</span>
+  </div>
+  <div class="row">
+    <span style="font-size:14px;line-height:1.08;font-weight:700">Vetiver Root &amp; Bitter Orange Hand Balm</span>
+    <span class="spec">product title · 700 · 14/15 · 0</span>
+  </div>
+  <div class="row">
+    <span style="font-size:14px;line-height:1.50;font-weight:500">Consult the formulation guide</span>
+    <span class="spec">action · 500 · 14/21 · 0</span>
+  </div>
+  <div class="row">
+    <span style="font-size:14px;line-height:1.50;font-weight:400;color:var(--taste-ink-soft)">A dry, woody emollient pressed from cold-milled cedarwood and green mandarin rind.</span>
+    <span class="spec">body · 400 · 14/21 · 0</span>
+  </div>
+  <div class="row">
+    <span style="font-size:12px;line-height:1.60;font-weight:400;color:var(--taste-ink-soft)">One size only · 75 mL · Formulated without synthetic fragrance or silicone.</span>
+    <span class="spec">caption · 400 · 12/19 · 0</span>
+  </div>
+  <div class="row">
+    <span style="font-size:11px;line-height:1.25;font-weight:500;color:var(--taste-accent)">Limited autumn pressing</span>
+    <span class="spec">eyebrow · 500 · 11/14 · #945c26</span>
+  </div>
+</template>
+
+<!-- 5. Signature: Asymmetric 38/62 editorial split with amber apothecary vessels on stone plinth. -->
+<template id="signature" data-name="Signature · asymmetric editorial split and amber apothecary still life" data-w="960">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .split { display: grid; grid-template-columns: 38% 62%; align-items: stretch; min-height: 468px; }
+    .copy { padding: 56px 36px 56px 48px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+    .eyebrow { font-size: 13px; line-height: 1.5; font-weight: 500; color: var(--taste-ink); margin: 0 0 12px; }
+    h2 { margin: 0 0 18px; font-family: var(--taste-display); font-size: 31px; line-height: 1.33; font-weight: 400; color: var(--taste-ink); letter-spacing: 0; }
+    p { margin: 0 0 32px; font-size: 14px; line-height: 1.65; color: var(--taste-ink-soft); max-width: 286px; }
+    .cta {
+      display: inline-flex; align-items: center; justify-content: space-between; gap: 28px;
+      height: 48px; padding: 0 23px; background: transparent; color: var(--taste-ink);
+      border: 1px solid var(--taste-line); border-radius: 0; font: 500 14px/1 var(--taste-sans);
+      cursor: pointer; text-decoration: none;
+      transition: background-color var(--taste-ease), color var(--taste-ease), border-color var(--taste-ease);
+    }
+    .cta:hover { background: var(--taste-ink); color: var(--taste-ground); border-color: var(--taste-ink); }
+    .cta:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; }
+    .cta svg { width: 15px; height: 15px; flex: none; }
+    .scene { position: relative; overflow: hidden; display: block; background: #e8e5d8; }
+    .scene svg { display: block; width: 100%; height: 100%; }
+    @media (prefers-reduced-motion: reduce) { .cta { transition: none; } }
+  </style>
+  <div class="split">
+    <div class="copy">
+      <div class="eyebrow">The Botanical Compendium</div>
+      <h2>A quieter way to choose</h2>
+      <p>Should you be undecided when pairing formulations for winter weather, answer four quiet questions and the atelier guide will narrow the shelf.</p>
+      <a class="cta" href="#compendium">
+        <span>Consult the atelier guide</span>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+          <path d="M2.5 8h10.5M9 4l4 4-4 4"/>
+        </svg>
+      </a>
+    </div>
+    <div class="scene">
+      <svg viewBox="0 0 596 468" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Architectural still life of an amber glass pump bottle, an amber dropper bottle, and a brushed aluminum balm tube arranged on a pale travertine plinth in soft gallery daylight">
+        <defs>
+          <!-- Warm plaster gallery niche & window daylight -->
+          <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ece8db"/>
+            <stop offset="52%" stop-color="#e2ddd0"/>
+            <stop offset="100%" stop-color="#cfc9ba"/>
+          </linearGradient>
+          <linearGradient id="sunwash" x1="0.05" y1="0" x2="0.85" y2="0.9">
+            <stop offset="0%" stop-color="#fffdf4" stop-opacity="0.72"/>
+            <stop offset="45%" stop-color="#f7f1df" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#3a3328" stop-opacity="0.14"/>
+          </linearGradient>
+          <linearGradient id="plinth-top" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ddd8ca"/>
+            <stop offset="100%" stop-color="#cbc5b6"/>
+          </linearGradient>
+          <linearGradient id="plinth-front" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#beb8a9"/>
+            <stop offset="100%" stop-color="#a8a192"/>
+          </linearGradient>
+          <!-- Amber glass bottle body -->
+          <linearGradient id="amber-body" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#3a1b06"/>
+            <stop offset="14%" stop-color="#7c4212"/>
+            <stop offset="30%" stop-color="#b86b22"/>
+            <stop offset="44%" stop-color="#8b4a16"/>
+            <stop offset="76%" stop-color="#5a2b0a"/>
+            <stop offset="92%" stop-color="#7c4316"/>
+            <stop offset="100%" stop-color="#2c1304"/>
+          </linearGradient>
+          <radialGradient id="amber-glow" cx="32%" cy="30%" r="58%">
+            <stop offset="0%" stop-color="#e69a47" stop-opacity="0.58"/>
+            <stop offset="55%" stop-color="#945c26" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#240e02" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="amber-shoulder" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#c97a2c"/>
+            <stop offset="45%" stop-color="#7a3e10"/>
+            <stop offset="100%" stop-color="#2a1103"/>
+          </linearGradient>
+          <!-- Matte black pump / caps -->
+          <linearGradient id="matte-black" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#191919"/>
+            <stop offset="28%" stop-color="#373634"/>
+            <stop offset="56%" stop-color="#222220"/>
+            <stop offset="100%" stop-color="#121211"/>
+          </linearGradient>
+          <!-- Paper apothecary label -->
+          <linearGradient id="paper-label" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#e7e4d6"/>
+            <stop offset="24%" stop-color="#faf8ec"/>
+            <stop offset="72%" stop-color="#f3f0e2"/>
+            <stop offset="100%" stop-color="#dbd7c8"/>
+          </linearGradient>
+          <!-- Brushed aluminum balm tube -->
+          <linearGradient id="metal-tube" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#85847f"/>
+            <stop offset="18%" stop-color="#d2d1cc"/>
+            <stop offset="34%" stop-color="#f3f3ef"/>
+            <stop offset="52%" stop-color="#b9b8b2"/>
+            <stop offset="78%" stop-color="#9b9a94"/>
+            <stop offset="93%" stop-color="#c8c7c1"/>
+            <stop offset="100%" stop-color="#6e6d68"/>
+          </linearGradient>
+          <!-- Linen gift folio box behind vessels -->
+          <linearGradient id="folio-front" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f5f3e7"/>
+            <stop offset="100%" stop-color="#e5e2d4"/>
+          </linearGradient>
+          <linearGradient id="folio-side" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#d5d1c3"/>
+            <stop offset="100%" stop-color="#c4bfb0"/>
+          </linearGradient>
+          <!-- Amber caustic cast on travertine -->
+          <radialGradient id="caustic" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#c97d31" stop-opacity="0.34"/>
+            <stop offset="65%" stop-color="#945c26" stop-opacity="0.12"/>
+            <stop offset="100%" stop-color="#945c26" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Background plaster wall & architectural reveal line -->
+        <rect width="596" height="468" fill="url(#wall)"/>
+        <rect x="0" y="0" width="596" height="364" fill="url(#sunwash)"/>
+        <!-- Subtle vertical plaster panel seam -->
+        <line x1="168" y1="0" x2="168" y2="352" stroke="#c5bfb0" stroke-width="1"/>
+        <!-- Diagonal soft window shadow -->
+        <polygon points="0,0 135,0 32,352 0,352" fill="#3a342a" opacity="0.06"/>
+        <polygon points="440,0 596,0 596,352 380,352" fill="#2e2921" opacity="0.09"/>
+
+        <!-- Travertine architectural plinth -->
+        <rect x="0" y="346" width="596" height="44" fill="url(#plinth-top)"/>
+        <line x1="0" y1="346" x2="596" y2="346" stroke="#ece8da" stroke-width="1"/>
+        <rect x="0" y="390" width="596" height="78" fill="url(#plinth-front)"/>
+        <line x1="0" y1="390" x2="596" y2="390" stroke="#9e9788" stroke-width="1"/>
+
+        <!-- Cast shadows & warm amber caustics on the plinth -->
+        <ellipse cx="298" cy="368" rx="92" ry="13" fill="#2b241b" opacity="0.18"/>
+        <ellipse cx="352" cy="371" rx="64" ry="9" fill="url(#caustic)"/>
+        <ellipse cx="176" cy="369" rx="52" ry="9" fill="#2b241b" opacity="0.18"/>
+        <ellipse cx="212" cy="371" rx="36" ry="6" fill="url(#caustic)"/>
+        <ellipse cx="446" cy="367" rx="46" ry="8" fill="#2b241b" opacity="0.17"/>
+
+        <!-- Recycled linen presentation folio standing at rear right -->
+        <g>
+          <rect x="338" y="136" width="166" height="226" fill="url(#folio-front)"/>
+          <polygon points="504,136 526,146 526,366 504,362" fill="url(#folio-side)"/>
+          <rect x="338" y="136" width="166" height="226" fill="none" stroke="#cfcab9" stroke-width="1"/>
+          <!-- Quiet architectural ink band positioned cleanly above tube label -->
+          <rect x="354" y="156" width="134" height="24" fill="#252525"/>
+          <line x1="364" y1="168" x2="432" y2="168" stroke="#fffef2" stroke-width="1.1" opacity="0.82"/>
+          <line x1="354" y1="336" x2="488" y2="336" stroke="#c2bcac" stroke-width="0.9"/>
+        </g>
+
+        <!-- Tall 500 mL Amber Apothecary Pump Bottle (hero vessel) -->
+        <g>
+          <!-- Matte black pump actuator & spout -->
+          <path d="M276 80 L234 84 L234 91 L276 93 Z" fill="url(#matte-black)"/>
+          <rect x="275" y="77" width="32" height="20" fill="url(#matte-black)"/>
+          <rect x="285" y="97" width="12" height="19" fill="#262624"/>
+          <rect x="270" y="116" width="42" height="20" fill="url(#matte-black)"/>
+          <!-- Neck collar ribbing -->
+          <line x1="270" y1="122" x2="312" y2="122" stroke="#454440" stroke-width="0.8"/>
+          <line x1="270" y1="128" x2="312" y2="128" stroke="#454440" stroke-width="0.8"/>
+          <!-- Glass shoulder & body -->
+          <path d="M272 136 L310 136 C318 154 344 164 346 190 L346 356 C346 365 338 369 328 369 L254 369 C244 369 236 365 236 356 L236 190 C238 164 264 154 272 136 Z" fill="url(#amber-body)"/>
+          <path d="M272 136 L310 136 C318 154 344 164 346 190 L346 356 C346 365 338 369 328 369 L254 369 C244 369 236 365 236 356 L236 190 C238 164 264 154 272 136 Z" fill="url(#amber-glow)"/>
+          <!-- Thick glass base refraction -->
+          <path d="M238 352 Q291 360 344 352 L344 360 C344 367 336 369 326 369 L256 369 C246 369 238 367 238 360 Z" fill="#251003" opacity="0.65"/>
+          <path d="M244 358 Q291 364 338 358" stroke="#d68b3b" stroke-width="1.4" fill="none" opacity="0.5"/>
+          <!-- Crisp studio specular glass highlights -->
+          <path d="M249 188 C251 168 267 158 275 142" stroke="#ffefd8" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.45"/>
+          <rect x="247" y="196" width="5" height="148" fill="#ffefd8" opacity="0.22"/>
+          <rect x="334" y="194" width="2.5" height="150" fill="#e6a35a" opacity="0.26"/>
+          <!-- Iconic warm cream wraparound apothecary label -->
+          <rect x="236" y="206" width="110" height="122" fill="url(#paper-label)"/>
+          <line x1="236" y1="206" x2="346" y2="206" stroke="#c8c2b2" stroke-width="0.7"/>
+          <line x1="236" y1="328" x2="346" y2="328" stroke="#c8c2b2" stroke-width="0.7"/>
+          <!-- Invented house header & botanical monograph lines on label -->
+          <text x="247" y="226" font-family="Belleza, Georgia, serif" font-size="13.5" fill="#252525" letter-spacing="0.02em">Linden &amp; Moss</text>
+          <rect x="247" y="236" width="99" height="22" fill="#2c2b29"/>
+          <line x1="253" y1="244" x2="318" y2="244" stroke="#fffef2" stroke-width="1.3"/>
+          <line x1="253" y1="251" x2="296" y2="251" stroke="#fffef2" stroke-width="0.8" opacity="0.7"/>
+          <line x1="247" y1="269" x2="334" y2="269" stroke="#333333" stroke-width="0.9" opacity="0.7"/>
+          <line x1="247" y1="277" x2="326" y2="277" stroke="#666666" stroke-width="0.8" opacity="0.65"/>
+          <line x1="247" y1="284" x2="331" y2="284" stroke="#666666" stroke-width="0.8" opacity="0.65"/>
+          <line x1="247" y1="291" x2="314" y2="291" stroke="#666666" stroke-width="0.8" opacity="0.65"/>
+          <line x1="247" y1="306" x2="334" y2="306" stroke="#333333" stroke-width="0.6" opacity="0.35"/>
+          <text x="247" y="319" font-family="Inter, sans-serif" font-size="7" fill="#666666">500 mL  ·  16.9 fl oz</text>
+        </g>
+
+        <!-- Medium 100 mL Amber Dropper Bottle (left foreground) -->
+        <g>
+          <!-- Pipette rubber bulb & matte collar -->
+          <path d="M167 190 C167 174 185 174 185 190 L185 206 L167 206 Z" fill="url(#matte-black)"/>
+          <rect x="160" y="206" width="32" height="19" fill="url(#matte-black)"/>
+          <line x1="160" y1="212" x2="192" y2="212" stroke="#484742" stroke-width="0.8"/>
+          <!-- Amber body -->
+          <path d="M162 225 L190 225 C196 237 212 243 213 260 L213 360 C213 366 208 369 201 369 L151 369 C144 369 139 366 139 360 L139 260 C140 243 156 237 162 225 Z" fill="url(#amber-body)"/>
+          <path d="M162 225 L190 225 C196 237 212 243 213 260 L213 360 C213 366 208 369 201 369 L151 369 C144 369 139 366 139 360 L139 260 C140 243 156 237 162 225 Z" fill="url(#amber-glow)"/>
+          <!-- Glass highlight -->
+          <path d="M148 258 C150 246 159 239 164 229" stroke="#ffefd8" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.48"/>
+          <rect x="147" y="264" width="3.5" height="92" fill="#ffefd8" opacity="0.2"/>
+          <!-- Label -->
+          <rect x="139" y="274" width="74" height="72" fill="url(#paper-label)"/>
+          <text x="146" y="289" font-family="Belleza, Georgia, serif" font-size="9" fill="#252525">Linden &amp; Moss</text>
+          <line x1="146" y1="296" x2="206" y2="296" stroke="#252525" stroke-width="1"/>
+          <line x1="146" y1="305" x2="196" y2="305" stroke="#666666" stroke-width="0.8" opacity="0.7"/>
+          <line x1="146" y1="312" x2="201" y2="312" stroke="#666666" stroke-width="0.8" opacity="0.7"/>
+          <line x1="146" y1="319" x2="188" y2="319" stroke="#666666" stroke-width="0.8" opacity="0.7"/>
+          <text x="146" y="337" font-family="Inter, sans-serif" font-size="6.2" fill="#945c26" font-weight="500">100 mL · Cedar Oil</text>
+        </g>
+
+        <!-- Brushed Aluminum Hand Balm Tube (right foreground, standing on black cap) -->
+        <g>
+          <!-- Matte black octagonal cap at bottom -->
+          <rect x="434" y="343" width="24" height="25" fill="url(#matte-black)"/>
+          <!-- Aluminum tapered body -->
+          <polygon points="410,192 482,192 472,334 458,343 434,343 420,334" fill="url(#metal-tube)"/>
+          <!-- Crimped top fold lines -->
+          <rect x="410" y="192" width="72" height="12" fill="#b4b3ad"/>
+          <line x1="410" y1="196" x2="482" y2="196" stroke="#7c7b76" stroke-width="0.9"/>
+          <line x1="410" y1="201" x2="482" y2="201" stroke="#ecebe6" stroke-width="0.9"/>
+          <line x1="410" y1="204" x2="482" y2="204" stroke="#696863" stroke-width="0.9"/>
+          <!-- Dark ink printed apothecary band on aluminum tube -->
+          <polygon points="414,242 478,242 475,286 417,286" fill="#242422"/>
+          <line x1="424" y1="255" x2="466" y2="255" stroke="#fffef2" stroke-width="1.1" opacity="0.85"/>
+          <line x1="424" y1="264" x2="458" y2="264" stroke="#fffef2" stroke-width="0.75" opacity="0.6"/>
+          <line x1="424" y1="271" x2="464" y2="271" stroke="#fffef2" stroke-width="0.75" opacity="0.5"/>
+          <text x="446" y="307" text-anchor="middle" font-family="Belleza, Georgia, serif" font-size="10.5" fill="#252525">Vetiver</text>
+          <text x="446" y="319" text-anchor="middle" font-family="Inter, sans-serif" font-size="6.4" fill="#4f4e49">75 mL · Balm</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</template>
+
+<!-- 6. Buttons: Solid primary + light ghost + dark ghost across rest, hover, press, focus. -->
+<template id="buttons" data-name="Button · solid primary and hairline ghost, every state" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .section { padding: 28px 32px; }
+    .dark-band { background: var(--taste-dark); color: var(--taste-ground); padding: 24px 32px 28px; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 16px; align-items: center; }
+    .col-head { font-size: 11px; line-height: 1.4; color: var(--taste-ink-soft); }
+    .dark-band .col-head { color: rgba(255, 254, 242, 0.65); }
+    button {
+      height: 48px; padding: 0 16px; border-radius: 0; font: 500 13px/1 var(--taste-sans);
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; box-sizing: border-box;
+      transition: background-color var(--taste-ease), color var(--taste-ease), border-color var(--taste-ease);
+    }
+    button svg { width: 13px; height: 13px; flex: none; }
+    /* Solid charcoal CTA */
+    .solid { background: var(--taste-ink); color: var(--taste-ground); border: 1px solid var(--taste-ink); }
+    .solid:hover, .solid.is-hover { background: #000000; border-color: #000000; }
+    .solid:active, .solid.is-press { background: #1a1a1a; border-color: #1a1a1a; }
+    .solid:focus-visible, .solid.is-focus { outline: 2px solid var(--taste-ink); outline-offset: 3px; }
+    /* Light-ground hairline ghost CTA */
+    .ghost { background: transparent; color: var(--taste-ink); border: 1px solid var(--taste-line); justify-content: space-between; padding: 0 14px; }
+    .ghost:hover, .ghost.is-hover { background: var(--taste-ink); color: var(--taste-ground); border-color: var(--taste-ink); }
+    .ghost:active, .ghost.is-press { background: #000000; color: var(--taste-ground); border-color: #000000; }
+    .ghost:focus-visible, .ghost.is-focus { outline: 2px solid var(--taste-ink); outline-offset: 3px; }
+    /* Dark-ground hairline ghost CTA */
+    .ghost-dark { background: transparent; color: var(--taste-ground); border: 1px solid var(--taste-ground); justify-content: space-between; padding: 0 14px; }
+    .ghost-dark:hover, .ghost-dark.is-hover { background: var(--taste-ground); color: var(--taste-dark); }
+    .ghost-dark:active, .ghost-dark.is-press { background: #e8e6d5; color: var(--taste-dark); border-color: #e8e6d5; }
+    .ghost-dark:focus-visible, .ghost-dark.is-focus { outline: 2px solid var(--taste-ground); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  </style>
+  <div class="section">
+    <div class="grid">
+      <span class="col-head">rest</span>
+      <span class="col-head">hover</span>
+      <span class="col-head">press</span>
+      <span class="col-head">focus</span>
+
+      <button class="solid" type="button">Add to parcel</button>
+      <button class="solid is-hover" type="button">Add to parcel</button>
+      <button class="solid is-press" type="button">Add to parcel</button>
+      <button class="solid is-focus" type="button">Add to parcel</button>
+
+      <button class="ghost" type="button"><span>Discover</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 8h10.5M9 4l4 4-4 4"/></svg></button>
+      <button class="ghost is-hover" type="button"><span>Discover</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 8h10.5M9 4l4 4-4 4"/></svg></button>
+      <button class="ghost is-press" type="button"><span>Discover</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 8h10.5M9 4l4 4-4 4"/></svg></button>
+      <button class="ghost is-focus" type="button"><span>Discover</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 8h10.5M9 4l4 4-4 4"/></svg></button>
+    </div>
+  </div>
+  <div class="dark-band">
+    <div class="grid">
+      <span class="col-head">dark rest</span>
+      <span class="col-head">dark hover</span>
+      <span class="col-head">dark press</span>
+      <span class="col-head">dark focus</span>
+
+      <button class="ghost-dark" type="button"><span>Explore</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 8h10.5M9 4l4 4-4 4"/></svg></button>
+      <button class="ghost-dark is-hover" type="button"><span>Explore</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 8h10.5M9 4l4 4-4 4"/></svg></button>
+      <button class="ghost-dark is-press" type="button"><span>Explore</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 8h10.5M9 4l4 4-4 4"/></svg></button>
+      <button class="ghost-dark is-focus" type="button"><span>Explore</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 8h10.5M9 4l4 4-4 4"/></svg></button>
+    </div>
+  </div>
+</template>
+
+<!-- 7. Product card: parchment shelf tile, ochre eyebrow, bookmark icon, solid CTA and carousel track. -->
+<template id="product-card" data-name="Card · product shelf tile with ochre eyebrow and track" data-w="420">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px 32px 32px; }
+    .top { display: flex; justify-content: space-between; align-items: flex-start; min-height: 36px; }
+    .eyebrows { display: flex; flex-direction: column; gap: 4px; font-size: 11px; line-height: 1.25; font-weight: 500; color: var(--taste-accent); }
+    .bookmark {
+      width: 28px; height: 28px; padding: 0; background: transparent; border: 0; color: var(--taste-ink);
+      display: grid; place-items: center; cursor: pointer;
+      transition: color var(--taste-ease);
+    }
+    .bookmark:hover { color: #000000; }
+    .bookmark:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    .bookmark[aria-pressed="true"] path { fill: var(--taste-ink); }
+    .vessel { display: flex; justify-content: center; padding: 8px 0 22px; }
+    .vessel svg { width: 176px; height: 210px; display: block; }
+    .details { text-align: center; }
+    .title { margin: 0 0 10px; font-size: 14px; line-height: 1.2; font-weight: 700; color: var(--taste-ink); }
+    .desc { margin: 0 auto 16px; max-width: 310px; font-size: 14px; line-height: 1.5; color: var(--taste-ink-soft); }
+    .size-note { font-size: 12px; line-height: 1.33; color: var(--taste-ink-soft); }
+    .volume { margin-top: 3px; font-size: 13px; line-height: 1.4; font-weight: 500; color: var(--taste-ink); }
+    .price { margin: 14px 0 16px; font-size: 15px; line-height: 1.3; font-weight: 400; color: var(--taste-ink); font-variant-numeric: tabular-nums; }
+    .add {
+      width: 100%; height: 48px; border: 0; border-radius: 0; background: var(--taste-ink); color: var(--taste-ground);
+      font: 500 14px/1 var(--taste-sans); cursor: pointer;
+      transition: background-color var(--taste-ease);
+    }
+    .add:hover { background: #000000; }
+    .add:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; }
+    .track { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 22px; }
+    .seg { width: 34px; height: 3px; background: #d4d3ca; border: 0; padding: 0; cursor: pointer; transition: background-color var(--taste-ease); }
+    .seg.active { background: var(--taste-ink-soft); }
+    .seg:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .bookmark, .add, .seg { transition: none; } }
+  </style>
+  <div class="wrap">
+    <div class="top">
+      <div class="eyebrows">
+        <span>Limited pressing</span>
+        <span>In select boutiques</span>
+      </div>
+      <button class="bookmark" type="button" aria-label="Save formulation" aria-pressed="false">
+        <svg width="14" height="16" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+          <path d="M1.5 1.5h11v13L7 11.2 1.5 14.5v-13Z"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="vessel">
+      <svg viewBox="0 0 176 210" role="img" aria-label="Brushed pewter apothecary balm tube standing upright on its matte black cap">
+        <defs>
+          <linearGradient id="c-metal" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#8b8a85"/>
+            <stop offset="22%" stop-color="#d8d8d3"/>
+            <stop offset="38%" stop-color="#f5f5f1"/>
+            <stop offset="56%" stop-color="#b4b3ad"/>
+            <stop offset="82%" stop-color="#94938d"/>
+            <stop offset="100%" stop-color="#6d6c67"/>
+          </linearGradient>
+          <linearGradient id="c-cap" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#171716"/>
+            <stop offset="32%" stop-color="#353431"/>
+            <stop offset="100%" stop-color="#141413"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="88" cy="198" rx="34" ry="5" fill="#2e2a22" opacity="0.14"/>
+        <!-- Cap -->
+        <rect x="76" y="172" width="24" height="25" fill="url(#c-cap)"/>
+        <!-- Tapered pewter body -->
+        <polygon points="52,14 124,14 114,162 100,172 76,172 62,162" fill="url(#c-metal)"/>
+        <!-- Top crimp seal -->
+        <rect x="52" y="14" width="72" height="12" fill="#aeada7"/>
+        <line x1="52" y1="18" x2="124" y2="18" stroke="#767570" stroke-width="1"/>
+        <line x1="52" y1="22" x2="124" y2="22" stroke="#eeeeea" stroke-width="0.9"/>
+        <line x1="52" y1="26" x2="124" y2="26" stroke="#64635e" stroke-width="0.9"/>
+        <!-- Subtle organic crease highlights -->
+        <path d="M62 42 Q88 49 114 40" stroke="#ffffff" stroke-width="1.2" fill="none" opacity="0.35"/>
+        <path d="M66 138 Q88 132 108 140" stroke="#4f4e49" stroke-width="1" fill="none" opacity="0.22"/>
+        <!-- High-contrast charcoal label band -->
+        <polygon points="56,64 120,64 117,114 59,114" fill="#232321"/>
+        <line x1="66" y1="78" x2="108" y2="78" stroke="#fffef2" stroke-width="1.2" opacity="0.88"/>
+        <line x1="66" y1="88" x2="100" y2="88" stroke="#fffef2" stroke-width="0.8" opacity="0.58"/>
+        <line x1="66" y1="96" x2="106" y2="96" stroke="#fffef2" stroke-width="0.8" opacity="0.5"/>
+        <line x1="66" y1="104" x2="94" y2="104" stroke="#fffef2" stroke-width="0.8" opacity="0.45"/>
+        <!-- Lower stamped house mark neatly contained within metallic barrel -->
+        <text x="88" y="136" text-anchor="middle" font-family="Belleza, Georgia, serif" font-size="7.8" fill="#252525">Linden &amp; Moss</text>
+        <text x="88" y="148" text-anchor="middle" font-family="Inter, sans-serif" font-size="5.6" fill="#4f4e48">Vetiver · 75 mL</text>
+      </svg>
+    </div>
+
+    <div class="details">
+      <h3 class="title">Vetiver Root Hand Balm — Winter Edition</h3>
+      <p class="desc">A decidedly dry seasonal pressing of our signature hand balm, rich in cedarwood and bitter orange.</p>
+      <div class="size-note">One size only</div>
+      <div class="volume">75 mL</div>
+      <div class="price">$38.00</div>
+      <button class="add" type="button">Add to parcel</button>
+    </div>
+
+    <div class="track" role="tablist" aria-label="Shelf position">
+      <button class="seg active" type="button" role="tab" aria-selected="true" aria-label="Slide 1"></button>
+      <button class="seg" type="button" role="tab" aria-selected="false" aria-label="Slide 2"></button>
+      <button class="seg" type="button" role="tab" aria-selected="false" aria-label="Slide 3"></button>
+      <button class="seg" type="button" role="tab" aria-selected="false" aria-label="Slide 4"></button>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('product-card', (root) => {
+    const bm = root.querySelector('.bookmark')
+    const add = root.querySelector('.add')
+    const segs = [...root.querySelectorAll('.seg')]
+    const onBm = () => bm.setAttribute('aria-pressed', bm.getAttribute('aria-pressed') === 'true' ? 'false' : 'true')
+    const onAdd = () => {
+      add.textContent = add.textContent === 'Add to parcel' ? 'Added to parcel' : 'Add to parcel'
+    }
+    bm.addEventListener('click', onBm)
+    add.addEventListener('click', onAdd)
+    const segHandlers = segs.map((s) => {
+      const fn = () => segs.forEach((x) => { const on = x === s; x.classList.toggle('active', on); x.setAttribute('aria-selected', String(on)) })
+      s.addEventListener('click', fn)
+      return [s, fn]
+    })
+    return () => {
+      bm.removeEventListener('click', onBm)
+      add.removeEventListener('click', onAdd)
+      segHandlers.forEach(([s, fn]) => s.removeEventListener('click', fn))
+    }
+  })
+</script>
+
+<!-- 8. Navigation: Charcoal announcement strip, atmospheric hero header + scrolled parchment header. -->
+<template id="navigation" data-name="Navigation · announcement strip, header bar and search box" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; display: grid; gap: 20px; }
+    .banner {
+      background: var(--taste-dark); color: var(--taste-ground); text-align: center;
+      padding: 11px 24px; font-size: 12px; line-height: 1.5; font-weight: 400;
+    }
+    /* Hero overlay header */
+    .hero-nav {
+      background: linear-gradient(180deg, #2d2c2a 0%, #3d3b37 100%);
+      color: var(--taste-ground); padding: 18px 24px 22px;
+    }
+    .util { display: flex; justify-content: space-between; align-items: center; font-size: 12px; line-height: 1.2; margin-bottom: 18px; }
+    .util-group { display: flex; gap: 18px; }
+    .util a { color: rgba(255, 254, 242, 0.85); text-decoration: none; transition: color var(--taste-ease); }
+    .util a:hover { color: var(--taste-ground); }
+    .util a:focus-visible { outline: 2px solid var(--taste-ground); outline-offset: 3px; }
+    .brand { font-family: var(--taste-display); font-size: 24px; line-height: 1; letter-spacing: 0.01em; color: var(--taste-ground); }
+    .cat-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: rgba(255, 254, 242, 0.12); padding-left: 16px;
+    }
+    .cats { display: flex; flex-wrap: nowrap; gap: 16px; }
+    .cats a {
+      color: var(--taste-ground); text-decoration: none; font-size: 13px; font-weight: 500;
+      padding: 12px 0; border-bottom: 2px solid transparent;
+      transition: border-color var(--taste-ease), opacity var(--taste-ease);
+    }
+    .cats a:hover, .cats a.is-active { border-bottom-color: var(--taste-ground); }
+    .cats a:focus-visible { outline: 2px solid var(--taste-ground); outline-offset: 2px; }
+    .search {
+      display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px;
+      border: 1px solid rgba(255, 254, 242, 0.52); background: transparent;
+    }
+    .search svg { width: 14px; height: 14px; color: rgba(255, 254, 242, 0.78); flex: none; }
+    .search input {
+      width: 96px; border: 0; background: transparent; color: var(--taste-ground);
+      font: 400 13px/1 var(--taste-sans); outline: 0;
+    }
+    .search input::placeholder { color: rgba(255, 254, 242, 0.72); }
+    .search:focus-within { border-color: var(--taste-ground); outline: 2px solid var(--taste-ground); outline-offset: 2px; }
+    .search input:focus-visible { outline: none; }
+    /* Scrolled light parchment header */
+    .light-nav {
+      background: var(--taste-ground); border: 1px solid var(--taste-line);
+      padding: 0 20px; display: flex; align-items: center; justify-content: space-between; height: 54px;
+    }
+    .light-links { display: flex; gap: 18px; }
+    .light-links a {
+      color: var(--taste-ink); text-decoration: none; font-size: 13px; font-weight: 500;
+      padding: 17px 0; border-bottom: 2px solid transparent; transition: border-color var(--taste-ease);
+    }
+    .light-links a:hover, .light-links a.is-active { border-bottom-color: var(--taste-ink); }
+    .light-links a:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    .light-right { display: flex; gap: 16px; font-size: 13px; color: var(--taste-ink); }
+    .light-right a { color: var(--taste-ink); text-decoration: none; }
+    .light-right a:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .util a, .cats a, .light-links a { transition: none; } }
+  </style>
+  <div class="wrap">
+    <div>
+      <div class="banner">Complimentary standard parcel delivery on all orders until 15 December, 12:00 EST.</div>
+      <div class="hero-nav">
+        <div class="util">
+          <div class="util-group"><a href="#boutiques">Boutiques</a><a href="#care">Client care</a></div>
+          <div class="brand">Linden &amp; Moss</div>
+          <div class="util-group"><a href="#dispatches">Dispatches</a><a href="#account">Account</a><a href="#parcel">Parcel (2)</a></div>
+        </div>
+        <div class="cat-bar">
+          <nav class="cats" aria-label="Primary categories">
+            <a class="is-active" href="#editions">Editions</a>
+            <a href="#skin">Skin Care</a>
+            <a href="#body">Hand &amp; Body</a>
+            <a href="#aromatics">Aromatics</a>
+            <a href="#home">Home</a>
+            <a href="#journal">Journal</a>
+          </nav>
+          <label class="search">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg>
+            <input type="search" placeholder="Search..." aria-label="Search formulations">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="light-nav" aria-label="Parchment bar variant">
+      <div class="light-links">
+        <a class="is-active" href="#l-editions">Editions</a>
+        <a href="#l-skin">Skin Care</a>
+        <a href="#l-body">Hand &amp; Body</a>
+        <a href="#l-aromatics">Aromatics</a>
+        <a href="#l-home">Home</a>
+        <a href="#l-journal">Journal</a>
+      </div>
+      <div class="light-right">
+        <a href="#l-account">Account</a>
+        <a href="#l-parcel">Parcel (2)</a>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- 9. Dark charcoal band controls: footer columns with 1px parchment rules + solid parchment inputs. -->
+<template id="dark-footer-controls" data-name="Controls · dark charcoal band, parchment inputs and rules" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-dark); color: var(--taste-ground); font-family: var(--taste-sans); }
+    .wrap { padding: 34px 36px 36px; display: grid; grid-template-columns: 40% 1fr; gap: 36px; }
+    h3 {
+      margin: 0 0 16px; padding-bottom: 12px; font-size: 14px; line-height: 1.4; font-weight: 500;
+      color: var(--taste-ground); border-bottom: 1px solid var(--taste-ground);
+    }
+    .links { list-style: none; margin: 0; padding: 0; display: grid; gap: 11px; }
+    .links a {
+      color: rgba(255, 254, 242, 0.88); text-decoration: none; font-size: 13px; line-height: 1.4;
+      transition: color var(--taste-ease);
+    }
+    .links a:hover { color: var(--taste-ground); text-decoration: underline; text-underline-offset: 4px; }
+    .links a:focus-visible { outline: 2px solid var(--taste-ground); outline-offset: 3px; }
+    .form-title { margin: 0 0 14px; font-size: 14px; line-height: 1.4; font-weight: 500; color: var(--taste-ground); }
+    .fields { display: grid; gap: 14px; }
+    input[type="email"], input[type="tel"] {
+      width: 100%; height: 38px; padding: 0 12px; box-sizing: border-box; border-radius: 0;
+      background: var(--taste-ground); color: var(--taste-ink); border: 1px solid rgba(255, 254, 242, 0.3);
+      font: 400 13px/1 var(--taste-sans);
+      transition: border-color var(--taste-ease);
+    }
+    input::placeholder { color: var(--taste-ink-soft); }
+    input:focus-visible { outline: 2px solid var(--taste-ground); outline-offset: 2px; }
+    .check-row { display: grid; grid-template-columns: 18px 1fr; gap: 12px; align-items: start; margin-top: 4px; cursor: pointer; }
+    .check-row input {
+      appearance: none; -webkit-appearance: none; margin: 2px 0 0; width: 18px; height: 18px;
+      border-radius: 0; background: var(--taste-ground); border: 1px solid var(--taste-ink-soft);
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .check-row input:checked::after {
+      content: ""; width: 9px; height: 5px; border-left: 1.8px solid var(--taste-dark); border-bottom: 1.8px solid var(--taste-dark);
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+    .check-row input:focus-visible { outline: 2px solid var(--taste-ground); outline-offset: 2px; }
+    .legal { font-size: 11px; line-height: 1.55; color: rgba(255, 254, 242, 0.8); }
+    .submit {
+      margin-top: 6px; height: 42px; padding: 0 18px; width: 100%; box-sizing: border-box;
+      display: inline-flex; align-items: center; justify-content: space-between;
+      background: transparent; color: var(--taste-ground); border: 1px solid var(--taste-ground); border-radius: 0;
+      font: 500 13px/1 var(--taste-sans); cursor: pointer;
+      transition: background-color var(--taste-ease), color var(--taste-ease);
+    }
+    .submit:hover { background: var(--taste-ground); color: var(--taste-dark); }
+    .submit:focus-visible { outline: 2px solid var(--taste-ground); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .links a, input, .submit { transition: none; } }
+  </style>
+  <div class="wrap">
+    <div>
+      <h3>Orders and support</h3>
+      <ul class="links">
+        <li><a href="#contact">Contact desk</a></li>
+        <li><a href="#shipping">Shipping &amp; parcels</a></li>
+        <li><a href="#returns">Returns &amp; exchanges</a></li>
+        <li><a href="#track">Track your dispatch</a></li>
+        <li><a href="#replenish">Replenishment plans</a></li>
+        <li><a href="#terms">Terms of correspondence</a></li>
+      </ul>
+    </div>
+    <form class="fields" onsubmit="return false">
+      <div class="form-title">Subscribe to seasonal dispatches</div>
+      <input type="email" placeholder="Email address*" aria-label="Email address">
+      <input type="tel" placeholder="Telephone number" aria-label="Telephone number">
+      <label class="check-row">
+        <input type="checkbox" checked>
+        <span class="legal">I wish to receive quarterly monographs, atelier openings, and seasonal release notices from Linden &amp; Moss.</span>
+      </label>
+      <button class="submit" type="button">
+        <span>Subscribe</span>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><path d="M2.5 8h10.5M9 4l4 4-4 4"/></svg>
+      </button>
+    </form>
+  </div>
+</template>
+
+<!-- 10. Layout: Alternating warm linen reading shelf + parchment literary epigraph band. -->
+<template id="editorial-reading" data-name="Layout · warm linen reading shelf and literary epigraph" data-w="840">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .linen { background: var(--taste-surface); padding: 40px 44px 44px; }
+    .linen h2 { margin: 0 0 24px; font-family: var(--taste-display); font-size: 31px; line-height: 1.33; font-weight: 400; color: var(--taste-ink); }
+    .cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .article { display: block; text-decoration: none; color: inherit; }
+    .article:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 4px; }
+    .plate { display: block; width: 100%; aspect-ratio: 1 / 1; background: #eaeade; overflow: hidden; }
+    .plate svg { width: 100%; height: 100%; display: block; transition: transform 400ms ease-out; }
+    .article:hover .plate svg { transform: scale(1.02); }
+    .kicker { margin: 14px 0 6px; font-size: 13px; line-height: 1.35; font-weight: 700; color: var(--taste-ink); }
+    .headline { margin: 0 0 6px; font-size: 15px; line-height: 1.45; font-weight: 400; color: var(--taste-ink); }
+    .time { font-size: 12px; line-height: 1.4; color: var(--taste-ink-soft); }
+    .epigraph { background: var(--taste-ground); padding: 48px 64px; text-align: center; }
+    .quote { margin: 0 auto 14px; max-width: 620px; font-family: var(--taste-display); font-size: 28px; line-height: 1.35; font-weight: 400; color: var(--taste-ink); }
+    .author { font-size: 12px; line-height: 1.4; font-weight: 600; color: var(--taste-ink); }
+    @media (prefers-reduced-motion: reduce) { .plate svg { transition: none; } .article:hover .plate svg { transform: none; } }
+  </style>
+  <div class="linen">
+    <h2>Recommended essays</h2>
+    <div class="cols">
+      <a class="article" href="#essay-1">
+        <span class="plate">
+          <svg viewBox="0 0 240 240" role="img" aria-label="Line etching of three apothecary glass vessels on a shelf">
+            <rect width="240" height="240" fill="#eaeade"/>
+            <line x1="36" y1="176" x2="204" y2="176" stroke="#333333" stroke-width="1" opacity="0.3"/>
+            <rect x="64" y="96" width="38" height="80" fill="#d9d7c7" stroke="#333333" stroke-width="1.1"/>
+            <rect x="75" y="76" width="16" height="20" fill="#333333"/>
+            <rect x="64" y="118" width="38" height="36" fill="#fffef2" stroke="#333333" stroke-width="0.9"/>
+            <rect x="112" y="114" width="28" height="62" fill="#945c26" opacity="0.72"/>
+            <rect x="119" y="98" width="14" height="16" fill="#252525"/>
+            <rect x="112" y="132" width="28" height="24" fill="#fffef2"/>
+            <polygon points="152,84 182,84 177,164 157,164" fill="#c9c7ba" stroke="#333333" stroke-width="1"/>
+            <rect x="162" y="164" width="10" height="12" fill="#252525"/>
+          </svg>
+        </span>
+        <div class="kicker">A new chapter</div>
+        <div class="headline">On the quiet cadence of cold distillation</div>
+        <div class="time">Five-minute read</div>
+      </a>
+      <a class="article" href="#essay-2">
+        <span class="plate">
+          <svg viewBox="0 0 240 240" role="img" aria-label="Botanical leaf pressing study in warm charcoal and ochre">
+            <rect width="240" height="240" fill="#eaeade"/>
+            <rect x="44" y="38" width="152" height="164" fill="#f6f5e8" stroke="#333333" stroke-width="0.8" opacity="0.75"/>
+            <path d="M120 182 C120 142 122 104 128 64" stroke="#333333" stroke-width="1.3" fill="none"/>
+            <path d="M121 154 C96 146 80 128 76 106 C98 108 114 124 121 142" fill="#945c26" opacity="0.28" stroke="#333333" stroke-width="1"/>
+            <path d="M123 132 C148 122 166 104 170 84 C148 86 132 102 124 120" fill="#333333" opacity="0.14" stroke="#333333" stroke-width="1"/>
+            <path d="M125 98 C104 90 92 78 90 62 C108 66 119 76 125 90" fill="#945c26" opacity="0.22" stroke="#333333" stroke-width="1"/>
+            <line x1="60" y1="188" x2="112" y2="188" stroke="#666666" stroke-width="0.8"/>
+          </svg>
+        </span>
+        <div class="kicker">Notes from the lab</div>
+        <div class="headline">The provenance of bitter orange and cedar</div>
+        <div class="time">Eight-minute read</div>
+      </a>
+      <a class="article" href="#essay-3">
+        <span class="plate">
+          <svg viewBox="0 0 240 240" role="img" aria-label="Architectural elevation of a timber and stone apothecary washbasin">
+            <rect width="240" height="240" fill="#eaeade"/>
+            <rect x="34" y="54" width="172" height="114" fill="none" stroke="#333333" stroke-width="1" opacity="0.45"/>
+            <line x1="34" y1="112" x2="206" y2="112" stroke="#333333" stroke-width="1" opacity="0.35"/>
+            <rect x="74" y="112" width="92" height="36" fill="#d8d5c5" stroke="#333333" stroke-width="1.1"/>
+            <path d="M120 112 L120 82 Q120 72 132 72 L138 72" stroke="#945c26" stroke-width="2" fill="none"/>
+            <rect x="74" y="148" width="92" height="38" fill="#252525" opacity="0.88"/>
+            <line x1="34" y1="186" x2="206" y2="186" stroke="#333333" stroke-width="1"/>
+          </svg>
+        </span>
+        <div class="kicker">Architecture</div>
+        <div class="headline">Stone, plaster, and the acoustics of stillness</div>
+        <div class="time">Twelve-minute read</div>
+      </a>
+    </div>
+  </div>
+  <div class="epigraph">
+    <blockquote class="quote">‘Patience is the quietest instrument in any laboratory of the senses.’</blockquote>
+    <div class="author">E. H. Vance</div>
+  </div>
+</template>
+
+<!-- 11. Application: Transferring the taste to an original workspace digest & archive preferences card. -->
+<template id="application" data-name="Application · archive digest and dispatch preferences" data-w="600">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .panel { padding: 36px 40px 40px; }
+    .status { font-size: 11px; line-height: 1.3; font-weight: 500; color: var(--taste-accent); margin-bottom: 10px; }
+    h2 { margin: 0 0 10px; font-family: var(--taste-display); font-size: 31px; line-height: 1.33; font-weight: 400; color: var(--taste-ink); }
+    .intro { margin: 0 0 28px; font-size: 14px; line-height: 1.6; color: var(--taste-ink-soft); }
+    .group { padding: 20px 0; border-top: 1px solid var(--taste-line); display: grid; gap: 16px; }
+    .field { display: grid; gap: 8px; }
+    .field-label { font-size: 13px; line-height: 1.4; font-weight: 500; color: var(--taste-ink); }
+    select, input[type="email"] {
+      width: 100%; height: 42px; padding: 0 14px; box-sizing: border-box; border-radius: 0;
+      background: var(--taste-ground); color: var(--taste-ink); border: 1px solid var(--taste-line);
+      font: 400 14px/1 var(--taste-sans);
+      transition: border-color var(--taste-ease);
+    }
+    .select-wrap { position: relative; }
+    .select-wrap select { appearance: none; -webkit-appearance: none; padding-right: 38px; cursor: pointer; }
+    .select-chev { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); width: 12px; height: 8px; pointer-events: none; color: var(--taste-ink); }
+    select:hover, input[type="email"]:hover { border-color: rgba(51, 51, 51, 0.45); }
+    select:focus-visible, input[type="email"]:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; border-color: var(--taste-ink); }
+    .checks { display: grid; gap: 12px; }
+    .check { display: grid; grid-template-columns: 18px 1fr; gap: 12px; align-items: start; cursor: pointer; }
+    .check input {
+      appearance: none; -webkit-appearance: none; margin: 2px 0 0; width: 18px; height: 18px;
+      border-radius: 0; background: var(--taste-ground); border: 1px solid rgba(51, 51, 51, 0.35);
+      display: grid; place-items: center; cursor: pointer;
+      transition: background-color var(--taste-ease), border-color var(--taste-ease);
+    }
+    .check input:checked { background: var(--taste-ink); border-color: var(--taste-ink); }
+    .check input:checked::after {
+      content: ""; width: 9px; height: 5px; border-left: 1.6px solid var(--taste-ground); border-bottom: 1.6px solid var(--taste-ground);
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+    .check input:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    .check-title { display: block; font-size: 14px; line-height: 1.4; color: var(--taste-ink); }
+    .check-note { display: block; font-size: 12px; line-height: 1.5; color: var(--taste-ink-soft); margin-top: 2px; }
+    .summary {
+      background: var(--taste-surface); border: 1px solid var(--taste-line);
+      padding: 16px 20px; display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+      font-size: 13px; line-height: 1.45;
+    }
+    .summary span { color: var(--taste-ink-soft); }
+    .summary strong { font-weight: 500; color: var(--taste-ink); font-variant-numeric: tabular-nums; }
+    .actions { display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-top: 24px; }
+    .btn-primary, .btn-ghost {
+      height: 48px; border-radius: 0; font: 500 14px/1 var(--taste-sans); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 18px;
+      transition: background-color var(--taste-ease), color var(--taste-ease), border-color var(--taste-ease);
+    }
+    .btn-primary { background: var(--taste-ink); color: var(--taste-ground); border: 1px solid var(--taste-ink); padding: 0 24px; }
+    .btn-primary:hover { background: #000000; border-color: #000000; }
+    .btn-ghost { background: transparent; color: var(--taste-ink); border: 1px solid var(--taste-line); padding: 0 23px; }
+    .btn-ghost:hover { background: var(--taste-ink); color: var(--taste-ground); border-color: var(--taste-ink); }
+    .btn-primary:focus-visible, .btn-ghost:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { select, input, .btn-primary, .btn-ghost { transition: none; } }
+  </style>
+  <form class="panel" onsubmit="return false">
+    <div class="status" id="app-status">Unsaved revision · local preferences</div>
+    <h2>Dispatch &amp; archive preferences</h2>
+    <p class="intro">Determine how weekly research compendiums, monograph errata, and archive notices reach your reading desk.</p>
+
+    <div class="group">
+      <label class="field">
+        <span class="field-label">Delivery cadence</span>
+        <div class="select-wrap">
+          <select id="cadence">
+            <option value="Monday, 14 Dec · 08:00 EST">Weekly folio · Monday mornings</option>
+            <option value="Monday, 21 Dec · 08:00 EST">Fortnightly compendium · Alternate Mondays</option>
+            <option value="Friday, 01 Jan · 09:00 EST">Quarterly edition · First day of season</option>
+          </select>
+          <svg class="select-chev" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M1 1.5L6 6.5L11 1.5"/></svg>
+        </div>
+      </label>
+
+      <label class="field">
+        <span class="field-label">Correspondence address</span>
+        <input type="email" value="archivist@lindenmoss.studio" aria-label="Correspondence address">
+      </label>
+    </div>
+
+    <div class="group">
+      <div class="field-label">Included dispatches</div>
+      <div class="checks">
+        <label class="check">
+          <input type="checkbox" checked>
+          <span>
+            <span class="check-title">Laboratory monographs and field notes</span>
+            <span class="check-note">Long-form technical essays, distilled once a week without promotional copy.</span>
+          </span>
+        </label>
+        <label class="check">
+          <input type="checkbox" checked>
+          <span>
+            <span class="check-title">Provenance and formulation errata</span>
+            <span class="check-note">Quiet ledger notices whenever harvest lots or citations are revised.</span>
+          </span>
+        </label>
+        <label class="check">
+          <input type="checkbox">
+          <span>
+            <span class="check-title">Evening quiet hours (20:00 – 07:00)</span>
+            <span class="check-note">Hold non-urgent correspondence until the following morning.</span>
+          </span>
+        </label>
+      </div>
+    </div>
+
+    <div class="summary">
+      <span>Next scheduled dispatch</span>
+      <strong id="next-run">Monday, 14 Dec · 08:00 EST</strong>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" type="button" id="save-btn">Save preferences</button>
+      <button class="btn-ghost" type="button" id="export-btn">
+        <span>Export ledger</span>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><path d="M2.5 8h10.5M9 4l4 4-4 4"/></svg>
+      </button>
+    </div>
+  </form>
+</template>
+<script>
+  taste.setup('application', (root) => {
+    const sel = root.querySelector('#cadence')
+    const next = root.querySelector('#next-run')
+    const status = root.querySelector('#app-status')
+    const save = root.querySelector('#save-btn')
+    const exp = root.querySelector('#export-btn')
+    const onChange = () => { next.textContent = sel.value; status.textContent = 'Unsaved revision · local preferences' }
+    const onSave = () => { status.textContent = 'Preferences recorded · active schedule' }
+    const onExport = () => { status.textContent = 'Ledger prepared · plain-text archive ready' }
+    sel.addEventListener('change', onChange)
+    save.addEventListener('click', onSave)
+    exp.addEventListener('click', onExport)
+    return () => {
+      sel.removeEventListener('change', onChange)
+      save.removeEventListener('click', onSave)
+      exp.removeEventListener('click', onExport)
+    }
+  })
+</script>
+</body>
+</html>

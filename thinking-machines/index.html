@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Thinking Machines Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500&family=Public+Sans:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap">
+<style>
+  /* The canvas around the pieces, never the pieces themselves. */
+  :root {
+    --canvas: #ecebe8;
+    --canvas-ink: #6b6866;
+    --canvas-ink-strong: #282828;
+  }
+  /* The taste's values, named by role. Pieces use these, so they can be lifted in one go. */
+  :root {
+    --taste-ground: #ffffff;
+    --taste-surface: #f0f0f0;
+    --taste-ink: #282828;
+    --taste-ink-soft: #676767;
+    --taste-line: #d1d1d1;
+    --taste-display: 'Chakra Petch', sans-serif;
+    --taste-serif: 'Source Serif 4', Georgia, serif;
+    --taste-sans: 'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --taste-radius: 999px;
+    --taste-ease: cubic-bezier(.22, 1, .36, 1);
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · Thinking Machines Lab
+Source:   https://thinkingmachines.ai/ · captured 2026-12-05 (source.png is the reference: not committed, remove it before sharing)
+Feels:    quiet academic-monograph editorial; stark white paper, warm-charcoal book serif prose, drifting octagonal pewter wordmark, zero colour
+Rules:
+          - Paper #ffffff ground (88% area); warm charcoal ink #282828 prose, #3c3836 nav, #676767 links and footer labels; zero colour
+          - Three voices: Chakra Petch 400 57.8/75 +0.05em wordmark; Public Sans 400 23.2/32.5 -0.02em h2; Source Serif 4 400 17/27.2
+          - Centered prose column at 46% width (660px max), left-set; paragraphs 28.8px apart, section breaks 44.8px; footer 952px wide
+          - Zero boxes or shadows; only pill buttons (100px radius, #f3f2f2 to #e6e6e6 gradient) and 9.5px #f0f0f0 badges carry fills
+          - Restraint in motion: wordmark floats ±5px over 7s ease-in-out; reveals fade opacity in 600ms; links ease 300ms ease-in-out
+Swaps:    Iowan Old Style BT → Source Serif 4 (licensed Bitstream serif); GT America → Public Sans (licensed Grilli Type sans); Chakra Petch native Google Font
+Avoid:    saturated brand accents, dark hero banners, heavy filled buttons, bordered cards around prose, drop shadows, weights above 500
+-->
+
+<!-- Source: shown once, whole, for side-by-side comparison only. -->
+<template id="source" data-name="Source · thinkingmachines.ai, 1440×900" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .shot { display: block; width: 100%; height: auto; border: 1px solid #f0f0f0; }
+    .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 14px; font-size: 13px; line-height: 1.5; color: var(--taste-ink-soft); }
+    .url { color: #3c3836; }
+  </style>
+  <div class="wrap">
+    <img class="shot" src="source.png" alt="First desktop screen of Thinking Machines Lab at 1440 by 900 pixels">
+    <div class="meta">
+      <span class="url">thinkingmachines.ai · first desktop screen</span>
+      <span>1440 × 900 px · 0 img, 0 svg, 0 shadow</span>
+    </div>
+  </div>
+</template>
+
+<!-- Palette: proportional strip of every tone rendered on the page, ordered light to dark, with hex, role and share. -->
+<template id="palette" data-name="Palette · monochrome paper, warm charcoal and pewter" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 400 13px/1.45 var(--taste-sans); }
+    .wrap { padding: 32px; }
+    .strip { display: flex; height: 112px; border-radius: 6px; overflow: hidden; outline: 1px solid #e6e6e6; }
+    .keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 16px; margin-top: 24px; }
+    .chip { display: block; width: 20px; height: 20px; border-radius: 999px; margin-bottom: 8px; outline: 1px solid rgba(0, 0, 0, .09); }
+    .hex { font-weight: 500; color: var(--taste-ink); font-variant-numeric: tabular-nums; }
+    .role { color: var(--taste-ink-soft); font-size: 12px; margin-top: 2px; }
+    .note { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--taste-surface); font-size: 12px; color: var(--taste-ink-soft); }
+  </style>
+  <div class="wrap">
+    <div class="strip" role="img" aria-label="Proportional palette strip dominated by pure white paper with subtle warm-grey, pewter, and charcoal steps">
+      <div style="flex:82;background:#ffffff"></div>
+      <div style="flex:4;background:linear-gradient(180deg,#f3f2f2 0%,#e6e6e6 87.5%)"></div>
+      <div style="flex:2;background:#d1d1d1"></div>
+      <div style="flex:3;background:linear-gradient(135deg,#c0baba 0%,#827d7d 100%)"></div>
+      <div style="flex:3;background:#676767"></div>
+      <div style="flex:2;background:#3c3836"></div>
+      <div style="flex:3;background:#282828"></div>
+      <div style="flex:1;background:#000000"></div>
+    </div>
+    <div class="keys">
+      <div><span class="chip" style="background:#ffffff"></span><div class="hex">#ffffff</div><div class="role">ground · 88% paper</div></div>
+      <div><span class="chip" style="background:linear-gradient(180deg,#f3f2f2,#e6e6e6)"></span><div class="hex">#f3f2f2 → #e6e6e6</div><div class="role">pill wash · badge #f0f0f0</div></div>
+      <div><span class="chip" style="background:#d1d1d1"></span><div class="hex">#d1d1d1</div><div class="role">rule · link underlines</div></div>
+      <div><span class="chip" style="background:linear-gradient(135deg,#c0baba,#827d7d)"></span><div class="hex">#c0baba → #827d7d</div><div class="role">pewter · display wordmark</div></div>
+      <div><span class="chip" style="background:#676767"></span><div class="hex">#676767</div><div class="role">muted ink · links, colophon</div></div>
+      <div><span class="chip" style="background:#3c3836"></span><div class="hex">#3c3836</div><div class="role">ui ink · nav &amp; footer links</div></div>
+      <div><span class="chip" style="background:#282828"></span><div class="hex">#282828</div><div class="role">primary ink · prose &amp; h2</div></div>
+      <div><span class="chip" style="background:#000000"></span><div class="hex">#000000 · #504945</div><div class="role">pill CTA · micro-badge ink</div></div>
+    </div>
+    <div class="note">Zero saturated hues render on the landing page; contrast is carried strictly by warm-neutral charcoal steps on stark white paper.</div>
+  </div>
+</template>
+
+<!-- Fonts: one specimen per family actually rendered on the page, with weights, uses and exact swaps. -->
+<template id="fonts" data-name="Fonts · octagonal display, book serif and neo-grotesk" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 32px; display: grid; gap: 32px; }
+    .fam { padding-top: 28px; border-top: 1px solid var(--taste-surface); }
+    .fam:first-child { padding-top: 0; border-top: 0; }
+    .top { display: grid; grid-template-columns: 120px 1fr; gap: 20px; align-items: end; }
+    .aa { font-size: 72px; line-height: 0.9; font-weight: 400; color: var(--taste-ink); }
+    .aa.pewter { background: linear-gradient(135deg, #c0baba 0%, #827d7d 100%); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: 0.05em; }
+    .set { font-size: 14px; line-height: 1.55; color: var(--taste-ink-soft); word-break: break-word; }
+    .weights { margin-top: 18px; border-top: 1px solid var(--taste-surface); }
+    .wrow { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--taste-surface); font-size: 18px; line-height: 1.4; }
+    .meta { font: 400 12px/1.4 var(--taste-sans); letter-spacing: 0; text-transform: none; color: var(--taste-ink-soft); white-space: nowrap; }
+    .swap { margin-top: 10px; font-size: 12.5px; color: var(--taste-ink-soft); }
+    .swap strong { font-weight: 500; color: #3c3836; }
+  </style>
+  <div class="wrap">
+    <section class="fam">
+      <div class="top">
+        <div class="aa pewter" style="font-family: var(--taste-display)">Aa</div>
+        <div class="set" style="font-family: var(--taste-display); letter-spacing: 0.04em">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      </div>
+      <div class="weights" style="font-family: var(--taste-display)">
+        <div class="wrow" style="font-weight: 400; letter-spacing: 0.05em; text-transform: uppercase"><span>OPEN RESEARCH</span><span class="meta">400 · hero wordmark</span></div>
+        <div class="wrow" style="font-weight: 500; letter-spacing: 0.10em; text-transform: uppercase"><span>SYNTHESIS LAB</span><span class="meta">500 · compact header mark</span></div>
+      </div>
+      <div class="swap"><strong>Chakra Petch</strong> · native Google Font (no swap; chamfered octagonal terminals)</div>
+    </section>
+
+    <section class="fam">
+      <div class="top">
+        <div class="aa" style="font-family: var(--taste-serif)">Aa</div>
+        <div class="set" style="font-family: var(--taste-serif)">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      </div>
+      <div class="weights" style="font-family: var(--taste-serif)">
+        <div class="wrow" style="font-weight: 400"><span>Shared tools widen public inquiry.</span><span class="meta">400 · monograph prose &amp; links</span></div>
+        <div class="wrow" style="font-weight: 400; font-style: italic"><span>Emphasis on collaborative intelligence.</span><span class="meta">400 italic · paragraph lead-ins</span></div>
+      </div>
+      <div class="swap"><strong>Source Serif 4</strong> ← swapped from Iowan Old Style BT (licensed book serif; matched x-height &amp; crisp literary weight)</div>
+    </section>
+
+    <section class="fam">
+      <div class="top">
+        <div class="aa" style="font-family: var(--taste-sans); letter-spacing: -0.02em">Aa</div>
+        <div class="set" style="font-family: var(--taste-sans)">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      </div>
+      <div class="weights" style="font-family: var(--taste-sans)">
+        <div class="wrow" style="font-weight: 400; letter-spacing: -0.02em"><span>Solid systems take patience</span><span class="meta">400 · h2 headings, nav, footer</span></div>
+        <div class="wrow" style="font-weight: 500"><span>View open roles · NEW</span><span class="meta">500 · pill CTA &amp; micro-badge</span></div>
+      </div>
+      <div class="swap"><strong>Public Sans</strong> ← swapped from GT America (licensed neo-grotesk; matched American-Swiss proportions)</div>
+    </section>
+  </div>
+</template>
+
+<!-- Type scale: every text style on the page, largest first, rendered at true 1:1 scale with original copy. -->
+<template id="type-scale" data-name="Type scale · wordmark to micro-badge" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 14px 32px; }
+    .row { display: grid; grid-template-columns: 1fr 228px; align-items: baseline; gap: 24px; padding: 18px 0; border-top: 1px solid var(--taste-surface); }
+    .row:first-child { border-top: 0; }
+    .label { font: 400 12px/1.45 var(--taste-sans); color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; text-align: right; }
+    .mark { font: 400 57.8px/1.15 var(--taste-display); letter-spacing: 0.05em; text-transform: uppercase;
+            background: linear-gradient(135deg, #c0baba 0%, #827d7d 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .h2 { font: 400 23.2px/1.40 var(--taste-sans); letter-spacing: -0.02em; color: var(--taste-ink); }
+    .navmark { font: 500 17px/1.47 var(--taste-display); letter-spacing: 0.10em; text-transform: uppercase; color: var(--taste-ink); }
+    .prose { font: 400 17px/1.60 var(--taste-serif); color: var(--taste-ink); font-optical-sizing: auto; }
+    .lead { font: italic 400 17px/1.60 var(--taste-serif); color: var(--taste-ink); font-optical-sizing: auto; }
+    .link { font: 400 17px/1.60 var(--taste-serif); color: var(--taste-ink-soft); text-decoration: underline; text-decoration-color: var(--taste-line); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+    .ui { font: 400 15px/1.50 var(--taste-sans); color: #3c3836; }
+    .cta-sample { display: inline-block; font: 500 15px/1.50 var(--taste-sans); color: #000000; }
+    .badge-sample { display: inline-block; font: 500 9.5px/1.0 var(--taste-sans); letter-spacing: 0.08em; text-transform: uppercase; color: #504945; background: var(--taste-surface); padding: 4px 7px; border-radius: var(--taste-radius); }
+  </style>
+  <div class="wrap">
+    <div class="row"><span class="mark">QUIET RIGOR</span><span class="label">wordmark · 400 · 57.8/75 · +0.05em</span></div>
+    <div class="row"><span class="h2">Tools built for open inquiry</span><span class="label">section h2 · 400 · 23.2/32.5 · −0.02em</span></div>
+    <div class="row"><span class="navmark">FIELDWORKS LAB</span><span class="label">header mark · 500 · 17/25 · +0.10em</span></div>
+    <div class="row"><span class="prose">Shared foundations accelerate every branch of discovery.</span><span class="label">body · 400 · 17/27.2 · 0</span></div>
+    <div class="row"><span class="lead">Empirical clarity precedes durable capability.</span><span class="label">lead-in · 400 italic · 17/27.2 · 0</span></div>
+    <div class="row"><span class="link">Open Weights Archive</span><span class="label">prose link · 400 · 17/27.2 · 0</span></div>
+    <div class="row"><span class="ui">Introducing Lattice 2 Mini · Careers</span><span class="label">nav &amp; ui · 400 · 15/22.5 · 0</span></div>
+    <div class="row"><span class="cta-sample">View open roles</span><span class="label">pill button · 500 · 15/22.5 · 0</span></div>
+    <div class="row"><span><span class="badge-sample">NEW</span></span><span class="label">micro badge · 500 · 9.5/9.5 · +0.08em</span></div>
+  </div>
+</template>
+
+<!-- Signature: the iconic floating octagonal pewter wordmark above the single whispered announcement and 660px serif monograph. -->
+<template id="signature" data-name="Signature · floating pewter wordmark and monograph lead" data-w="960">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .page { padding: 0 36px 56px; }
+    .topbar { height: 54px; display: flex; align-items: center; justify-content: flex-end; gap: 28px; }
+    .topbar a { font: 400 15px/1.5 var(--taste-sans); color: #3c3836; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; text-decoration-thickness: 1px;
+                transition: color .3s ease-in-out, opacity .3s ease-in-out, text-decoration-color .3s ease-in-out; }
+    .topbar a:hover { text-decoration-color: #d4d4d4; color: var(--taste-ink); }
+    .topbar a:focus-visible, .announce:focus-visible, .prose a:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; border-radius: 2px; }
+    .hero { text-align: center; padding: 36px 0 46px; }
+    .wordmark { display: inline-block; font: 400 57.8px/1.30 var(--taste-display); letter-spacing: 0.05em; text-transform: uppercase;
+                background: linear-gradient(128deg, #c2bcbc 0%, #aba5a5 48%, #827d7d 100%);
+                -webkit-background-clip: text; background-clip: text; color: transparent;
+                animation: tmFloat 7s ease-in-out infinite; will-change: transform; }
+    .wordmark span { display: block; }
+    @keyframes tmFloat {
+      0%, 100% { transform: translateY(5px); }
+      50% { transform: translateY(-5px); }
+    }
+    .announce-wrap { margin-top: 44px; display: flex; justify-content: center; }
+    .announce { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; color: var(--taste-ink);
+                font: 400 15px/1.60 var(--taste-sans); transition: opacity .3s ease-in-out; }
+    .announce:hover { opacity: 0.68; }
+    .badge { font: 500 9.5px/1.0 var(--taste-sans); letter-spacing: 0.08em; text-transform: uppercase; color: #504945;
+             background: var(--taste-surface); padding: 4px 7px; border-radius: var(--taste-radius); }
+    .prose { max-width: 660px; margin: 14px auto 0; font: 400 17px/1.60 var(--taste-serif); color: var(--taste-ink); font-optical-sizing: auto; }
+    .prose p { margin: 0 0 28.8px; }
+    .prose p:last-child { margin-bottom: 0; }
+    .prose a { color: var(--taste-ink-soft); text-decoration: underline; text-decoration-color: var(--taste-line); text-underline-offset: 3px; text-decoration-thickness: 1px;
+               transition: color .3s ease-in-out, text-decoration-color .3s ease-in-out; }
+    .prose a:hover { color: var(--taste-ink); text-decoration-color: var(--taste-ink-soft); }
+    @media (prefers-reduced-motion: reduce) {
+      .wordmark { animation: none; transform: none; }
+      .topbar a, .announce, .prose a { transition: none; }
+    }
+  </style>
+  <div class="page">
+    <nav class="topbar" aria-label="Primary">
+      <a href="#lattice">Lattice</a>
+      <a href="#quarry">Quarry</a>
+      <a href="#fieldnotes">Fieldnotes</a>
+      <a href="#news">News</a>
+      <a href="#careers">Careers</a>
+    </nav>
+    <header class="hero">
+      <div class="wordmark" aria-label="Synthetic Cognition">
+        <span>SYNTHETIC</span>
+        <span>COGNITION</span>
+      </div>
+      <div class="announce-wrap">
+        <a class="announce" href="#lattice-mini">
+          <span class="badge">NEW</span>
+          <span>Introducing Lattice 2 Mini</span>
+        </a>
+      </div>
+    </header>
+    <article class="prose">
+      <p>Synthetic Cognition Lab is an independent research group and systems studio. We are working toward a landscape where scientists and practitioners share direct access to legible methods for shaping capable software to their own problems.</p>
+      <p>While model performance has advanced rapidly, public technical literacy has not kept pace. Training recipes, evaluation harnesses, and failure analyses remain concentrated inside closed institutions, limiting how broadly people can inspect or adapt modern systems. Our researchers and engineers have previously contributed to open toolkits such as <a href="#tensor">TensorBench</a>, <a href="#corpus">OpenCorpus</a>, and <a href="#verge">Verge Eval</a>.</p>
+    </article>
+  </div>
+</template>
+
+<!-- Button: the sole gradient capsule CTA and the micro-badge announcement link, across interactive states. -->
+<template id="button" data-name="Button · gradient pill and announcement badge states" data-w="700">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 32px; display: grid; gap: 28px; }
+    .group-title { font: 400 13px/1.4 var(--taste-sans); color: var(--taste-ink-soft); margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 10px 14px; align-items: center; }
+    .st { font: 400 11.5px/1.3 var(--taste-sans); color: var(--taste-ink-soft); }
+    .pill { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 18px; border: 0; border-radius: 100px;
+            background: linear-gradient(180deg, #f3f2f2 0%, #e6e6e6 87.5%); color: #000000;
+            font: 500 14.5px/1 var(--taste-sans); cursor: pointer; white-space: nowrap;
+            transition: background .2s ease, transform .22s var(--taste-ease); }
+    .pill:hover, .pill.is-hover { background: linear-gradient(180deg, #ebeaea 0%, #dcdcdc 87.5%); }
+    .pill:active, .pill.is-press { background: linear-gradient(180deg, #e5e4e4 0%, #d4d4d4 87.5%); transform: scale(0.975); }
+    .pill:focus-visible, .pill.is-focus { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    .divider { height: 1px; background: var(--taste-surface); }
+    .rows { display: grid; grid-template-columns: 76px 1fr; gap: 12px 20px; align-items: center; }
+    .announce { display: inline-flex; align-items: center; gap: 11px; justify-self: start; text-decoration: none; color: var(--taste-ink);
+                font: 400 15px/1.60 var(--taste-sans); transition: opacity .3s ease-in-out, transform .22s var(--taste-ease); }
+    .announce:hover, .announce.is-hover { opacity: 0.65; }
+    .announce:active, .announce.is-press { opacity: 0.5; transform: translateY(1px); }
+    .announce:focus-visible, .announce.is-focus { outline: 2px solid var(--taste-ink); outline-offset: 4px; border-radius: 4px; }
+    .badge { font: 500 9.5px/1.0 var(--taste-sans); letter-spacing: 0.08em; text-transform: uppercase; color: #504945;
+             background: var(--taste-surface); padding: 4px 7px; border-radius: var(--taste-radius); }
+    @media (prefers-reduced-motion: reduce) {
+      .pill, .announce { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div>
+      <div class="group-title">Primary capsule action</div>
+      <div class="grid">
+        <span class="st">rest</span><span class="st">hover</span><span class="st">press</span><span class="st">focus</span>
+        <button class="pill" type="button">View open roles</button>
+        <button class="pill is-hover" type="button">View open roles</button>
+        <button class="pill is-press" type="button">View open roles</button>
+        <button class="pill is-focus" type="button">View open roles</button>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div>
+      <div class="group-title">Release notice link</div>
+      <div class="rows">
+        <span class="st">rest</span>
+        <a class="announce" href="#release"><span class="badge">NEW</span><span>Introducing Lattice 2 Mini</span></a>
+        <span class="st">hover</span>
+        <a class="announce is-hover" href="#release-hover"><span class="badge">NEW</span><span>Introducing Lattice 2 Mini</span></a>
+        <span class="st">focus</span>
+        <a class="announce is-focus" href="#release-focus"><span class="badge">NEW</span><span>Introducing Lattice 2 Mini</span></a>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- Prose: the defining sans h2 + italic serif lead-in + muted inline-link essay cadence at true 660px measure. -->
+<template id="editorial" data-name="Prose · section heading, italic lead-in and inline links" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-serif); }
+    .wrap { max-width: 660px; margin: 0 auto; padding: 36px 30px; }
+    h2 { margin: 0 0 16px; font: 400 23.2px/1.40 var(--taste-sans); letter-spacing: -0.02em; color: var(--taste-ink); }
+    p { margin: 0 0 28.8px; font: 400 17px/1.60 var(--taste-serif); color: var(--taste-ink); font-optical-sizing: auto; }
+    em { font-style: italic; }
+    a { color: var(--taste-ink-soft); text-decoration: underline; text-decoration-color: var(--taste-line); text-underline-offset: 3px; text-decoration-thickness: 1px;
+        transition: color .3s ease-in-out, text-decoration-color .3s ease-in-out; }
+    a:hover, a.is-hover { color: var(--taste-ink); text-decoration-color: var(--taste-ink-soft); }
+    a:focus-visible, a.is-focus { outline: 2px solid var(--taste-ink); outline-offset: 3px; border-radius: 2px; }
+    .states { margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--taste-surface); display: flex; flex-wrap: wrap; gap: 18px 32px; align-items: baseline; }
+    .pair { display: inline-flex; align-items: baseline; gap: 10px; }
+    .cap { font: 400 11.5px/1 var(--taste-sans); color: var(--taste-ink-soft); }
+    @media (prefers-reduced-motion: reduce) { a { transition: none; } }
+  </style>
+  <div class="wrap">
+    <h2>Methods improve in daylight</h2>
+    <p><em>Open inspection sharpens every result.</em> We expect the sharpest advances in machine intelligence to emerge when training notes, ablations, and reproducible harnesses circulate openly among independent labs and engineers.</p>
+    <p><em>Infrastructure reliability as craft.</em> Rather than optimizing short-lived demos, we invest in deterministic kernels, clear <a href="#specs">model specifications</a>, and transparent <a href="#evals">post-deployment audits</a> that hold up under real scientific workloads.</p>
+    <div class="states">
+      <span class="pair"><span class="cap">rest</span><a href="#s-rest">Fieldnotes Archive</a></span>
+      <span class="pair"><span class="cap">hover</span><a class="is-hover" href="#s-hover">Fieldnotes Archive</a></span>
+      <span class="pair"><span class="cap">focus</span><a class="is-focus" href="#s-focus">Fieldnotes Archive</a></span>
+    </div>
+  </div>
+</template>
+
+<!-- Navigation: the minimal 54px top bar (with subtle hover underline) and the 5-column monochrome footer directory. -->
+<template id="navigation" data-name="Navigation · top bar and five-column footer" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 24px 32px 36px; }
+    .header { height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { font: 500 17px/1.47 var(--taste-display); letter-spacing: 0.10em; text-transform: uppercase; color: var(--taste-ink); text-decoration: none; }
+    .links { display: flex; align-items: center; gap: 26px; }
+    .links a, .col a { font: 400 15px/1.50 var(--taste-sans); color: #3c3836; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; text-decoration-thickness: 1px;
+                       transition: color .3s ease-in-out, opacity .3s ease-in-out, text-decoration-color .3s ease-in-out; }
+    .links a:hover, .links a.is-hover, .col a:hover { text-decoration-color: #d4d4d4; color: var(--taste-ink); }
+    a:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; border-radius: 2px; }
+    .footer { margin-top: 34px; padding-top: 36px; border-top: 1px solid var(--taste-surface); }
+    .cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; }
+    .col h4 { margin: 0 0 14px; font: 400 15px/1.50 var(--taste-sans); color: var(--taste-ink-soft); }
+    .col h4.sub { margin-top: 26px; }
+    .col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 11px; }
+    .copy { margin-top: 40px; font: 400 15px/1.50 var(--taste-sans); color: var(--taste-ink-soft); }
+    @media (prefers-reduced-motion: reduce) { .links a, .col a { transition: none; } }
+  </style>
+  <div class="wrap">
+    <header class="header">
+      <a class="brand" href="#top">SYNTHESIS LAB</a>
+      <nav class="links" aria-label="Header navigation">
+        <a class="is-hover" href="#lattice">Lattice</a>
+        <a href="#quarry">Quarry</a>
+        <a href="#fieldnotes">Fieldnotes</a>
+        <a href="#news">News</a>
+        <a href="#careers">Careers</a>
+      </nav>
+    </header>
+
+    <footer class="footer">
+      <div class="cols">
+        <div class="col">
+          <h4>Models</h4>
+          <ul>
+            <li><a href="#m1">Lattice 2 Mini</a></li>
+            <li><a href="#m2">Lattice 2 Small</a></li>
+            <li><a href="#m3">Lattice Core</a></li>
+            <li><a href="#m4">Dialogues</a></li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Quarry</h4>
+          <ul>
+            <li><a href="#q1">Overview</a></li>
+            <li><a href="#q2">Docs</a></li>
+            <li><a href="#q3">Status</a></li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Lab</h4>
+          <ul>
+            <li><a href="#l1">About</a></li>
+            <li><a href="#l2">Fieldnotes</a></li>
+            <li><a href="#l3">News</a></li>
+            <li><a href="#l4">Careers</a></li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="#p1">Terms</a></li>
+            <li><a href="#p2">Privacy</a></li>
+          </ul>
+          <h4 class="sub">Security</h4>
+          <ul>
+            <li><a href="#p3">Disclosure</a></li>
+          </ul>
+        </div>
+        <div class="col">
+          <h4>Connect</h4>
+          <ul>
+            <li><a href="#c1">Archive</a></li>
+            <li><a href="#c2">GitHub</a></li>
+            <li><a href="#c3">Seminars</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="copy">Synthetic Cognition Lab © 2026</div>
+    </footer>
+  </div>
+</template>
+
+<!-- Motion: the only two real animations running on the page (gentle vertical levitation and quiet paper fade). -->
+<template id="motion" data-name="Motion · 7s levitation and 600ms paper fade" data-w="560">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 32px; display: grid; gap: 24px; }
+    .stage { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: stretch; }
+    .cell { padding: 28px 20px; border-top: 1px solid var(--taste-surface); border-bottom: 1px solid var(--taste-surface); min-height: 124px; display: grid; align-content: center; justify-items: center; }
+    .drift { font: 400 24px/1.25 var(--taste-display); letter-spacing: 0.05em; text-transform: uppercase; text-align: center;
+             background: linear-gradient(130deg, #c0baba 0%, #827d7d 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+             animation: tmDrift 7s ease-in-out infinite; }
+    .drift span { display: block; }
+    .paused .drift { animation-play-state: paused; }
+    @keyframes tmDrift {
+      0%, 100% { transform: translateY(5px); }
+      50% { transform: translateY(-5px); }
+    }
+    .fade-box { justify-items: start; width: 100%; box-sizing: border-box; }
+    .fade-line { opacity: 0; transition: opacity 600ms ease-in-out; }
+    .fade-on .fade-line { opacity: 1; }
+    .fade-h { font: 400 18px/1.35 var(--taste-sans); letter-spacing: -0.02em; color: var(--taste-ink); }
+    .fade-p { font: 400 15px/1.55 var(--taste-serif); color: var(--taste-ink-soft); margin-top: 4px; font-optical-sizing: auto; }
+    .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .spec { font: 400 13px/1.45 var(--taste-sans); color: var(--taste-ink-soft); }
+    .ctrl { font: 500 13px/1 var(--taste-sans); color: #000000; background: linear-gradient(180deg, #f3f2f2 0%, #e6e6e6 87.5%);
+            border: 0; border-radius: 100px; padding: 9px 16px; cursor: pointer;
+            transition: background .2s ease, transform .22s var(--taste-ease); }
+    .ctrl:hover { background: linear-gradient(180deg, #ebeaea 0%, #dcdcdc 87.5%); }
+    .ctrl:active { transform: scale(0.97); }
+    .ctrl:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      .drift { animation: none; transform: none; }
+      .fade-line { transition: none; opacity: 1; }
+      .ctrl { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="stage">
+      <div class="cell">
+        <div class="drift"><span>OPEN</span><span>BENCH</span></div>
+      </div>
+      <div class="cell fade-box fade-on">
+        <div class="fade-line">
+          <div class="fade-h">Calm entrance</div>
+          <div class="fade-p">Quiet opacity dissolve with no lateral motion.</div>
+        </div>
+      </div>
+    </div>
+    <div class="foot">
+      <span class="spec">Wordmark levitation and section reveal</span>
+      <button class="ctrl" type="button">Pause</button>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('motion', (root) => {
+    const wrap = root.querySelector('.wrap')
+    const box = root.querySelector('.fade-box')
+    const btn = root.querySelector('.ctrl')
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      box.classList.add('fade-on')
+      btn.hidden = true
+      return
+    }
+    let visible = true
+    let paused = false
+    const id = setInterval(() => {
+      if (paused) return
+      visible = !visible
+      box.classList.toggle('fade-on', visible)
+    }, 2400)
+    btn.addEventListener('click', () => {
+      paused = !paused
+      wrap.classList.toggle('paused', paused)
+      if (paused) box.classList.add('fade-on')
+      btn.textContent = paused ? 'Play' : 'Pause'
+    })
+    return () => clearInterval(id)
+  })
+</script>
+
+<!-- Application: a research dispatch preferences surface the source does not have, strictly built from its values and rules. -->
+<template id="application" data-name="Application · research dispatch preferences" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 36px 36px 40px; }
+    .eyebrow { font: 500 11px/1 var(--taste-display); letter-spacing: 0.10em; text-transform: uppercase; color: var(--taste-ink-soft); margin-bottom: 10px; }
+    h2 { margin: 0 0 12px; font: 400 23.2px/1.40 var(--taste-sans); letter-spacing: -0.02em; color: var(--taste-ink); }
+    .intro { margin: 0 0 28px; font: 400 17px/1.60 var(--taste-serif); color: var(--taste-ink); font-optical-sizing: auto; }
+    .intro em { font-style: italic; }
+    .list { border-top: 1px solid var(--taste-surface); }
+    .item { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--taste-surface); }
+    .item-title { display: flex; align-items: center; gap: 9px; font: 400 15px/1.50 var(--taste-sans); color: var(--taste-ink); }
+    .item-desc { margin-top: 3px; font: 400 15.5px/1.55 var(--taste-serif); color: var(--taste-ink-soft); font-optical-sizing: auto; }
+    .badge { font: 500 9.5px/1.0 var(--taste-sans); letter-spacing: 0.08em; text-transform: uppercase; color: #504945;
+             background: var(--taste-surface); padding: 4px 7px; border-radius: var(--taste-radius); }
+    .toggle { flex: 0 0 auto; margin-top: 2px; border: 1px solid #e6e6e6; border-radius: var(--taste-radius); padding: 8px 14px; cursor: pointer;
+              font: 400 13px/1 var(--taste-sans); background: var(--taste-ground); color: var(--taste-ink-soft);
+              transition: background .2s ease, border-color .3s ease-in-out, color .3s ease-in-out, transform .22s var(--taste-ease); }
+    .toggle[aria-pressed="true"] { border-color: transparent; background: linear-gradient(180deg, #f3f2f2 0%, #e6e6e6 87.5%); color: #000000; font-weight: 500; }
+    .toggle:hover { border-color: var(--taste-line); color: var(--taste-ink); }
+    .toggle[aria-pressed="true"]:hover { background: linear-gradient(180deg, #ebeaea 0%, #dcdcdc 87.5%); border-color: transparent; }
+    .toggle:active { transform: scale(0.975); }
+    .toggle:focus-visible, .email:focus-visible, .save:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    .form-row { margin-top: 26px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+    .field { flex: 1; }
+    .field label { display: block; font: 400 13px/1.4 var(--taste-sans); color: var(--taste-ink-soft); margin-bottom: 6px; }
+    .email { width: 100%; box-sizing: border-box; border: 0; border-bottom: 1px solid var(--taste-line); background: transparent;
+             padding: 8px 0; font: 400 16.5px/1.5 var(--taste-serif); color: var(--taste-ink); font-optical-sizing: auto;
+             transition: border-color .3s ease-in-out; }
+    .email::placeholder { color: #969696; }
+    .email:focus { border-bottom-color: var(--taste-ink); }
+    .save { flex: 0 0 auto; height: 40px; padding: 0 20px; border: 0; border-radius: 100px; cursor: pointer;
+            background: linear-gradient(180deg, #f3f2f2 0%, #e6e6e6 87.5%); color: #000000;
+            font: 500 14.5px/1 var(--taste-sans); transition: background .2s ease, transform .22s var(--taste-ease); }
+    .save:hover { background: linear-gradient(180deg, #ebeaea 0%, #dcdcdc 87.5%); }
+    .save:active { transform: scale(0.975); }
+    .status { margin-top: 14px; font: 400 13.5px/1.5 var(--taste-sans); color: var(--taste-ink-soft); min-height: 20px; }
+    @media (prefers-reduced-motion: reduce) { .toggle, .email, .save { transition: none; } }
+  </style>
+  <div class="wrap">
+    <div class="eyebrow">FIELDNOTES DISPATCH</div>
+    <h2>Research updates by cadence</h2>
+    <p class="intro"><em>Fewer messages, higher signal.</em> Choose which publications reach your inbox when new papers, model specifications, or evaluation datasets are released.</p>
+    <div class="list">
+      <div class="item">
+        <div>
+          <div class="item-title">Technical monographs <span class="badge">NEW</span></div>
+          <div class="item-desc">Full training reports, architecture ablations, and open weights notes.</div>
+        </div>
+        <button class="toggle" type="button" aria-pressed="true">Subscribed</button>
+      </div>
+      <div class="item">
+        <div>
+          <div class="item-title">Evaluation harnesses &amp; code</div>
+          <div class="item-desc">Reproducible benchmark releases and post-deployment audit scripts.</div>
+        </div>
+        <button class="toggle" type="button" aria-pressed="true">Subscribed</button>
+      </div>
+      <div class="item">
+        <div>
+          <div class="item-title">Quarterly seminar recordings</div>
+          <div class="item-desc">Invited talks from external collaborators and open-science panels.</div>
+        </div>
+        <button class="toggle" type="button" aria-pressed="false">Off</button>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="dispatch-email">Institutional or personal address</label>
+        <input id="dispatch-email" class="email" type="email" value="reader@fieldworks.org" placeholder="name@institution.edu">
+      </div>
+      <button class="save" type="button">Save preferences</button>
+    </div>
+    <div class="status" aria-live="polite">2 streams selected · sent only on publication</div>
+  </div>
+</template>
+<script>
+  taste.setup('application', (root) => {
+    const toggles = [...root.querySelectorAll('.toggle')]
+    const status = root.querySelector('.status')
+    const save = root.querySelector('.save')
+    const sync = () => {
+      const n = toggles.filter((b) => b.getAttribute('aria-pressed') === 'true').length
+      status.textContent = `${n} ${n === 1 ? 'stream' : 'streams'} selected · sent only on publication`
+    }
+    toggles.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.getAttribute('aria-pressed') !== 'true'
+        btn.setAttribute('aria-pressed', String(next))
+        btn.textContent = next ? 'Subscribed' : 'Off'
+        sync()
+      })
+    })
+    save.addEventListener('click', () => {
+      const n = toggles.filter((b) => b.getAttribute('aria-pressed') === 'true').length
+      status.textContent = `Preferences saved for ${n} ${n === 1 ? 'stream' : 'streams'}.`
+    })
+  })
+</script>
+
+</body>
+</html>

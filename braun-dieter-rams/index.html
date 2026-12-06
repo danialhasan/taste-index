@@ -1,0 +1,1271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Braun SK 4 (Dieter Rams)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap">
+<style>
+  /* The canvas around the pieces, never the pieces themselves. */
+  :root {
+    --canvas: #e4e1db;
+    --canvas-ink: #645f59;
+    --canvas-ink-strong: #24211f;
+    --canvas-panel: rgba(244, 241, 236, .92);
+    --canvas-line: rgba(36, 33, 31, .11);
+  }
+  /* The taste's values, named by role. Pieces use these, so they can be lifted in one go. */
+  :root {
+    --taste-ground: #edeae4;
+    --taste-surface: #dfdbd2;
+    --taste-ink: #24211f;
+    --taste-ink-soft: #5c5752;
+    --taste-line: #c8c3b9;
+    --taste-accent: #9b573a;
+    --taste-sans: 'Inter', system-ui, sans-serif;
+    --taste-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --taste-radius: 3px;
+    --taste-ease: cubic-bezier(.22, 1, .36, 1);
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · Braun SK 4 (Dieter Rams)
+Source:   https://commons.wikimedia.org/wiki/File:Braun_SK_4.1.jpg · captured 2026-12-05 (source.jpg is the reference: not committed, remove it before sharing)
+Feels:    quiet, honest, geometric precision; matte painted steel framed in warm oiled elm and clear acrylic, almost no colour
+Rules:    - Surfaces: warm matte steel #edeae4 over #dfdbd2 recesses; ink #24211f / #5c5752; elm #9b573a and signal #c4452b < 8%
+          - Type: Inter 500 for headings (36/40, -0.025em) and 400 for body (14/22); micro control labels 10/12 at +0.02em
+          - Grid: 62% left primary zone (playback / content) to 38% right control zone; every control sits on an 8px baseline
+          - Edges: 1px hairlines #c8c3b9; 3px radius on keys/cards, 14px on recessed wells, 50% only on circular rotary dials
+          - Rhythm: stamped louver pattern repeats at 35% void to 65% solid bar across 15 rows; 1px stepped mechanical detents
+          - Motion: crisp 140ms cubic-bezier(.22,1,.36,1) mechanical latch/press; keys travel 2px down, never bounce or glow
+Swaps:    Akzidenz-Grotesk → Inter (Berthold Akzidenz-Grotesk is licensed); dial graduations → IBM Plex Mono (tabular ticks)
+Avoid:    pure #fff glare, heavy drop shadows, decorative chrome, glossy gradients, saturated colour blocks, bold uppercase labels
+-->
+
+<!-- 1. Source: the physical object photographed whole, for comparison only. -->
+<template id="source" data-name="Source · 1956 Phonosuper SK 4 photograph" data-w="560">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 400 12px/18px var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .frame { position: relative; border-radius: var(--taste-radius); overflow: hidden; border: 1px solid var(--taste-line); background: #24211f; }
+    img { display: block; width: 100%; height: auto; }
+    .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--taste-line); }
+    .title { font-weight: 500; font-size: 13px; color: var(--taste-ink); letter-spacing: -0.01em; }
+    .spec { font: 400 11px/16px var(--taste-mono); color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; }
+    .note { margin-top: 6px; font-size: 11px; line-height: 16px; color: var(--taste-ink-soft); }
+  </style>
+  <div class="wrap">
+    <div class="frame">
+      <img src="source.jpg" alt="Braun Phonosuper SK 4 (1956) photographed with open acrylic lid, white folded-steel body, elm end cheeks, turntable deck, controls, and horizontal front speaker louvers">
+    </div>
+    <div class="meta">
+      <span class="title">Braun Phonosuper SK 4 (1956)</span>
+      <span class="spec">3648 × 2736 px · Wikimedia Commons</span>
+    </div>
+    <div class="note">File:Braun_SK_4.1.jpg · Object reference under warm interior light; white-balanced surface values calibrated from direct material samples.</div>
+  </div>
+</template>
+
+<!-- 2. Palette: proportional material strip + calibrated surface tokens. -->
+<template id="palette" data-name="Palette · matte steel, oiled elm and signal hairline" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 400 13px/18px var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .strip { display: flex; height: 112px; border-radius: var(--taste-radius); overflow: hidden; border: 1px solid var(--taste-line); }
+    .strip div { position: relative; }
+    .strip div + div { box-shadow: inset 1px 0 0 rgba(36, 33, 31, .08); }
+    .keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 16px; margin-top: 22px; }
+    .chip { display: block; width: 22px; height: 14px; border-radius: 2px; margin-bottom: 8px; border: 1px solid rgba(36, 33, 31, .16); }
+    .hex { font: 500 12px/16px var(--taste-mono); color: var(--taste-ink); letter-spacing: 0.01em; }
+    .role { margin-top: 2px; font-size: 11px; line-height: 15px; color: var(--taste-ink-soft); }
+    .foot { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--taste-line); display: flex; justify-content: space-between; font-size: 11px; color: var(--taste-ink-soft); }
+  </style>
+  <div class="wrap">
+    <div class="strip" role="img" aria-label="Proportional colour shares: 46% matte steel, 18% recessed deck, 11% turntable plate, 8% matte polymer, 7% oiled elm, 5% charcoal recess, 4% smoked dial glass, 1% vermilion signal">
+      <div style="flex:46;background:#edeae4"></div>
+      <div style="flex:18;background:#dfdbd2"></div>
+      <div style="flex:11;background:#b8b3aa"></div>
+      <div style="flex:8;background:#8c8882"></div>
+      <div style="flex:7;background:#9b573a"></div>
+      <div style="flex:5;background:#24211f"></div>
+      <div style="flex:4;background:#564139"></div>
+      <div style="flex:1;background:#c4452b"></div>
+    </div>
+    <div class="keys">
+      <div><i class="chip" style="background:#edeae4"></i><div class="hex">#edeae4</div><div class="role">chassis ground · 46%</div></div>
+      <div><i class="chip" style="background:#dfdbd2"></i><div class="hex">#dfdbd2</div><div class="role">recessed deck · 18%</div></div>
+      <div><i class="chip" style="background:#b8b3aa"></i><div class="hex">#b8b3aa</div><div class="role">sub-plate trim · 11%</div></div>
+      <div><i class="chip" style="background:#8c8882"></i><div class="hex">#8c8882</div><div class="role">matte controls · 8%</div></div>
+      <div><i class="chip" style="background:#9b573a"></i><div class="hex">#9b573a</div><div class="role">oiled elm frame · 7%</div></div>
+      <div><i class="chip" style="background:#24211f"></i><div class="hex">#24211f</div><div class="role">louvers &amp; ink · 5%</div></div>
+      <div><i class="chip" style="background:#564139"></i><div class="hex">#564139</div><div class="role">smoked dial · 4%</div></div>
+      <div><i class="chip" style="background:#c4452b"></i><div class="hex">#c4452b</div><div class="role">tuning needle · 1%</div></div>
+    </div>
+    <div class="foot">
+      <span>88% warm achromatic mineral tones</span>
+      <span>12% natural timber, smoked glass &amp; functional signal</span>
+    </div>
+  </div>
+</template>
+
+<!-- 3. Fonts: neo-grotesque primary + tabular monospace technical graduations. -->
+<template id="fonts" data-name="Fonts · neo-grotesque clarity and tabular dial mono" data-w="600">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; display: grid; gap: 28px; }
+    .block { display: grid; grid-template-columns: 148px 1fr; gap: 8px 24px; align-items: end; }
+    .block + .block { padding-top: 26px; border-top: 1px solid var(--taste-line); }
+    .aa { font-size: 96px; line-height: 0.84; letter-spacing: -0.04em; font-weight: 500; color: var(--taste-ink); }
+    .aa.mono { font-family: var(--taste-mono); font-size: 80px; letter-spacing: -0.05em; }
+    .set { font-size: 13px; line-height: 20px; letter-spacing: 0.02em; color: var(--taste-ink-soft); word-break: break-word; }
+    .set.mono { font-family: var(--taste-mono); font-size: 12px; line-height: 19px; font-variant-numeric: tabular-nums; }
+    .weights { grid-column: 1 / -1; margin-top: 14px; border-top: 1px solid var(--taste-line); }
+    .wrow { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--taste-line); font-size: 18px; }
+    .wrow.mono { font-family: var(--taste-mono); font-size: 15px; font-variant-numeric: tabular-nums; }
+    .wrow span { font: 400 11px/16px var(--taste-sans); color: var(--taste-ink-soft); white-space: nowrap; }
+    .swap { grid-column: 1 / -1; margin-top: 8px; font-size: 11px; line-height: 16px; color: var(--taste-ink-soft); display: flex; justify-content: space-between; gap: 12px; }
+    .swap b { font-weight: 500; color: var(--taste-ink); }
+  </style>
+  <div class="wrap">
+    <div class="block">
+      <div class="aa">Aa</div>
+      <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 · − + / :</div>
+      <div class="weights">
+        <div class="wrow" style="font-weight:600">Acoustic precision <span>600 · active labels, emphasis</span></div>
+        <div class="wrow" style="font-weight:500">Acoustic precision <span>500 · headings, designations</span></div>
+        <div class="wrow" style="font-weight:400">Acoustic precision <span>400 · body, panel silkscreen</span></div>
+      </div>
+      <div class="swap"><span><b>Inter</b> · primary sans</span><span>Swap for Berthold Akzidenz-Grotesk (licensed)</span></div>
+    </div>
+    <div class="block">
+      <div class="aa mono">04</div>
+      <div class="set mono">0123456789 · MHz · kHz · RPM · dB<br>88.0  92.5  96.4  100.2  104.8  108.0</div>
+      <div class="weights">
+        <div class="wrow mono" style="font-weight:500">96.40 MHz · 33.3 RPM <span>500 · active telemetry readout</span></div>
+        <div class="wrow mono" style="font-weight:400">16 · 33 · 45 · 78 · 0 <span>400 · dial ticks, speed indices</span></div>
+      </div>
+      <div class="swap"><span><b>IBM Plex Mono</b> · technical scale</span><span>Swap for silkscreened dial numerals</span></div>
+    </div>
+  </div>
+</template>
+
+<!-- 4. Type scale: every text role in descending size, each with unique copy. -->
+<template id="type-scale" data-name="Type scale · quiet hierarchy from designation to silkscreen" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .list { padding: 12px 28px; }
+    .row { display: grid; grid-template-columns: 1fr 258px; align-items: baseline; gap: 20px; padding: 16px 0; border-top: 1px solid var(--taste-line); }
+    .row:first-child { border-top: 0; }
+    .spec { font: 400 11px/16px var(--taste-mono); color: var(--taste-ink-soft); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  </style>
+  <div class="list">
+    <div class="row">
+      <span style="font: 500 36px/40px var(--taste-sans); letter-spacing: -0.025em">Form follows acoustic clarity</span>
+      <span class="spec">display · 500 · 36/40 · −0.025em</span>
+    </div>
+    <div class="row">
+      <span style="font: 500 22px/28px var(--taste-sans); letter-spacing: -0.02em">Folded steel chassis in oiled elm</span>
+      <span class="spec">heading · 500 · 22/28 · −0.02em</span>
+    </div>
+    <div class="row">
+      <span style="font: 500 16px/22px var(--taste-sans); letter-spacing: -0.01em">Balanced playback and tuner assembly</span>
+      <span class="spec">subhead · 500 · 16/22 · −0.01em</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 14px/22px var(--taste-sans); color: var(--taste-ink-soft)">A single sheet of white-lacquered steel wraps over the front bend, eliminating decorative bezels and exposed fasteners across the listening plane.</span>
+      <span class="spec">body · 400 · 14/22 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 500 12px/16px var(--taste-mono); letter-spacing: 0.02em; font-variant-numeric: tabular-nums">96.40 MHz · 33.3 RPM · −12.0 dB</span>
+      <span class="spec">readout · 500 · 12/16 · +0.02em</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 10px/12px var(--taste-sans); letter-spacing: 0.02em; color: var(--taste-ink-soft)">Treble · Bass · Level · Tuning</span>
+      <span class="spec">silkscreen · 400 · 10/12 · +0.02em</span>
+    </div>
+  </div>
+</template>
+
+<!-- 5. Signature: museum-grade orthographic perspective rendering of the folded-steel turntable console. -->
+<template id="signature" data-name="Signature · folded steel console, acrylic hood and elm cheeks" data-w="960">
+  <style>
+    :host { display: block; background: linear-gradient(180deg, #eae6df 0%, #e4e0d8 78%, #d7d2c8 100%); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .stage { padding: 28px 28px 22px; }
+    .deck-svg { display: block; width: 100%; height: auto; user-select: none; }
+    .interactive-key { cursor: pointer; transition: transform 140ms var(--taste-ease); }
+    .interactive-key:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+    .interactive-dial { cursor: pointer; }
+    .interactive-dial:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 3px; }
+    .needle-group { transition: transform 220ms var(--taste-ease); }
+    .bar { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(36, 33, 31, .12); display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .caption { font-size: 12px; line-height: 16px; color: var(--taste-ink-soft); }
+    .caption b { font-weight: 500; color: var(--taste-ink); }
+    .status { display: flex; align-items: center; gap: 14px; font: 400 11px/16px var(--taste-mono); color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; }
+    .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #c4452b; margin-right: 6px; vertical-align: middle; transition: opacity 140ms var(--taste-ease); }
+    .dot.is-off { opacity: 0.2; }
+    .key-bar { display: inline-flex; gap: 4px; }
+    .mini-btn { font: 500 10px/14px var(--taste-sans); color: var(--taste-ink); background: var(--taste-surface); border: 1px solid var(--taste-line); border-radius: 2px; padding: 3px 8px; cursor: pointer; transition: background-color 140ms var(--taste-ease), transform 140ms var(--taste-ease); }
+    .mini-btn:hover { background: #d5d0c7; }
+    .mini-btn[aria-pressed="true"] { background: #c6c1b7; transform: translateY(1px); box-shadow: inset 0 1px 2px rgba(36, 33, 31, .2); }
+    .mini-btn:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 1px; }
+    @media (prefers-reduced-motion: reduce) {
+      .interactive-key, .needle-group, .dot, .mini-btn { transition: none; }
+    }
+  </style>
+  <div class="stage">
+    <svg class="deck-svg" viewBox="0 0 904 592" role="img" aria-label="Precision folded white steel turntable and radio console with open clear acrylic hood, oiled elm side cheeks, recessed grey platter deck, sculpted white tonearm, three tapered grey knobs, four latching push-keys, smoked glass tuning dial, and fifteen horizontal speaker louver slits">
+      <defs>
+        <!-- Folded white steel top deck and front fascia -->
+        <linearGradient id="sig-top-steel" x1="15%" y1="0%" x2="88%" y2="100%">
+          <stop offset="0%" stop-color="#f3f0ea"/>
+          <stop offset="52%" stop-color="#ece9e2"/>
+          <stop offset="100%" stop-color="#e2ded6"/>
+        </linearGradient>
+        <linearGradient id="sig-front-roll" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#ece8e0"/>
+          <stop offset="32%" stop-color="#f5f3ee"/>
+          <stop offset="72%" stop-color="#d7d2c9"/>
+          <stop offset="100%" stop-color="#cac5bc"/>
+        </linearGradient>
+        <linearGradient id="sig-front-fascia" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#cbc6bd"/>
+          <stop offset="18%" stop-color="#c6c1b8"/>
+          <stop offset="88%" stop-color="#bab5ac"/>
+          <stop offset="100%" stop-color="#aeaaa0"/>
+        </linearGradient>
+        <linearGradient id="sig-fascia-vignette" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#24211f" stop-opacity="0.14"/>
+          <stop offset="4%" stop-color="#24211f" stop-opacity="0"/>
+          <stop offset="96%" stop-color="#24211f" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#24211f" stop-opacity="0.16"/>
+        </linearGradient>
+
+        <!-- Oiled elm wood gradients -->
+        <linearGradient id="sig-elm-face" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#a86243"/>
+          <stop offset="35%" stop-color="#965135"/>
+          <stop offset="75%" stop-color="#7c3f28"/>
+          <stop offset="100%" stop-color="#5d2d1b"/>
+        </linearGradient>
+        <linearGradient id="sig-elm-side" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#87482f"/>
+          <stop offset="50%" stop-color="#6b3622"/>
+          <stop offset="100%" stop-color="#4e2517"/>
+        </linearGradient>
+        <linearGradient id="sig-elm-arm-l" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ab6547"/>
+          <stop offset="55%" stop-color="#8b4b31"/>
+          <stop offset="100%" stop-color="#60301e"/>
+        </linearGradient>
+        <linearGradient id="sig-elm-arm-r" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#6a3622"/>
+          <stop offset="50%" stop-color="#522818"/>
+          <stop offset="100%" stop-color="#3e1d11"/>
+        </linearGradient>
+
+        <!-- Clear acrylic Plexiglas lid -->
+        <linearGradient id="sig-acrylic-pane" x1="12%" y1="0%" x2="88%" y2="100%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+          <stop offset="28%" stop-color="#f5f2eb" stop-opacity="0.11"/>
+          <stop offset="68%" stop-color="#c9c2b6" stop-opacity="0.14"/>
+          <stop offset="100%" stop-color="#8e867c" stop-opacity="0.22"/>
+        </linearGradient>
+        <linearGradient id="sig-acrylic-glare" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+          <stop offset="46%" stop-color="#ffffff" stop-opacity="0.22"/>
+          <stop offset="54%" stop-color="#ffffff" stop-opacity="0.06"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+        </linearGradient>
+
+        <!-- Recessed turntable well & platter -->
+        <linearGradient id="sig-well-plate" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#bdb8af"/>
+          <stop offset="60%" stop-color="#b4afa6"/>
+          <stop offset="100%" stop-color="#a5a096"/>
+        </linearGradient>
+        <radialGradient id="sig-platter-top" cx="38%" cy="32%" r="68%">
+          <stop offset="0%" stop-color="#faf8f4"/>
+          <stop offset="58%" stop-color="#efece6"/>
+          <stop offset="100%" stop-color="#dfd9cf"/>
+        </radialGradient>
+        <linearGradient id="sig-spindle-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#b5afa6"/>
+          <stop offset="45%" stop-color="#7c766e"/>
+          <stop offset="100%" stop-color="#4e4842"/>
+        </linearGradient>
+        <linearGradient id="sig-tonearm" x1="0%" y1="0%" x2="100%" y2="20%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="48%" stop-color="#f2efe9"/>
+          <stop offset="100%" stop-color="#cbc6bd"/>
+        </linearGradient>
+
+        <!-- Matte grey tapered control polymer -->
+        <linearGradient id="sig-knob-body" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#aba7a0"/>
+          <stop offset="32%" stop-color="#9b9790"/>
+          <stop offset="76%" stop-color="#7c7872"/>
+          <stop offset="100%" stop-color="#68645e"/>
+        </linearGradient>
+        <linearGradient id="sig-knob-top" x1="20%" y1="0%" x2="85%" y2="100%">
+          <stop offset="0%" stop-color="#aba7a0"/>
+          <stop offset="100%" stop-color="#8c8882"/>
+        </linearGradient>
+        <linearGradient id="sig-key-top" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#9e9a93"/>
+          <stop offset="48%" stop-color="#8d8983"/>
+          <stop offset="100%" stop-color="#a6a29b"/>
+        </linearGradient>
+        <linearGradient id="sig-key-front" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#85817b"/>
+          <stop offset="100%" stop-color="#69655f"/>
+        </linearGradient>
+
+        <!-- Smoked bronze tuning glass -->
+        <linearGradient id="sig-dial-glass" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#48362e"/>
+          <stop offset="45%" stop-color="#5c453b"/>
+          <stop offset="85%" stop-color="#4f3b32"/>
+          <stop offset="100%" stop-color="#3c2c25"/>
+        </linearGradient>
+
+        <!-- Soft studio plinth shadow -->
+        <radialGradient id="sig-plinth-shadow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#24211f" stop-opacity="0.28"/>
+          <stop offset="68%" stop-color="#24211f" stop-opacity="0.12"/>
+          <stop offset="100%" stop-color="#24211f" stop-opacity="0"/>
+        </radialGradient>
+
+        <!-- Subtle clip for acrylic reflections -->
+        <clipPath id="sig-lid-clip">
+          <polygon points="84,42 820,42 800,198 104,198"/>
+        </clipPath>
+      </defs>
+
+      <!-- Architectural gallery plinth horizon & contact shadow -->
+      <line x1="0" y1="534" x2="904" y2="534" stroke="#cbc6bc" stroke-width="1"/>
+      <rect x="0" y="535" width="904" height="57" fill="#dedad2" opacity="0.55"/>
+      <ellipse cx="452" cy="558" rx="406" ry="22" fill="url(#sig-plinth-shadow)"/>
+      <polygon points="88,548 816,548 830,564 74,564" fill="#24211f" opacity="0.18"/>
+
+      <!-- ==================== OPEN HINGED ACRYLIC HOOD ==================== -->
+      <!-- Subtle soft wall shadow cast behind the open lid -->
+      <polygon points="94,54 846,54 816,204 114,204" fill="#24211f" opacity="0.06"/>
+
+      <!-- Clear acrylic pane -->
+      <polygon points="84,42 820,42 800,198 104,198" fill="url(#sig-acrylic-pane)"/>
+      <g clip-path="url(#sig-lid-clip)">
+        <!-- Ghostly reflection of circular turntable platter in acrylic -->
+        <ellipse cx="294" cy="112" rx="106" ry="52" fill="#ffffff" opacity="0.11" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1"/>
+        <!-- Soft studio light reflection sweep -->
+        <polygon points="180,42 380,42 290,198 110,198" fill="url(#sig-acrylic-glare)"/>
+        <!-- Subtle twin ceiling-light speculars near lower right acrylic crease -->
+        <ellipse cx="614" cy="184" rx="14" ry="7" fill="#fffdf8" opacity="0.58"/>
+        <ellipse cx="652" cy="182" rx="12" ry="6" fill="#fffdf8" opacity="0.46"/>
+        <!-- Inner rear acrylic bend crease line -->
+        <line x1="102" y1="168" x2="802" y2="168" stroke="#ffffff" stroke-opacity="0.34" stroke-width="1"/>
+        <line x1="102" y1="170" x2="802" y2="170" stroke="#24211f" stroke-opacity="0.09" stroke-width="1"/>
+      </g>
+      <!-- Bent front acrylic chamfered thickness lip -->
+      <polygon points="82,42 822,42 820,52 84,52" fill="#ffffff" fill-opacity="0.22"/>
+      <line x1="82" y1="42.5" x2="822" y2="42.5" stroke="#ffffff" stroke-opacity="0.82" stroke-width="1.4"/>
+      <line x1="84" y1="52" x2="820" y2="52" stroke="#ffffff" stroke-opacity="0.42" stroke-width="0.9"/>
+      <line x1="84" y1="53" x2="820" y2="53" stroke="#24211f" stroke-opacity="0.14" stroke-width="0.8"/>
+
+      <!-- Left & right mitered oiled-elm lid arms -->
+      <polygon points="68,42 84,42 104,198 90,198" fill="url(#sig-elm-arm-l)"/>
+      <polygon points="68,42 74,42 94,198 90,198" fill="#b87152" opacity="0.45"/>
+      <line x1="84" y1="42" x2="104" y2="198" stroke="#3f1e12" stroke-width="1" opacity="0.55"/>
+      <polygon points="820,42 836,42 814,198 800,198" fill="url(#sig-elm-arm-r)"/>
+      <polygon points="831,42 836,42 814,198 810,198" fill="#3a1b10" opacity="0.6"/>
+      <line x1="820" y1="42" x2="800" y2="198" stroke="#9e5a3d" stroke-width="1" opacity="0.45"/>
+
+      <!-- Brushed nickel hinge plates at rear corners -->
+      <rect x="97" y="186" width="8" height="14" rx="1" fill="#8f8981" stroke="#3f3a35" stroke-width="0.8"/>
+      <circle cx="101" cy="193" r="1.5" fill="#d8d3cb"/>
+      <rect x="799" y="186" width="8" height="14" rx="1" fill="#706b64" stroke="#302b27" stroke-width="0.8"/>
+      <circle cx="803" cy="193" r="1.5" fill="#c2bdb5"/>
+
+      <!-- ==================== MAIN FOLDED STEEL CHASSIS ==================== -->
+      <!-- Top horizontal deck plane -->
+      <polygon points="102,198 802,198 818,386 86,386" fill="url(#sig-top-steel)"/>
+      <!-- Rear seam shadow under open acrylic lid -->
+      <line x1="102" y1="199" x2="802" y2="199" stroke="#24211f" stroke-opacity="0.18" stroke-width="2"/>
+      <!-- Soft shadows cast onto top deck by left/right wood cheeks -->
+      <polygon points="102,198 118,198 102,386 86,386" fill="#24211f" opacity="0.06"/>
+      <polygon points="788,198 802,198 818,386 802,386" fill="#24211f" opacity="0.07"/>
+
+      <!-- Seamless rolled front sheet-metal bend -->
+      <rect x="86" y="385" width="732" height="18" fill="url(#sig-front-roll)"/>
+
+      <!-- Vertical front painted-steel fascia -->
+      <rect x="86" y="403" width="732" height="145" fill="url(#sig-front-fascia)"/>
+      <rect x="86" y="403" width="732" height="145" fill="url(#sig-fascia-vignette)"/>
+      <line x1="86" y1="547.5" x2="818" y2="547.5" stroke="#5e5a54" stroke-width="1"/>
+
+      <!-- ==================== 15-SLIT HORIZONTAL SPEAKER LOUVERS ==================== -->
+      <!-- Left speaker grille (370px wide) + Right speaker grille (178px wide), 15 stamped rows each -->
+      <g id="sig-louvers-left">
+        <!-- Rendered programmatically via SVG primitives for exact 15-row 35/65 rhythm -->
+        <g fill="#24211f">
+          <rect x="134" y="424" width="370" height="2.6" rx="0.6"/><rect x="134" y="431.2" width="370" height="2.6" rx="0.6"/>
+          <rect x="134" y="438.4" width="370" height="2.6" rx="0.6"/><rect x="134" y="445.6" width="370" height="2.6" rx="0.6"/>
+          <rect x="134" y="452.8" width="370" height="2.6" rx="0.6"/><rect x="134" y="460.0" width="370" height="2.6" rx="0.6"/>
+          <rect x="134" y="467.2" width="370" height="2.6" rx="0.6"/><rect x="134" y="474.4" width="370" height="2.6" rx="0.6"/>
+          <rect x="134" y="481.6" width="370" height="2.6" rx="0.6"/><rect x="134" y="488.8" width="370" height="2.6" rx="0.6"/>
+          <rect x="134" y="496.0" width="370" height="2.6" rx="0.6"/><rect x="134" y="503.2" width="370" height="2.6" rx="0.6"/>
+          <rect x="134" y="510.4" width="370" height="2.6" rx="0.6"/><rect x="134" y="517.6" width="370" height="2.6" rx="0.6"/>
+          <rect x="134" y="524.8" width="370" height="2.6" rx="0.6"/>
+        </g>
+        <!-- Crisp punched metal bottom highlights on each louver bar -->
+        <g fill="#edeae4" opacity="0.34">
+          <rect x="134" y="426.7" width="370" height="0.8"/><rect x="134" y="433.9" width="370" height="0.8"/>
+          <rect x="134" y="441.1" width="370" height="0.8"/><rect x="134" y="448.3" width="370" height="0.8"/>
+          <rect x="134" y="455.5" width="370" height="0.8"/><rect x="134" y="462.7" width="370" height="0.8"/>
+          <rect x="134" y="469.9" width="370" height="0.8"/><rect x="134" y="477.1" width="370" height="0.8"/>
+          <rect x="134" y="484.3" width="370" height="0.8"/><rect x="134" y="491.5" width="370" height="0.8"/>
+          <rect x="134" y="498.7" width="370" height="0.8"/><rect x="134" y="505.9" width="370" height="0.8"/>
+          <rect x="134" y="513.1" width="370" height="0.8"/><rect x="134" y="520.3" width="370" height="0.8"/>
+          <rect x="134" y="527.5" width="370" height="0.8"/>
+        </g>
+      </g>
+
+      <g id="sig-louvers-right">
+        <g fill="#24211f">
+          <rect x="592" y="424" width="178" height="2.6" rx="0.6"/><rect x="592" y="431.2" width="178" height="2.6" rx="0.6"/>
+          <rect x="592" y="438.4" width="178" height="2.6" rx="0.6"/><rect x="592" y="445.6" width="178" height="2.6" rx="0.6"/>
+          <rect x="592" y="452.8" width="178" height="2.6" rx="0.6"/><rect x="592" y="460.0" width="178" height="2.6" rx="0.6"/>
+          <rect x="592" y="467.2" width="178" height="2.6" rx="0.6"/><rect x="592" y="474.4" width="178" height="2.6" rx="0.6"/>
+          <rect x="592" y="481.6" width="178" height="2.6" rx="0.6"/><rect x="592" y="488.8" width="178" height="2.6" rx="0.6"/>
+          <rect x="592" y="496.0" width="178" height="2.6" rx="0.6"/><rect x="592" y="503.2" width="178" height="2.6" rx="0.6"/>
+          <rect x="592" y="510.4" width="178" height="2.6" rx="0.6"/><rect x="592" y="517.6" width="178" height="2.6" rx="0.6"/>
+          <rect x="592" y="524.8" width="178" height="2.6" rx="0.6"/>
+        </g>
+        <g fill="#edeae4" opacity="0.34">
+          <rect x="592" y="426.7" width="178" height="0.8"/><rect x="592" y="433.9" width="178" height="0.8"/>
+          <rect x="592" y="441.1" width="178" height="0.8"/><rect x="592" y="448.3" width="178" height="0.8"/>
+          <rect x="592" y="455.5" width="178" height="0.8"/><rect x="592" y="462.7" width="178" height="0.8"/>
+          <rect x="592" y="469.9" width="178" height="0.8"/><rect x="592" y="477.1" width="178" height="0.8"/>
+          <rect x="592" y="484.3" width="178" height="0.8"/><rect x="592" y="491.5" width="178" height="0.8"/>
+          <rect x="592" y="498.7" width="178" height="0.8"/><rect x="592" y="505.9" width="178" height="0.8"/>
+          <rect x="592" y="513.1" width="178" height="0.8"/><rect x="592" y="520.3" width="178" height="0.8"/>
+          <rect x="592" y="527.5" width="178" height="0.8"/>
+        </g>
+      </g>
+
+      <!-- ==================== LEFT 62% · RECESSED TURNTABLE WELL ==================== -->
+      <!-- Cutout recess shadow in white steel top deck -->
+      <path d="M 148 214 L 534 214 Q 548 214 550 228 L 560 352 Q 561 366 546 366 L 136 366 Q 122 366 123 352 L 134 228 Q 135 214 148 214 Z" fill="#3a3531"/>
+      <!-- Recessed brushed warm-grey metal sub-plate -->
+      <path d="M 150 218 L 532 218 Q 544 218 546 230 L 555 349 Q 556 361 544 361 L 138 361 Q 127 361 128 349 L 138 230 Q 139 218 150 218 Z" fill="url(#sig-well-plate)" stroke="#d8d3cb" stroke-opacity="0.45" stroke-width="1"/>
+      <!-- Subtle inner shadow along upper lip of cutout -->
+      <path d="M 148 219 L 534 219" stroke="#24211f" stroke-opacity="0.22" stroke-width="2"/>
+
+      <!-- Speed selector slot & micro markings (16 / 33 / 45 / 78 / 0) -->
+      <rect x="524" y="274" width="9" height="46" rx="4" fill="#36312d"/>
+      <path d="M 525 280 Q 533 288 536 314 L 529 316 Q 526 292 524 283 Z" fill="#f3f0ea" stroke="#a6a198" stroke-width="0.7"/>
+      <g font-family="IBM Plex Mono, monospace" font-size="6.2" fill="#47423d" text-anchor="end">
+        <text x="519" y="281">16</text>
+        <text x="519" y="290">33</text>
+        <text x="519" y="299">45</text>
+        <text x="519" y="308">78</text>
+        <text x="519" y="317">0</text>
+      </g>
+
+      <!-- Matte white circular turntable platter -->
+      <ellipse cx="288" cy="296" rx="116" ry="62" fill="#24211f" opacity="0.24"/>
+      <!-- Platter rim thickness -->
+      <ellipse cx="286" cy="293" rx="115" ry="61" fill="#c7c2b9"/>
+      <!-- Platter upper face -->
+      <ellipse cx="286" cy="288" rx="115" ry="60" fill="url(#sig-platter-top)" stroke="#ffffff" stroke-opacity="0.65" stroke-width="0.8"/>
+
+      <!-- 5 radial dark rubber anti-slip index pads at 72-degree intervals -->
+      <g fill="#2b2623">
+        <!-- ~9 o'clock left pad -->
+        <polygon points="180,287 195,286 196,291 181,292"/>
+        <!-- ~11 o'clock top-left pad -->
+        <polygon points="241,235 247,234 252,244 246,245"/>
+        <!-- ~1:30 top-right pad -->
+        <polygon points="344,238 351,240 343,250 336,248"/>
+        <!-- ~4 o'clock bottom-right pad -->
+        <polygon points="376,307 391,310 389,315 374,312"/>
+        <!-- ~6:30 bottom pad -->
+        <polygon points="274,335 280,335 278,346 272,346"/>
+      </g>
+
+      <!-- Iconic 3-pronged brushed pewter 45-rpm spindle adapter -->
+      <g transform="translate(286,287)">
+        <!-- Soft drop shadow under 3-prong adapter -->
+        <path d="M -25,-2 Q -8,-3 12,-14 L 18,-10 Q 5,0 6,16 L -3,16 Q -4,4 -25,4 Z" fill="#24211f" opacity="0.24" transform="translate(1.8,3.2)"/>
+        <!-- 3-pronged concave brushed metal spider (left, upper-right, lower-center at 120 deg) -->
+        <path d="M -25,-2 Q -7,-3 12,-14 L 18,-10 Q 5,0 6,16 L -3,16 Q -4,4 -25,4 Z" fill="url(#sig-spindle-metal)" stroke="#3e3934" stroke-width="0.75" stroke-linejoin="round"/>
+        <!-- Specular rim highlight on spider arms -->
+        <path d="M -23,-1 Q -6,-2 12,-12.5" fill="none" stroke="#e5e0d8" stroke-opacity="0.6" stroke-width="0.85"/>
+        <!-- Domed center spindle pin -->
+        <ellipse cx="0" cy="-1" rx="5.5" ry="4" fill="#635d56"/>
+        <ellipse cx="-1" cy="-2.4" rx="3.4" ry="2.1" fill="#d7d2ca" opacity="0.78"/>
+      </g>
+
+      <!-- Sculpted glossy off-white tonearm -->
+      <!-- Cast shadow onto grey sub-plate -->
+      <path d="M 464,218 L 498,354 L 516,356 L 484,222 Z" fill="#24211f" opacity="0.2"/>
+      <!-- Tonearm body + pivot + ergonomic headshell -->
+      <path d="M 454,210 Q 456,200 468,200 Q 478,200 480,212 L 494,290 Q 499,310 508,325 Q 515,337 506,348 Q 496,357 485,351 Q 478,346 481,334 L 484,312 L 463,234 Q 455,226 454,210 Z" fill="url(#sig-tonearm)" stroke="#b8b3aa" stroke-width="0.9"/>
+      <!-- Subtle curved finger-lift hook on headshell right -->
+      <path d="M 507,328 Q 521,332 522,344 L 518,345 Q 516,336 505,334 Z" fill="#f3f0ea" stroke="#b8b3aa" stroke-width="0.7"/>
+      <!-- Glossy top highlight ridge along arm -->
+      <path d="M 466,207 L 492,318" stroke="#ffffff" stroke-opacity="0.85" stroke-width="2" stroke-linecap="round"/>
+      <!-- Cream stylus turnover tip -->
+      <ellipse cx="491" cy="349" rx="7" ry="4.5" fill="#e8dfd1" stroke="#999184" stroke-width="0.7"/>
+      <text x="491" y="351.2" font-family="Inter, sans-serif" font-size="5.5" font-weight="600" fill="#46413c" text-anchor="middle">N</text>
+
+      <!-- ==================== RIGHT 38% · CONTROL PLANE ==================== -->
+      <!-- Quiet model designation (original, zero source marks) -->
+      <text x="580" y="224" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" letter-spacing="0.06em" fill="#3a3531">PS 40</text>
+
+      <!-- Three tapered cylindrical matte-grey rotary knobs (Treble, Bass, Level) -->
+      <!-- Knob 1: Treble -->
+      <g transform="translate(608,252)">
+        <ellipse cx="4" cy="4" rx="16.5" ry="9.5" fill="#24211f" opacity="0.22"/>
+        <path d="M -15,0 A 15,8.6 0 0 0 15,0 L 12,-12 A 12,6.8 0 0 0 -12,-12 Z" fill="url(#sig-knob-body)"/>
+        <ellipse cx="0" cy="-12" rx="12" ry="6.8" fill="url(#sig-knob-top)" stroke="#c7c3bc" stroke-width="0.7"/>
+        <text x="0" y="17" font-family="Inter, sans-serif" font-size="7.5" fill="#4a4540" text-anchor="middle" letter-spacing="0.02em">Treble</text>
+      </g>
+      <!-- Knob 2: Bass -->
+      <g transform="translate(615,288)">
+        <ellipse cx="4" cy="4" rx="16.5" ry="9.5" fill="#24211f" opacity="0.22"/>
+        <path d="M -15,0 A 15,8.6 0 0 0 15,0 L 12,-12 A 12,6.8 0 0 0 -12,-12 Z" fill="url(#sig-knob-body)"/>
+        <ellipse cx="0" cy="-12" rx="12" ry="6.8" fill="url(#sig-knob-top)" stroke="#c7c3bc" stroke-width="0.7"/>
+        <text x="0" y="17" font-family="Inter, sans-serif" font-size="7.5" fill="#4a4540" text-anchor="middle" letter-spacing="0.02em">Bass</text>
+      </g>
+      <!-- Knob 3: Level -->
+      <g transform="translate(622,324)">
+        <ellipse cx="4" cy="4" rx="16.5" ry="9.5" fill="#24211f" opacity="0.22"/>
+        <path d="M -15,0 A 15,8.6 0 0 0 15,0 L 12,-12 A 12,6.8 0 0 0 -12,-12 Z" fill="url(#sig-knob-body)"/>
+        <ellipse cx="0" cy="-12" rx="12" ry="6.8" fill="url(#sig-knob-top)" stroke="#c7c3bc" stroke-width="0.7"/>
+        <text x="0" y="17" font-family="Inter, sans-serif" font-size="7.5" fill="#4a4540" text-anchor="middle" letter-spacing="0.02em">Level</text>
+      </g>
+
+      <!-- Vertical recessed smoked-bronze tuning scale window -->
+      <g>
+        <!-- Outer machined recess bezel -->
+        <polygon points="682,212 728,212 752,320 704,320" fill="#2f2520"/>
+        <!-- Inner smoked glass dial plate -->
+        <polygon points="686,215 725,215 748,317 707,317" fill="url(#sig-dial-glass)"/>
+        <!-- Subtle vertical scale track hairlines -->
+        <line x1="705.5" y1="218" x2="727.5" y2="314" stroke="#d9c6b4" stroke-opacity="0.22" stroke-width="0.8"/>
+        <!-- Frequency graduations -->
+        <g stroke="#e0cbb8" stroke-opacity="0.45" stroke-width="0.75">
+          <line x1="691" y1="226" x2="722" y2="226"/>
+          <line x1="694" y1="238" x2="725" y2="238"/>
+          <line x1="697" y1="250" x2="728" y2="250"/>
+          <line x1="700" y1="262" x2="731" y2="262"/>
+          <line x1="703" y1="274" x2="734" y2="274"/>
+          <line x1="706" y1="286" x2="737" y2="286"/>
+          <line x1="709" y1="298" x2="740" y2="298"/>
+          <line x1="712" y1="308" x2="742" y2="308"/>
+        </g>
+        <g font-family="IBM Plex Mono, monospace" font-size="5.5" fill="#dfd0c0" opacity="0.62">
+          <text x="692" y="224">108</text>
+          <text x="698" y="248">100</text>
+          <text x="704" y="272">94</text>
+          <text x="710" y="296">88</text>
+        </g>
+        <!-- Signal vermilion tuning hairline needle (interactive) -->
+        <g class="needle-group" id="sig-needle" transform="translate(0, 0)">
+          <line x1="698" y1="264" x2="737" y2="264" stroke="#c4452b" stroke-width="1.8"/>
+          <line x1="698" y1="263.3" x2="737" y2="263.3" stroke="#f5a58d" stroke-opacity="0.5" stroke-width="0.5"/>
+        </g>
+        <!-- Diagonal glass surface reflection -->
+        <polygon points="686,215 708,215 718,317 707,317" fill="#ffffff" opacity="0.06"/>
+      </g>
+
+      <!-- Bank of 4 concave saddle-topped push-keys inside a single recessed metal slot -->
+      <g>
+        <!-- Shared dark slot cutout -->
+        <rect x="612" y="347" width="110" height="19" rx="2" fill="#24211f"/>
+        <!-- Key 0: Off -->
+        <g class="interactive-key" data-key="Off" transform="translate(0,0)">
+          <polygon points="614,344 639,344 640,356 615,356" fill="url(#sig-key-top)" stroke="#bcb8b0" stroke-width="0.6"/>
+          <rect x="615" y="356" width="25" height="8" rx="0.8" fill="url(#sig-key-front)"/>
+          <path d="M 616,345 Q 627,348 638,345" fill="none" stroke="#d5d1ca" stroke-opacity="0.55" stroke-width="0.9"/>
+        </g>
+        <!-- Key 1: Disc (latched / depressed by default, matching source) -->
+        <g class="interactive-key" data-key="Disc" transform="translate(0,3.5)">
+          <polygon points="641,344 666,344 667,356 642,356" fill="url(#sig-key-top)" stroke="#b3afa7" stroke-width="0.6"/>
+          <rect x="642" y="356" width="25" height="5" rx="0.8" fill="url(#sig-key-front)"/>
+          <path d="M 643,345 Q 654,348 665,345" fill="none" stroke="#c8c4bc" stroke-opacity="0.45" stroke-width="0.9"/>
+        </g>
+        <!-- Key 2: AM -->
+        <g class="interactive-key" data-key="AM" transform="translate(0,0)">
+          <polygon points="668,344 693,344 694,356 669,356" fill="url(#sig-key-top)" stroke="#bcb8b0" stroke-width="0.6"/>
+          <rect x="669" y="356" width="25" height="8" rx="0.8" fill="url(#sig-key-front)"/>
+          <path d="M 670,345 Q 681,348 692,345" fill="none" stroke="#d5d1ca" stroke-opacity="0.55" stroke-width="0.9"/>
+        </g>
+        <!-- Key 3: FM -->
+        <g class="interactive-key" data-key="FM" transform="translate(0,0)">
+          <polygon points="695,344 720,344 721,356 696,356" fill="url(#sig-key-top)" stroke="#bcb8b0" stroke-width="0.6"/>
+          <rect x="696" y="356" width="25" height="8" rx="0.8" fill="url(#sig-key-front)"/>
+          <path d="M 697,345 Q 708,348 719,345" fill="none" stroke="#d5d1ca" stroke-opacity="0.55" stroke-width="0.9"/>
+        </g>
+        <!-- Silkscreened key labels below slot -->
+        <g font-family="Inter, sans-serif" font-size="7.5" fill="#4a4540" text-anchor="middle" letter-spacing="0.02em">
+          <text x="627" y="376">Off</text>
+          <text x="654" y="376">Disc</text>
+          <text x="681" y="376">AM</text>
+          <text x="708" y="376">FM</text>
+        </g>
+      </g>
+
+      <!-- Larger tapered tuning dial knob -->
+      <g class="interactive-dial" id="sig-tuning-dial" transform="translate(756,350)">
+        <ellipse cx="5" cy="5" rx="22" ry="13" fill="#24211f" opacity="0.24"/>
+        <path d="M -20,0 A 20,11.5 0 0 0 20,0 L 16,-14 A 16,9.2 0 0 0 -16,-14 Z" fill="url(#sig-knob-body)"/>
+        <ellipse cx="0" cy="-14" rx="16" ry="9.2" fill="url(#sig-knob-top)" stroke="#cac6bf" stroke-width="0.8"/>
+        <text x="0" y="26" font-family="Inter, sans-serif" font-size="7.5" fill="#4a4540" text-anchor="middle" letter-spacing="0.02em">Tuning</text>
+      </g>
+
+      <!-- ==================== OILED ELM END CHEEKS (LEFT & RIGHT) ==================== -->
+      <!-- Left oiled-elm vertical cheek (projects 10px below steel as integral foot) -->
+      <polygon points="72,386 86,386 86,558 72,558" fill="url(#sig-elm-face)"/>
+      <polygon points="88,198 102,198 86,386 72,386" fill="url(#sig-elm-side)"/>
+      <!-- Fine natural timber grain highlights on left cheek -->
+      <g stroke="#b87454" stroke-opacity="0.32" stroke-width="0.7">
+        <line x1="75" y1="390" x2="75" y2="554"/>
+        <line x1="79" y1="396" x2="79" y2="552"/>
+        <line x1="83" y1="388" x2="83" y2="556"/>
+      </g>
+      <line x1="86" y1="386" x2="86" y2="558" stroke="#3c1b10" stroke-opacity="0.55" stroke-width="1"/>
+
+      <!-- Right oiled-elm vertical cheek -->
+      <polygon points="818,386 832,386 832,558 818,558" fill="url(#sig-elm-face)"/>
+      <polygon points="802,198 816,198 832,386 818,386" fill="url(#sig-elm-side)"/>
+      <g stroke="#b87454" stroke-opacity="0.28" stroke-width="0.7">
+        <line x1="821" y1="392" x2="821" y2="554"/>
+        <line x1="826" y1="388" x2="826" y2="556"/>
+        <line x1="829" y1="398" x2="829" y2="552"/>
+      </g>
+      <line x1="818" y1="386" x2="818" y2="558" stroke="#3c1b10" stroke-opacity="0.55" stroke-width="1"/>
+    </svg>
+
+    <div class="bar">
+      <div class="caption"><b>Model PS 40</b> · continuous folded-steel body, 62:38 deck split, 15-slit speaker louvers</div>
+      <div class="status">
+        <span><i class="dot" id="sig-dot"></i><span id="sig-readout">Disc · 96.4 MHz</span></span>
+        <span class="key-bar" role="group" aria-label="Source selector">
+          <button type="button" class="mini-btn" data-src="Off" aria-pressed="false">Off</button>
+          <button type="button" class="mini-btn" data-src="Disc" aria-pressed="true">Disc</button>
+          <button type="button" class="mini-btn" data-src="AM" aria-pressed="false">AM</button>
+          <button type="button" class="mini-btn" data-src="FM" aria-pressed="false">FM</button>
+        </span>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('signature', (root) => {
+    const stations = { Off: { freq: 'Standby', y: 0 }, Disc: { freq: '96.4 MHz', y: 0 }, AM: { freq: '840 kHz', y: 18 }, FM: { freq: '101.8 MHz', y: -22 } }
+    const keys = [...root.querySelectorAll('.interactive-key')]
+    const btns = [...root.querySelectorAll('.mini-btn')]
+    const needle = root.getElementById('sig-needle')
+    const dot = root.getElementById('sig-dot')
+    const readout = root.getElementById('sig-readout')
+    const dial = root.getElementById('sig-tuning-dial')
+    let active = 'Disc', dialStep = 0
+    const dialOffsets = [0, -14, -28, 16, 26]
+    const dialFreqs = ['96.4 MHz', '99.2 MHz', '104.0 MHz', '92.1 MHz', '89.5 MHz']
+    const select = (name) => {
+      active = name
+      keys.forEach((k) => k.setAttribute('transform', k.dataset.key === name ? 'translate(0,3.5)' : 'translate(0,0)'))
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.src === name)))
+      dot.classList.toggle('is-off', name === 'Off')
+      const st = stations[name]
+      needle.setAttribute('transform', `translate(0, ${st.y})`)
+      readout.textContent = name === 'Off' ? 'Off · Standby' : `${name} · ${st.freq}`
+    }
+    const onKey = (e) => select(e.currentTarget.dataset.key)
+    const onBtn = (e) => select(e.currentTarget.dataset.src)
+    const onDial = () => {
+      dialStep = (dialStep + 1) % dialOffsets.length
+      if (active === 'Off') select('FM')
+      needle.setAttribute('transform', `translate(0, ${dialOffsets[dialStep]})`)
+      readout.textContent = `${active} · ${dialFreqs[dialStep]}`
+    }
+    keys.forEach((k) => k.addEventListener('click', onKey))
+    btns.forEach((b) => b.addEventListener('click', onBtn))
+    dial.addEventListener('click', onDial)
+    return () => {
+      keys.forEach((k) => k.removeEventListener('click', onKey))
+      btns.forEach((b) => b.removeEventListener('click', onBtn))
+      dial.removeEventListener('click', onDial)
+    }
+  })
+</script>
+
+<!-- 6. Materials: four tactile industrial finishes at specimen scale. -->
+<template id="materials" data-name="Materials · folded steel, oiled elm, clear acrylic and polymer" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    .tile { display: grid; gap: 10px; }
+    .swatch { height: 146px; border-radius: var(--taste-radius); border: 1px solid var(--taste-line); overflow: hidden; position: relative; }
+    .swatch svg { display: block; width: 100%; height: 100%; }
+    .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .name { font-size: 13px; font-weight: 500; letter-spacing: -0.01em; color: var(--taste-ink); }
+    .detail { font-size: 11px; color: var(--taste-ink-soft); }
+  </style>
+  <div class="wrap">
+    <!-- 1. Folded Powder-Coated Steel -->
+    <div class="tile">
+      <div class="swatch" role="img" aria-label="Warm off-white satin powder-coated bent steel finish with rolled upper radius">
+        <svg viewBox="0 0 280 146" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="mat-steel" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#f1eee8"/>
+              <stop offset="28%" stop-color="#edeae4"/>
+              <stop offset="38%" stop-color="#f4f1eb"/>
+              <stop offset="52%" stop-color="#dfd9d0"/>
+              <stop offset="100%" stop-color="#d2ccc2"/>
+            </linearGradient>
+            <pattern id="mat-grain" width="6" height="6" patternUnits="userSpaceOnUse">
+              <circle cx="1.5" cy="1.5" r="0.55" fill="#24211f" opacity="0.035"/>
+              <circle cx="4.5" cy="4.2" r="0.5" fill="#ffffff" opacity="0.22"/>
+            </pattern>
+          </defs>
+          <rect width="280" height="146" fill="url(#mat-steel)"/>
+          <rect width="280" height="146" fill="url(#mat-grain)"/>
+          <line x1="0" y1="53" x2="280" y2="53" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1"/>
+          <rect x="28" y="84" width="224" height="3.2" rx="0.8" fill="#24211f"/>
+          <rect x="28" y="94" width="224" height="3.2" rx="0.8" fill="#24211f"/>
+          <rect x="28" y="104" width="224" height="3.2" rx="0.8" fill="#24211f"/>
+          <rect x="28" y="87.4" width="224" height="0.8" fill="#f6f4ef" opacity="0.45"/>
+          <rect x="28" y="97.4" width="224" height="0.8" fill="#f6f4ef" opacity="0.45"/>
+          <rect x="28" y="107.4" width="224" height="0.8" fill="#f6f4ef" opacity="0.45"/>
+        </svg>
+      </div>
+      <div class="meta"><span class="name">Folded Steel</span><span class="detail">Satin eggshell enamel</span></div>
+    </div>
+
+    <!-- 2. Oiled Elm / Oak End Cheeks -->
+    <div class="tile">
+      <div class="swatch" role="img" aria-label="Warm reddish-brown oiled elm wood grain with chamfered structural edge">
+        <svg viewBox="0 0 280 146" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="mat-elm" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#a86244"/>
+              <stop offset="32%" stop-color="#9b573a"/>
+              <stop offset="72%" stop-color="#7f422a"/>
+              <stop offset="100%" stop-color="#61301e"/>
+            </linearGradient>
+          </defs>
+          <rect width="280" height="146" fill="url(#mat-elm)"/>
+          <!-- Organic longitudinal elm grain fibers -->
+          <g fill="none" stroke="#472013" stroke-opacity="0.34" stroke-width="1.2">
+            <path d="M 14,0 C 18,48 10,96 15,146"/>
+            <path d="M 32,0 C 26,52 38,94 31,146"/>
+            <path d="M 54,0 C 60,44 48,100 56,146"/>
+            <path d="M 82,0 C 74,40 88,92 80,146"/>
+            <path d="M 108,0 C 118,52 102,98 112,146"/>
+            <path d="M 136,0 C 128,46 144,94 134,146"/>
+            <path d="M 164,0 C 172,50 156,96 168,146"/>
+            <path d="M 196,0 C 188,48 202,96 194,146"/>
+            <path d="M 224,0 C 232,52 218,98 228,146"/>
+            <path d="M 252,0 C 246,46 258,96 250,146"/>
+          </g>
+          <g fill="none" stroke="#c88362" stroke-opacity="0.22" stroke-width="1">
+            <path d="M 22,0 C 26,48 18,96 23,146"/>
+            <path d="M 68,0 C 62,48 74,98 66,146"/>
+            <path d="M 122,0 C 130,50 116,96 124,146"/>
+            <path d="M 180,0 C 174,48 186,96 178,146"/>
+            <path d="M 238,0 C 244,50 232,96 240,146"/>
+          </g>
+          <!-- Chamfered structural right reveal -->
+          <rect x="256" y="0" width="24" height="146" fill="#462013" opacity="0.28"/>
+          <line x1="256" y1="0" x2="256" y2="146" stroke="#c88362" stroke-opacity="0.35" stroke-width="1"/>
+        </svg>
+      </div>
+      <div class="meta"><span class="name">Oiled Elm</span><span class="detail">Open-pore timber cheeks</span></div>
+    </div>
+
+    <!-- 3. Clear Bent Acrylic (Plexiglas) -->
+    <div class="tile">
+      <div class="swatch" role="img" aria-label="Transparent bent acrylic sheet suspended over a calibration grid with bright chamfered refractive lip">
+        <svg viewBox="0 0 280 146" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="mat-acrylic" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.54"/>
+              <stop offset="45%" stop-color="#f2efe9" stop-opacity="0.16"/>
+              <stop offset="100%" stop-color="#9e988e" stop-opacity="0.28"/>
+            </linearGradient>
+          </defs>
+          <!-- Calibration backdrop behind clear acrylic -->
+          <rect width="280" height="146" fill="#dad5cc"/>
+          <g stroke="#bdb7ad" stroke-width="0.8">
+            <line x1="0" y1="36" x2="280" y2="36"/><line x1="0" y1="72" x2="280" y2="72"/><line x1="0" y1="108" x2="280" y2="108"/>
+            <line x1="48" y1="0" x2="48" y2="146"/><line x1="112" y1="0" x2="112" y2="146"/><line x1="176" y1="0" x2="176" y2="146"/><line x1="240" y1="0" x2="240" y2="146"/>
+          </g>
+          <circle cx="112" cy="72" r="34" fill="#ebe7e0" stroke="#a6a096" stroke-width="1"/>
+          <!-- Floating transparent acrylic slab with chamfered edge thickness -->
+          <polygon points="24,24 256,24 256,126 24,126" fill="url(#mat-acrylic)"/>
+          <polygon points="24,24 256,24 256,31 24,31" fill="#ffffff" fill-opacity="0.46"/>
+          <polygon points="74,24 144,24 94,126 36,126" fill="#ffffff" fill-opacity="0.22"/>
+          <rect x="24" y="24" width="232" height="102" fill="none" stroke="#ffffff" stroke-opacity="0.82" stroke-width="1.2"/>
+          <line x1="24" y1="31.5" x2="256" y2="31.5" stroke="#24211f" stroke-opacity="0.14" stroke-width="0.9"/>
+          <line x1="24" y1="126.5" x2="256" y2="126.5" stroke="#24211f" stroke-opacity="0.22" stroke-width="1.2"/>
+        </svg>
+      </div>
+      <div class="meta"><span class="name">Clear Acrylic</span><span class="detail">4mm bent transparent hood</span></div>
+    </div>
+
+    <!-- 4. Matte Injection Polymer -->
+    <div class="tile">
+      <div class="swatch" role="img" aria-label="Bead-blasted matte warm stone-grey injection polymer finish shown as cylindrical cap and concave key">
+        <svg viewBox="0 0 280 146" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="mat-poly-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#a29e97"/>
+              <stop offset="55%" stop-color="#8e8a84"/>
+              <stop offset="100%" stop-color="#76726c"/>
+            </linearGradient>
+            <radialGradient id="mat-poly-cap" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#b4b0a9"/>
+              <stop offset="68%" stop-color="#928e88"/>
+              <stop offset="100%" stop-color="#7c7872"/>
+            </radialGradient>
+          </defs>
+          <rect width="280" height="146" fill="url(#mat-poly-bg)"/>
+          <!-- Recessed collar & smooth unfluted cylindrical cap -->
+          <circle cx="94" cy="76" r="40" fill="#24211f" opacity="0.22"/>
+          <circle cx="92" cy="73" r="38" fill="url(#mat-poly-cap)" stroke="#c7c3bc" stroke-opacity="0.55" stroke-width="1"/>
+          <circle cx="92" cy="73" r="30" fill="none" stroke="#68645e" stroke-opacity="0.35" stroke-width="0.8"/>
+          <!-- Concave sculpted push-key saddle profile -->
+          <rect x="162" y="42" width="84" height="62" rx="3" fill="#24211f" opacity="0.22" transform="translate(3,4)"/>
+          <rect x="162" y="42" width="84" height="62" rx="3" fill="#9a968f" stroke="#beb9b1" stroke-width="1"/>
+          <path d="M 164,46 Q 204,58 244,46 L 244,100 Q 204,88 164,100 Z" fill="#827e78" opacity="0.45"/>
+          <line x1="164" y1="43" x2="244" y2="43" stroke="#d9d5ce" stroke-opacity="0.6" stroke-width="1"/>
+        </svg>
+      </div>
+      <div class="meta"><span class="name">Matte Polymer</span><span class="detail">Unfluted stone-grey controls</span></div>
+    </div>
+  </div>
+</template>
+
+<!-- 7. Controls: tactile rotary dials and concave latching push-keys with live states. -->
+<template id="controls" data-name="Controls · tapered rotary dials and latching push-keys" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; display: grid; gap: 26px; }
+    .section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+    .kicker { font-size: 12px; font-weight: 500; color: var(--taste-ink); letter-spacing: -0.01em; }
+    .hint { font-size: 11px; color: var(--taste-ink-soft); }
+
+    /* Rotary knobs row */
+    .knobs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 20px; background: var(--taste-surface); border: 1px solid var(--taste-line); border-radius: var(--taste-radius); }
+    .knob-cell { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .state-tag { font-size: 10px; line-height: 12px; letter-spacing: 0.02em; color: var(--taste-ink-soft); }
+    .knob-btn { position: relative; width: 52px; height: 52px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+                background: radial-gradient(68% 68% at 32% 28%, #b3afa8 0%, #928e88 64%, #7b7771 100%);
+                box-shadow: 0 5px 8px rgba(36, 33, 31, .22), 0 1px 0 rgba(36, 33, 31, .3), inset 0 1px 1px rgba(255, 255, 255, .45);
+                transition: transform 140ms var(--taste-ease), box-shadow 140ms var(--taste-ease), filter 140ms var(--taste-ease); }
+    .knob-btn::after { content: ''; position: absolute; left: 50%; top: 7px; width: 2px; height: 11px; margin-left: -1px; border-radius: 1px; background: #24211f; }
+    .knob-btn:hover, .knob-btn.is-hover { filter: brightness(1.04); box-shadow: 0 6px 10px rgba(36, 33, 31, .24), 0 1px 0 rgba(36, 33, 31, .34), inset 0 1px 1px rgba(255, 255, 255, .6); }
+    .knob-btn:active, .knob-btn.is-press { transform: scale(.97) translateY(1px); box-shadow: 0 2px 4px rgba(36, 33, 31, .26), inset 0 1px 2px rgba(36, 33, 31, .22); }
+    .knob-btn:focus-visible, .knob-btn.is-focus { outline: 2px solid var(--taste-accent); outline-offset: 4px; }
+    .knob-label { font-size: 10px; line-height: 12px; letter-spacing: 0.02em; color: var(--taste-ink); }
+
+    /* Push-key bank & state table */
+    .bank-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px; padding: 20px; background: var(--taste-surface); border: 1px solid var(--taste-line); border-radius: var(--taste-radius); }
+    .slot { display: inline-grid; grid-template-columns: repeat(4, 72px); gap: 3px; padding: 5px; background: #24211f; border-radius: var(--taste-radius); }
+    .key { position: relative; height: 38px; padding-top: 4px; border: 0; border-radius: 2px; cursor: pointer; font: 500 11px/1 var(--taste-sans); color: #24211f;
+           background: linear-gradient(180deg, #a7a39c 0%, #918d87 46%, #9f9b94 100%);
+           box-shadow: 0 3px 0 #68645e, inset 0 1px 0 rgba(255, 255, 255, .45);
+           transition: transform 140ms var(--taste-ease), box-shadow 140ms var(--taste-ease), background-color 140ms var(--taste-ease); }
+    .key:hover, .key.is-hover { background: linear-gradient(180deg, #b0aca5 0%, #9a9690 48%, #a9a59e 100%); }
+    .key[aria-pressed="true"], .key:active, .key.is-latched { transform: translateY(2px);
+           background: linear-gradient(180deg, #8b8781 0%, #837f79 50%, #918d86 100%);
+           box-shadow: 0 1px 0 #5b5752, inset 0 2px 3px rgba(36, 33, 31, .28); }
+    .key[aria-pressed="true"]::before, .key.is-latched::before { content: ''; position: absolute; top: 5px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #c4452b; }
+    .key:focus-visible, .key.is-focus { outline: 2px solid var(--taste-accent); outline-offset: 1px; z-index: 2; }
+    .slot-labels { display: grid; grid-template-columns: repeat(4, 72px); gap: 3px; padding: 8px 5px 0; text-align: center; font-size: 10px; line-height: 12px; letter-spacing: 0.02em; color: var(--taste-ink-soft); }
+    .key-states { display: grid; gap: 6px; font-size: 11px; line-height: 15px; color: var(--taste-ink-soft); }
+    .key-states b { font-weight: 500; color: var(--taste-ink); }
+    @media (prefers-reduced-motion: reduce) {
+      .knob-btn, .key { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div>
+      <div class="section-head">
+        <span class="kicker">Tapered rotary controls</span>
+        <span class="hint">Click any dial to step mechanical detent</span>
+      </div>
+      <div class="knobs">
+        <div class="knob-cell">
+          <span class="state-tag">rest</span>
+          <button type="button" class="knob-btn" data-angle="-35" aria-label="Treble dial" style="transform: rotate(-35deg)"></button>
+          <span class="knob-label">Treble</span>
+        </div>
+        <div class="knob-cell">
+          <span class="state-tag">hover</span>
+          <button type="button" class="knob-btn is-hover" data-angle="0" aria-label="Bass dial" style="transform: rotate(0deg)"></button>
+          <span class="knob-label">Bass</span>
+        </div>
+        <div class="knob-cell">
+          <span class="state-tag">press</span>
+          <button type="button" class="knob-btn is-press" data-angle="35" aria-label="Level dial" style="transform: rotate(35deg)"></button>
+          <span class="knob-label">Level</span>
+        </div>
+        <div class="knob-cell">
+          <span class="state-tag">focus</span>
+          <button type="button" class="knob-btn is-focus" data-angle="70" aria-label="Tuning dial" style="transform: rotate(70deg)"></button>
+          <span class="knob-label">Tuning</span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-head">
+        <span class="kicker">Concave latching push-keys</span>
+        <span class="hint">Shared dark steel slot · 2px mechanical drop</span>
+      </div>
+      <div class="bank-row">
+        <div>
+          <div class="slot" role="group" aria-label="Mechanical input bank">
+            <button type="button" class="key" aria-pressed="false">Off</button>
+            <button type="button" class="key is-latched" aria-pressed="true">Disc</button>
+            <button type="button" class="key is-hover" aria-pressed="false">AM</button>
+            <button type="button" class="key is-focus" aria-pressed="false">FM</button>
+          </div>
+          <div class="slot-labels"><span>rest</span><span>latched</span><span>hover</span><span>focus</span></div>
+        </div>
+        <div class="key-states">
+          <div><b>Latch travel</b> · 2px down</div>
+          <div><b>Timing</b> · 140ms crisp settle</div>
+          <div><b>Signal</b> · 4px dot on active key</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('controls', (root) => {
+    const knobs = [...root.querySelectorAll('.knob-btn')]
+    const keys = [...root.querySelectorAll('.key')]
+    const onKnob = (e) => {
+      const b = e.currentTarget
+      const next = ((Number(b.dataset.angle) || 0) + 35) % 140
+      b.dataset.angle = String(next)
+      b.style.transform = `rotate(${next}deg)`
+    }
+    const onKey = (e) => {
+      const target = e.currentTarget
+      keys.forEach((k) => {
+        const on = k === target
+        k.setAttribute('aria-pressed', String(on))
+        k.classList.toggle('is-latched', on)
+      })
+    }
+    knobs.forEach((b) => b.addEventListener('click', onKnob))
+    keys.forEach((k) => k.addEventListener('click', onKey))
+    return () => {
+      knobs.forEach((b) => b.removeEventListener('click', onKnob))
+      keys.forEach((k) => k.removeEventListener('click', onKey))
+    }
+  })
+</script>
+
+<!-- 8. Proportion: asymmetric 62:38 architecture and 15-slit louver rhythm study. -->
+<template id="louvers" data-name="Proportion · asymmetric grid and 15-slit louver rhythm" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; display: grid; gap: 22px; }
+    .card { padding: 18px 20px; background: var(--taste-surface); border: 1px solid var(--taste-line); border-radius: var(--taste-radius); }
+    .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+    .title { font-size: 12px; font-weight: 500; color: var(--taste-ink); }
+    .sub { font: 400 11px/14px var(--taste-mono); color: var(--taste-ink-soft); }
+    svg { display: block; width: 100%; height: auto; }
+  </style>
+  <div class="wrap">
+    <div class="card">
+      <div class="head">
+        <span class="title">Functional asymmetry across the listening plane</span>
+        <span class="sub">3% · 62% · 38% · 3%</span>
+      </div>
+      <svg viewBox="0 0 544 132" role="img" aria-label="Orthographic proportion diagram showing three percent timber cheeks framing a sixty-two percent playback zone and thirty-eight percent control column">
+        <!-- Dimension lines -->
+        <g stroke="#8c8882" stroke-width="0.9">
+          <line x1="20" y1="14" x2="340" y2="14"/>
+          <line x1="20" y1="9" x2="20" y2="19"/>
+          <line x1="340" y1="9" x2="340" y2="19"/>
+          <line x1="346" y1="14" x2="524" y2="14"/>
+          <line x1="346" y1="9" x2="346" y2="19"/>
+          <line x1="524" y1="9" x2="524" y2="19"/>
+        </g>
+        <text x="180" y="10" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#5c5752" text-anchor="middle">62% primary deck</text>
+        <text x="435" y="10" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#5c5752" text-anchor="middle">38% control plane</text>
+
+        <!-- Plan view schematic -->
+        <!-- Wood end cheeks -->
+        <rect x="4" y="28" width="14" height="96" rx="1.5" fill="#9b573a"/>
+        <rect x="526" y="28" width="14" height="96" rx="1.5" fill="#9b573a"/>
+        <!-- Main steel deck -->
+        <rect x="18" y="28" width="508" height="96" fill="#edeae4" stroke="#b8b3aa" stroke-width="1"/>
+        <!-- Recessed 62% well -->
+        <rect x="34" y="38" width="298" height="76" rx="10" fill="#d3cec5" stroke="#8c8882" stroke-width="1"/>
+        <circle cx="150" cy="76" r="30" fill="#f4f2ec" stroke="#a6a198" stroke-width="1"/>
+        <circle cx="150" cy="76" r="4" fill="#5c5752"/>
+        <line x1="294" y1="42" x2="304" y2="104" stroke="#f6f4ef" stroke-width="4" stroke-linecap="round"/>
+        <line x1="294" y1="42" x2="304" y2="104" stroke="#8c8882" stroke-width="1" stroke-linecap="round"/>
+
+        <!-- Vertical division guide -->
+        <line x1="343" y1="24" x2="343" y2="128" stroke="#c4452b" stroke-width="1" stroke-dasharray="3 3"/>
+
+        <!-- 38% control column -->
+        <circle cx="378" cy="48" r="7" fill="#96928b" stroke="#6f6b65" stroke-width="0.9"/>
+        <circle cx="378" cy="68" r="7" fill="#96928b" stroke="#6f6b65" stroke-width="0.9"/>
+        <circle cx="378" cy="88" r="7" fill="#96928b" stroke="#6f6b65" stroke-width="0.9"/>
+        <rect x="370" y="103" width="76" height="10" rx="1.5" fill="#8c8882" stroke="#24211f" stroke-width="1"/>
+        <rect x="466" y="38" width="24" height="58" rx="1.5" fill="#564139"/>
+        <line x1="466" y1="67" x2="490" y2="67" stroke="#c4452b" stroke-width="1.5"/>
+        <circle cx="478" cy="107" r="9.5" fill="#96928b" stroke="#6f6b65" stroke-width="0.9"/>
+      </svg>
+    </div>
+
+    <div class="card">
+      <div class="head">
+        <span class="title">Stamped acoustic louver rhythm</span>
+        <span class="sub">15 slits · 35% void / 65% bar · 2:1 grilles</span>
+      </div>
+      <svg viewBox="0 0 544 104" role="img" aria-label="Asymmetric left and right fifteen-slit horizontal ventilation louver grilles separated by a solid steel bridge">
+        <rect x="0" y="0" width="544" height="104" rx="2" fill="#cac5bc" stroke="#b5b0a7" stroke-width="1"/>
+        <!-- Left grille (296px) + Solid bridge (64px) + Right grille (144px), 15 rows -->
+        <g fill="#24211f">
+          <rect x="20" y="12" width="296" height="2" rx="0.5"/><rect x="380" y="12" width="144" height="2" rx="0.5"/>
+          <rect x="20" y="17.6" width="296" height="2" rx="0.5"/><rect x="380" y="17.6" width="144" height="2" rx="0.5"/>
+          <rect x="20" y="23.2" width="296" height="2" rx="0.5"/><rect x="380" y="23.2" width="144" height="2" rx="0.5"/>
+          <rect x="20" y="28.8" width="296" height="2" rx="0.5"/><rect x="380" y="28.8" width="144" height="2" rx="0.5"/>
+          <rect x="20" y="34.4" width="296" height="2" rx="0.5"/><rect x="380" y="34.4" width="144" height="2" rx="0.5"/>
+          <rect x="20" y="40.0" width="296" height="2" rx="0.5"/><rect x="380" y="40.0" width="144" height="2" rx="0.5"/>
+          <rect x="20" y="45.6" width="296" height="2" rx="0.5"/><rect x="380" y="45.6" width="144" height="2" rx="0.5"/>
+          <rect x="20" y="51.2" width="296" height="2" rx="0.5"/><rect x="380" y="51.2" width="144" height="2" rx="0.5"/>
+          <rect x="20" y="56.8" width="296" height="2" rx="0.5"/><rect x="380" y="56.8" width="144" height="2" rx="0.5"/>
+          <rect x="20" y="62.4" width="296" height="2" rx="0.5"/><rect x="380" y="62.4" width="144" height="2" rx="0.5"/>
+          <rect x="20" y="68.0" width="296" height="2" rx="0.5"/><rect x="380" y="68.0" width="144" height="2" rx="0.5"/>
+          <rect x="20" y="73.6" width="296" height="2" rx="0.5"/><rect x="380" y="73.6" width="144" height="2" rx="0.5"/>
+          <rect x="20" y="79.2" width="296" height="2" rx="0.5"/><rect x="380" y="79.2" width="144" height="2" rx="0.5"/>
+          <rect x="20" y="84.8" width="296" height="2" rx="0.5"/><rect x="380" y="84.8" width="144" height="2" rx="0.5"/>
+          <rect x="20" y="90.4" width="296" height="2" rx="0.5"/><rect x="380" y="90.4" width="144" height="2" rx="0.5"/>
+        </g>
+        <!-- Subtle solid steel bridge annotation -->
+        <line x1="348" y1="12" x2="348" y2="92" stroke="#5c5752" stroke-opacity="0.35" stroke-width="1"/>
+      </svg>
+    </div>
+  </div>
+</template>
+
+<!-- 9. Application: original software audio monitor calibration card built strictly from values & rules. -->
+<template id="application" data-name="Application · studio monitor calibration panel" data-w="580">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .outer { padding: 28px; }
+    .chassis { display: grid; grid-template-columns: 7px 1fr 7px; border-radius: var(--taste-radius); overflow: hidden; border: 1px solid var(--taste-line); background: var(--taste-ground); }
+    .cheek { background: linear-gradient(180deg, #a45e40 0%, var(--taste-accent) 48%, #7c3f28 100%); }
+    .body { padding: 20px 22px; display: grid; gap: 18px; }
+
+    /* Header */
+    .top { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid var(--taste-line); }
+    .title { font-size: 16px; line-height: 20px; font-weight: 500; letter-spacing: -0.015em; margin: 0; }
+    .sub { font: 400 11px/14px var(--taste-mono); color: var(--taste-ink-soft); display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+    .led { width: 6px; height: 6px; border-radius: 50%; background: #c4452b; }
+
+    /* 62% / 38% split interior */
+    .split { display: grid; grid-template-columns: 62fr 38fr; gap: 18px; align-items: stretch; }
+    .well { padding: 14px; background: var(--taste-surface); border: 1px solid var(--taste-line); border-radius: 14px; display: grid; gap: 14px; align-content: space-between; }
+
+    /* Smoked glass readout screen */
+    .dial-window { background: linear-gradient(180deg, #4b3830 0%, #584339 52%, #44322b 100%); border-radius: var(--taste-radius); border: 1px solid #352721; padding: 12px 14px 10px; color: #ece5dc; }
+    .dial-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font: 400 10px/12px var(--taste-mono); color: rgba(236, 229, 220, .72); margin-bottom: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .dial-meta b { font-weight: 500; color: #f6f2ec; }
+    .meter-svg { display: block; width: 100%; height: 68px; }
+    .curve-path { transition: d 140ms var(--taste-ease); }
+
+    /* Mechanical source selector inside well */
+    .seg-slot { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; padding: 3px; background: #24211f; border-radius: var(--taste-radius); }
+    .seg-btn { position: relative; height: 32px; padding-top: 3px; border: 0; border-radius: 2px; cursor: pointer; font: 500 10px/1 var(--taste-sans); letter-spacing: 0.02em; color: #24211f;
+               background: linear-gradient(180deg, #a6a29b 0%, #928e87 50%, #9e9a93 100%);
+               box-shadow: 0 2px 0 #66625c, inset 0 1px 0 rgba(255, 255, 255, .4);
+               transition: transform 140ms var(--taste-ease), box-shadow 140ms var(--taste-ease); }
+    .seg-btn:hover { background: linear-gradient(180deg, #afaba4 0%, #9c9891 50%, #a8a49d 100%); }
+    .seg-btn[aria-pressed="true"] { transform: translateY(2px); background: #84807a; box-shadow: inset 0 1px 3px rgba(36, 33, 31, .32); }
+    .seg-btn[aria-pressed="true"]::before { content: ''; position: absolute; top: 4px; left: 50%; width: 3.5px; height: 3.5px; margin-left: -1.75px; border-radius: 50%; background: #c4452b; }
+    .seg-btn:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; z-index: 2; }
+
+    /* Right 38% precision trim column */
+    .col { display: grid; gap: 14px; align-content: space-between; }
+    .control { display: grid; gap: 6px; }
+    .control-top { display: flex; justify-content: space-between; align-items: baseline; }
+    .control label { font-size: 10px; line-height: 12px; letter-spacing: 0.02em; color: var(--taste-ink-soft); }
+    .val { font: 500 11px/12px var(--taste-mono); color: var(--taste-ink); font-variant-numeric: tabular-nums; }
+    input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; background: var(--taste-line); border-radius: 2px; cursor: pointer; margin: 4px 0; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+      background: radial-gradient(65% 65% at 35% 30%, #b0aca5 0%, #8c8882 100%);
+      border: 1px solid #6e6a64; box-shadow: 0 2px 3px rgba(36, 33, 31, .22);
+      transition: transform 140ms var(--taste-ease); }
+    input[type="range"]:active::-webkit-slider-thumb { transform: scale(.94); }
+    input[type="range"]:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 4px; border-radius: 2px; }
+
+    /* Footer with subtle louver acoustic vents + quiet actions */
+    .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 14px; border-top: 1px solid var(--taste-line); }
+    .vents { display: grid; gap: 3px; width: 112px; }
+    .vents span { display: block; height: 2px; border-radius: 0.5px; background: #24211f; opacity: 0.72; }
+    .actions { display: flex; gap: 8px; }
+    .btn { font: 500 12px/1 var(--taste-sans); padding: 8px 14px; border-radius: var(--taste-radius); border: 1px solid var(--taste-line); cursor: pointer;
+           transition: background-color 140ms var(--taste-ease), transform 140ms var(--taste-ease); }
+    .btn-ghost { background: transparent; color: var(--taste-ink-soft); }
+    .btn-ghost:hover { background: var(--taste-surface); color: var(--taste-ink); }
+    .btn-primary { background: var(--taste-ink); color: var(--taste-ground); border-color: var(--taste-ink); }
+    .btn-primary:hover { background: #3a3531; }
+    .btn:active { transform: translateY(1px); }
+    .btn:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .curve-path, .seg-btn, input[type="range"]::-webkit-slider-thumb, .btn { transition: none; }
+    }
+  </style>
+  <div class="outer">
+    <div class="chassis">
+      <div class="cheek" aria-hidden="true"></div>
+      <div class="body">
+        <div class="top">
+          <h3 class="title">Monitor 04 · Room Calibration</h3>
+          <span class="sub"><i class="led" id="app-led"></i><span id="app-state">Line · 48 kHz</span></span>
+        </div>
+
+        <div class="split">
+          <div class="well">
+            <div class="dial-window">
+              <div class="dial-meta">
+                <span>20Hz–20kHz</span>
+                <b id="app-curve-label">Flat reference</b>
+              </div>
+              <svg class="meter-svg" viewBox="0 0 264 68" role="img" aria-label="Smoked glass acoustic room compensation frequency graph">
+                <!-- Calibration hairline grid -->
+                <g stroke="#e0cbb8" stroke-opacity="0.18" stroke-width="0.75">
+                  <line x1="0" y1="16" x2="264" y2="16"/>
+                  <line x1="0" y1="34" x2="264" y2="34" stroke-opacity="0.35"/>
+                  <line x1="0" y1="52" x2="264" y2="52"/>
+                  <line x1="44" y1="4" x2="44" y2="62"/>
+                  <line x1="112" y1="4" x2="112" y2="62"/>
+                  <line x1="184" y1="4" x2="184" y2="62"/>
+                  <line x1="236" y1="4" x2="236" y2="62"/>
+                </g>
+                <g font-family="IBM Plex Mono, monospace" font-size="6.5" fill="#e0cbb8" opacity="0.58">
+                  <text x="46" y="64">80</text>
+                  <text x="114" y="64">400</text>
+                  <text x="186" y="64">2k</text>
+                  <text x="238" y="64">12k</text>
+                </g>
+                <!-- Signal vermilion calibration curve -->
+                <path id="app-curve" class="curve-path" d="M 4 37 C 56 37 86 34 132 34 C 178 34 214 31 260 31" fill="none" stroke="#c4452b" stroke-width="1.8" stroke-linecap="round"/>
+                <circle id="app-dot" cx="184" cy="33" r="2.6" fill="#edeae4" stroke="#c4452b" stroke-width="1.4"/>
+              </svg>
+            </div>
+
+            <div class="seg-slot" role="group" aria-label="Input routing">
+              <button type="button" class="seg-btn" data-in="Mute" aria-pressed="false">Mute</button>
+              <button type="button" class="seg-btn" data-in="Line" aria-pressed="true">Line</button>
+              <button type="button" class="seg-btn" data-in="Vinyl" aria-pressed="false">Vinyl</button>
+              <button type="button" class="seg-btn" data-in="Opt" aria-pressed="false">Opt</button>
+            </div>
+          </div>
+
+          <div class="col">
+            <div class="control">
+              <div class="control-top"><label for="app-high">High shelf</label><span class="val" id="app-high-val">+0.5 dB</span></div>
+              <input id="app-high" type="range" min="-6" max="6" step="0.5" value="0.5">
+            </div>
+            <div class="control">
+              <div class="control-top"><label for="app-low">Low shelf</label><span class="val" id="app-low-val">−1.0 dB</span></div>
+              <input id="app-low" type="range" min="-6" max="6" step="0.5" value="-1">
+            </div>
+            <div class="control">
+              <div class="control-top"><label for="app-trim">Output trim</label><span class="val" id="app-trim-val">−14.0 dB</span></div>
+              <input id="app-trim" type="range" min="-30" max="0" step="0.5" value="-14">
+            </div>
+          </div>
+        </div>
+
+        <div class="foot">
+          <div class="vents" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="actions">
+            <button type="button" class="btn btn-ghost" id="app-reset">Reset</button>
+            <button type="button" class="btn btn-primary" id="app-apply">Store preset</button>
+          </div>
+        </div>
+      </div>
+      <div class="cheek" aria-hidden="true"></div>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('application', (root) => {
+    const high = root.getElementById('app-high')
+    const low = root.getElementById('app-low')
+    const trim = root.getElementById('app-trim')
+    const highVal = root.getElementById('app-high-val')
+    const lowVal = root.getElementById('app-low-val')
+    const trimVal = root.getElementById('app-trim-val')
+    const curve = root.getElementById('app-curve')
+    const dot = root.getElementById('app-dot')
+    const state = root.getElementById('app-state')
+    const led = root.getElementById('app-led')
+    const curveLabel = root.getElementById('app-curve-label')
+    const segs = [...root.querySelectorAll('.seg-btn')]
+    const resetBtn = root.getElementById('app-reset')
+    const applyBtn = root.getElementById('app-apply')
+    let inputMode = 'Line'
+
+    const fmt = (n) => {
+      const v = Number(n)
+      if (v === 0) return '0.0 dB'
+      return (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1) + ' dB'
+    }
+    const update = () => {
+      const h = Number(high.value), l = Number(low.value), t = Number(trim.value)
+      highVal.textContent = fmt(h)
+      lowVal.textContent = fmt(l)
+      trimVal.textContent = fmt(t)
+      const yL = 34 - l * 3
+      const yH = 34 - h * 3
+      const yMid = 34
+      curve.setAttribute('d', `M 4 ${yL} C 56 ${yL} 86 ${yMid} 132 ${yMid} C 178 ${yMid} 214 ${yH} 260 ${yH}`)
+      dot.setAttribute('cy', String(34 - h * 1.8))
+      curveLabel.textContent = (h === 0 && l === 0) ? 'Flat reference' : `${fmt(l).replace(' dB', '')} / ${fmt(h)}`
+    }
+    const onSeg = (e) => {
+      inputMode = e.currentTarget.dataset.in
+      segs.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.in === inputMode)))
+      led.style.opacity = inputMode === 'Mute' ? '0.2' : '1'
+      state.textContent = inputMode === 'Mute' ? 'Muted · Standby' : `${inputMode} · 48 kHz`
+    }
+    const onReset = () => { high.value = 0; low.value = 0; trim.value = -14; update() }
+    const onApply = () => { applyBtn.textContent = 'Stored'; setTimeout(() => { applyBtn.textContent = 'Store preset' }, 1100) }
+    ;[high, low, trim].forEach((el) => el.addEventListener('input', update))
+    segs.forEach((b) => b.addEventListener('click', onSeg))
+    resetBtn.addEventListener('click', onReset)
+    applyBtn.addEventListener('click', onApply)
+    update()
+    return () => {
+      ;[high, low, trim].forEach((el) => el.removeEventListener('input', update))
+      segs.forEach((b) => b.removeEventListener('click', onSeg))
+      resetBtn.removeEventListener('click', onReset)
+      applyBtn.removeEventListener('click', onApply)
+    }
+  })
+</script>
+</body>
+</html>

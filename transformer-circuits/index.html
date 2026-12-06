@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Transformer Circuits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&display=swap">
+<style>
+  /* The canvas around the pieces, never the pieces themselves. */
+  :root {
+    --canvas: #eceae4;
+    --canvas-ink: #6e6c65;
+    --canvas-ink-strong: #1c1b18;
+  }
+  /* The taste's values, named by role. Pieces use these, so they can be lifted in one go. */
+  :root {
+    --taste-ground: #faf9f5;
+    --taste-surface: #ffffff;
+    --taste-ink: #0f0f0e;
+    --taste-ink-soft: #5e5d59;
+    --taste-ink-muted: #b0aea5;
+    --taste-line: rgba(0, 0, 0, 0.1);
+    --taste-accent: #d97757;
+    --taste-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+    --taste-serif: "Source Serif 4", Georgia, serif;
+    --taste-radius: 8px;
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · Transformer Circuits
+Source:   https://transformer-circuits.pub/ · captured 2026-12-05 (source.png is the reference: not committed, remove it before sharing)
+Feels:    scholarly paper monograph; warm ivory ground, austere ink-only chrome, colour reserved for scientific diagrams
+Rules:    - Ink #0f0f0e and 60% muted labels on #faf9f5 warm ivory; #0f0f0e dark colophon band with #b0aea5 prose and #faf9f5 links
+          - Grotesque medium (500; 600 in swap) at 40/48, 28/34, 16/19 (-0.03em tracking); body serif 400 at 15/24 and 16/24
+          - Single 840px track with a 19% left margin gutter for uppercase 12px dates; intro prose capped at 500px width
+          - Hairlines 1px black at 10% separate same-month entries only; distinct months breathe with 50px vertical gaps
+          - Pure #ffffff figure mats float right at 220×220px with 8px padding and 8px radius, zero borders or shadows
+          - Hover: instant text-decoration underline on titles and links (0ms); zero chrome colour or motion
+Swaps:    Styrene A → Plus Jakarta Sans (500 mapped to 600 for optical weight match); Tiempos Text → Source Serif 4
+Avoid:    drop shadows, pill buttons, colour in UI chrome, animations or transitions, rounded text cards, centered headings
+-->
+
+<template id="source" data-name="Source · desktop first screen" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .capture { display: block; width: 100%; height: auto; border-radius: var(--taste-radius); border: 1px solid var(--taste-line); }
+    .meta { display: flex; justify-content: space-between; gap: 16px; margin-top: 14px; font-size: 12px; line-height: 18px; color: var(--taste-ink-soft); }
+    .meta strong { font-weight: 600; color: var(--taste-ink); }
+  </style>
+  <div class="wrap">
+    <img class="capture" src="source.png" alt="Desktop capture of transformer-circuits.pub at 1440 by 900 pixels">
+    <div class="meta">
+      <span><strong>transformer-circuits.pub</strong> · captured 2026-12-05</span>
+      <span>1440 × 900 px · reference only</span>
+    </div>
+  </div>
+</template>
+
+<template id="palette" data-name="Palette · warm ivory, carbon ink and diagram accents" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 400 13px/18px var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .strip { display: flex; height: 112px; border-radius: var(--taste-radius); overflow: hidden; outline: 1px solid var(--taste-line); }
+    .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 16px; margin-top: 22px; }
+    .key i { display: block; width: 16px; height: 16px; border-radius: 4px; margin-bottom: 8px; outline: 1px solid rgba(0, 0, 0, 0.14); }
+    .hex { font-weight: 500; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--taste-ink); }
+    .role { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--taste-ink-soft); }
+    .note { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--taste-line); font: 400 13px/20px var(--taste-serif); color: var(--taste-ink-soft); }
+  </style>
+  <div class="wrap">
+    <div class="strip">
+      <div style="flex:68;background:#faf9f5"></div>
+      <div style="flex:15;background:#0f0f0e"></div>
+      <div style="flex:6;background:#ffffff"></div>
+      <div style="flex:4;background:#5e5d59"></div>
+      <div style="flex:3;background:#b0aea5"></div>
+      <div style="flex:2;background:#e8e6dc"></div>
+      <div style="flex:1;background:#d97757"></div>
+      <div style="flex:1;background:#6a9bcc"></div>
+    </div>
+    <div class="keys">
+      <div class="key"><i style="background:#faf9f5"></i><div class="hex">#faf9f5</div><div class="role">ground · paper, 68%</div></div>
+      <div class="key"><i style="background:#0f0f0e"></i><div class="hex">#0f0f0e</div><div class="role">ink &amp; colophon, 15%</div></div>
+      <div class="key"><i style="background:#ffffff"></i><div class="hex">#ffffff</div><div class="role">figure mat · 6%</div></div>
+      <div class="key"><i style="background:#5e5d59"></i><div class="hex">#5e5d59</div><div class="role">dates &amp; bylines, 4%</div></div>
+      <div class="key"><i style="background:#b0aea5"></i><div class="hex">#b0aea5</div><div class="role">prose on dark, 3%</div></div>
+      <div class="key"><i style="background:#e8e6dc"></i><div class="hex">#e8e6dc</div><div class="role">diagram tint · 2%</div></div>
+      <div class="key"><i style="background:#d97757"></i><div class="hex">#d97757</div><div class="role">clay · figures only</div></div>
+      <div class="key"><i style="background:#6a9bcc"></i><div class="hex">#6a9bcc</div><div class="role">sky · figures only</div></div>
+    </div>
+    <div class="note">Editorial chrome stays strictly monochrome warm ivory and carbon ink; clay, sky, and olive appear only inside embedded scientific diagrams.</div>
+  </div>
+</template>
+
+<template id="fonts" data-name="Fonts · grotesque sans and editorial serif" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; display: grid; gap: 32px; }
+    .fam { display: grid; grid-template-columns: auto 1fr; gap: 8px 26px; align-items: end; }
+    .fam + .fam { padding-top: 28px; border-top: 1px solid var(--taste-line); }
+    .aa { font-size: 96px; line-height: 0.86; letter-spacing: -0.04em; font-weight: 600; }
+    .serif .aa { font-family: var(--taste-serif); font-weight: 400; letter-spacing: -0.02em; }
+    .set { font-size: 14px; line-height: 21px; color: var(--taste-ink-soft); word-break: break-word; }
+    .serif .set { font-family: var(--taste-serif); font-size: 15px; }
+    .weights { grid-column: 1 / -1; margin-top: 14px; border-top: 1px solid var(--taste-line); }
+    .row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--taste-line); font-size: 19px; line-height: 24px; }
+    .sans .row { letter-spacing: -0.03em; }
+    .serif .row { font-family: var(--taste-serif); letter-spacing: 0; }
+    .meta { font: 400 11px/16px var(--taste-sans); letter-spacing: 0; text-transform: uppercase; color: var(--taste-ink-soft); white-space: nowrap; }
+    .swap { grid-column: 1 / -1; margin-top: 6px; font: 400 12px/18px var(--taste-sans); color: var(--taste-ink-soft); }
+    .swap strong { font-weight: 500; color: var(--taste-ink); }
+  </style>
+  <div class="wrap">
+    <div class="fam sans">
+      <div class="aa">Aa</div>
+      <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      <div class="weights">
+        <div class="row" style="font-weight:600">Reciprocal phase geometry <span class="meta">600 (Styrene 500) · titles &amp; headings</span></div>
+        <div class="row" style="font-weight:400;letter-spacing:0">OCTOBER 2026 · SOLIS ET AL. <span class="meta">400 · dates, bylines, colophon h2</span></div>
+      </div>
+      <div class="swap"><strong>Plus Jakarta Sans</strong> · swap for Styrene A (600 matches Styrene A 500 optical weight)</div>
+    </div>
+    <div class="fam serif">
+      <div class="aa">Aa</div>
+      <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      <div class="weights">
+        <div class="row" style="font-weight:400">Perturbation pathways across lattices <span class="meta">400 · epigraph, abstracts, colophon</span></div>
+        <div class="row" style="font-weight:400;font-style:italic">Emergent invariants in dissipative fields <span class="meta">400 italic · inline emphasis</span></div>
+      </div>
+      <div class="swap"><strong>Source Serif 4</strong> · swap for Tiempos Text (commercial typeface)</div>
+    </div>
+  </div>
+</template>
+
+<template id="type-scale" data-name="Type scale · title to author byline" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .list { padding: 14px 0; }
+    .row { display: grid; grid-template-columns: 1fr 224px; align-items: baseline; gap: 24px; padding: 15px 28px; border-top: 1px solid var(--taste-line); }
+    .row:first-child { border-top: 0; }
+    .row.dark { background: var(--taste-ink); color: var(--taste-ground); border-top-color: rgba(0, 0, 0, 0.2); }
+    .row.dark .spec { color: var(--taste-ink-muted); }
+    .spec { font: 400 11px/16px var(--taste-sans); color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; text-align: right; }
+  </style>
+  <div class="list">
+    <div class="row">
+      <span style="font: 600 40px/48px var(--taste-sans); letter-spacing: -0.03em">Spectral Dynamics</span>
+      <span class="spec">page title · 500 · 40/48 · −0.03em</span>
+    </div>
+    <div class="row">
+      <span style="font: 600 28px/34px var(--taste-sans); letter-spacing: -0.03em">Coupled Oscillators on Sparse Lattices</span>
+      <span class="spec">paper title · 500 · 28/34 · −0.03em</span>
+    </div>
+    <div class="row dark">
+      <span style="font: 400 24px/29px var(--taste-sans); letter-spacing: 0">Colophon</span>
+      <span class="spec">footer h2 · 400 · 24/29 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 600 16px/19px var(--taste-sans); letter-spacing: -0.03em">Working note on reciprocal boundary drift</span>
+      <span class="spec">note title · 500 · 16/19 · −0.03em</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 16px/24px var(--taste-serif)">A puzzling property of large coupled networks is that nobody can read their internal dynamics directly.</span>
+      <span class="spec">lead prose · 400 · 16/24 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 15px/24px var(--taste-serif)">We trace local phase transfers in a three-layer ring by measuring sensitivity to single-node shifts.</span>
+      <span class="spec">entry body · 400 · 15/24 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 12px/16px var(--taste-sans); text-transform: uppercase; color: var(--taste-ink-soft)">NOVEMBER 2026</span>
+      <span class="spec">margin date · 400 · 12/16 · upper</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 11px/24px var(--taste-sans); text-transform: uppercase; color: var(--taste-ink-soft)">SOLIS, CHEN, MORETTI ET AL., 2026</span>
+      <span class="spec">byline · 400 · 11/24 · upper</span>
+    </div>
+  </div>
+</template>
+
+<template id="signature" data-name="Signature · asymmetric monograph thread with matted figure" data-w="920">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-serif); }
+    .topbar { display: flex; align-items: center; gap: 12px; padding: 14px 24px 20px; }
+    .mark { display: inline-flex; align-items: center; text-decoration: none; }
+    .home-link { font: 400 15px/20px var(--taste-sans); color: #333333; text-decoration: underline; text-underline-offset: 2px; }
+    .mark:focus-visible, .home-link:focus-visible, .entry:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; border-radius: 2px; }
+
+    .track { max-width: 840px; margin: 0 auto; padding: 36px 28px 44px 168px; }
+    h1 { margin: 0; font: 600 40px/48px var(--taste-sans); letter-spacing: -0.03em; color: var(--taste-ink); }
+    h1 span { display: block; }
+    .intro { margin: 16px 0 0; max-width: 500px; font: 400 16px/24px var(--taste-serif); color: var(--taste-ink); }
+
+    .thread { margin-top: 64px; }
+    .group { position: relative; }
+    .group + .group { margin-top: 50px; }
+    .date {
+      position: absolute; left: -140px; top: 3px; width: 120px;
+      font: 400 12px/16px var(--taste-sans); text-transform: uppercase; color: rgba(0, 0, 0, 0.6);
+    }
+
+    .entry { display: block; text-decoration: none; color: var(--taste-ink); }
+    .entry + .entry { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--taste-line); }
+    .entry:hover h3 { text-decoration: underline; }
+
+    .note { line-height: 24px; }
+    .note h3 { display: inline; margin: 0 6px 0 0; font: 600 16px/19px var(--taste-sans); letter-spacing: -0.03em; color: var(--taste-ink); }
+    .note .desc { display: inline; font: 400 15px/24px var(--taste-serif); color: var(--taste-ink); }
+
+    .paper { display: flow-root; }
+    .figure {
+      float: right; width: 220px; height: 220px; margin: 0 0 8px 30px; padding: 8px;
+      border-radius: var(--taste-radius); background: var(--taste-surface); box-sizing: border-box;
+    }
+    .figure svg { display: block; width: 100%; height: 100%; }
+    .paper h3 { margin: 0 0 6px; font: 600 28px/33.6px var(--taste-sans); letter-spacing: -0.03em; color: var(--taste-ink); }
+    .byline { margin-bottom: 4px; font: 400 11px/24px var(--taste-sans); text-transform: uppercase; color: rgba(15, 15, 14, 0.6); }
+    .paper .desc { font: 400 15px/24px var(--taste-serif); color: var(--taste-ink); }
+  </style>
+
+  <header class="topbar">
+    <a class="mark" href="#top" aria-label="Harmonic Lab home">
+      <svg width="28" height="22" viewBox="0 0 28 22" fill="none" aria-hidden="true">
+        <path d="M2 18L9.5 3L17 18" stroke="#1F1F1E" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
+        <path d="M13 18L20.5 3L26 14" stroke="#1F1F1E" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter"/>
+      </svg>
+    </a>
+    <a class="home-link" href="#thread">Harmonic Lattice Thread</a>
+  </header>
+
+  <div class="track">
+    <h1><span>Meridian Lab’s</span> Wavefield Research</h1>
+    <p class="intro">A striking fact about large coupled networks is that almost no one can read how their internal states coordinate. Our group works to reverse engineer those pathways from first principles.</p>
+
+    <div class="thread">
+      <div class="group">
+        <div class="date">DECEMBER 2026</div>
+        <a class="entry note" href="#priorities">
+          <h3>Autumn research priorities and open datasets</h3>
+          <div class="desc">We outline our current experimental roadmap, shifting toward direct causal probes of silent mode-locking and long-range coupling across multi-layer oscillatory arrays.</div>
+        </a>
+      </div>
+
+      <div class="group">
+        <div class="date">OCTOBER 2026</div>
+        <a class="entry paper" href="#attribution">
+          <div class="figure" role="img" aria-label="Attribution graph tracing harmonic phase nodes through a central coupling operator">
+            <svg viewBox="0 0 204 204" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="204" height="204" rx="4" fill="#FAF9F5"/>
+              <!-- Background residual flow ribbons -->
+              <path d="M40 166 C40 130, 56 122, 62 98" stroke="#E8E6DC" stroke-width="10" stroke-linecap="round"/>
+              <path d="M102 166 C102 132, 102 126, 102 104" stroke="#E8E6DC" stroke-width="8" stroke-linecap="round"/>
+              <path d="M160 166 C160 128, 146 118, 142 98" stroke="#E8E6DC" stroke-width="10" stroke-linecap="round"/>
+              <!-- Causal edges -->
+              <path d="M42 154 C42 132, 60 128, 60 112" stroke="#5E5D59" stroke-width="1.4"/>
+              <path d="M102 154 L102 114" stroke="#6A9BCC" stroke-width="1.6"/>
+              <path d="M162 154 C162 132, 144 128, 144 112" stroke="#5E5D59" stroke-width="1.4"/>
+              <path d="M68 88 C74 70, 92 66, 98 54" stroke="#D97757" stroke-width="1.8"/>
+              <path d="M102 88 L102 56" stroke="#D97757" stroke-width="2"/>
+              <path d="M136 88 C130 70, 112 66, 106 54" stroke="#6A9BCC" stroke-width="1.8"/>
+              <!-- Arrowheads -->
+              <polygon points="102,48 98.5,56 105.5,56" fill="#D97757"/>
+              <polygon points="60,107 57,114 63,114" fill="#5E5D59"/>
+              <polygon points="102,108 99,115 105,115" fill="#6A9BCC"/>
+              <polygon points="144,107 141,114 147,114" fill="#5E5D59"/>
+              <!-- Top output node -->
+              <rect x="64" y="18" width="76" height="30" rx="5" fill="#F0EEE6" stroke="#5E5D59" stroke-width="1.2"/>
+              <text x="102" y="31" text-anchor="middle" fill="#0F0F0E" font-family="Plus Jakarta Sans, sans-serif" font-size="8.5" font-weight="500">emit 3:2</text>
+              <text x="102" y="42" text-anchor="middle" fill="#5E5D59" font-family="Plus Jakarta Sans, sans-serif" font-size="7.5">phase lock</text>
+              <!-- Middle operator layer -->
+              <rect x="14" y="78" width="54" height="30" rx="5" fill="#F0EEE6" stroke="#87867F" stroke-width="1"/>
+              <text x="41" y="91" text-anchor="middle" fill="#0F0F0E" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="500">detune</text>
+              <text x="41" y="101" text-anchor="middle" fill="#5E5D59" font-family="Plus Jakarta Sans, sans-serif" font-size="7">Δω &lt; 0.04</text>
+
+              <rect x="75" y="76" width="54" height="32" rx="5" fill="#D97757" stroke="#A65338" stroke-width="1"/>
+              <text x="102" y="90" text-anchor="middle" fill="#FAF9F5" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="500">Coupling</text>
+              <text x="102" y="100" text-anchor="middle" fill="#FAF9F5" font-family="Plus Jakarta Sans, sans-serif" font-size="7">Gate H4</text>
+
+              <rect x="136" y="78" width="54" height="30" rx="5" fill="#EDF3F8" stroke="#6A9BCC" stroke-width="1"/>
+              <text x="163" y="91" text-anchor="middle" fill="#0F0F0E" font-family="Plus Jakarta Sans, sans-serif" font-size="8" font-weight="500">harmonic</text>
+              <text x="163" y="101" text-anchor="middle" fill="#466F98" font-family="Plus Jakarta Sans, sans-serif" font-size="7">2nd mode</text>
+              <!-- Bottom token/input bar -->
+              <rect x="14" y="154" width="54" height="28" rx="4" fill="#FFFFFF" stroke="#D1CFC5" stroke-width="1"/>
+              <text x="41" y="171" text-anchor="middle" fill="#0F0F0E" font-family="Plus Jakarta Sans, sans-serif" font-size="8">drive A</text>
+              <rect x="75" y="154" width="54" height="28" rx="4" fill="#FFFFFF" stroke="#D1CFC5" stroke-width="1"/>
+              <text x="102" y="171" text-anchor="middle" fill="#0F0F0E" font-family="Plus Jakarta Sans, sans-serif" font-size="8">boundary</text>
+              <rect x="136" y="154" width="54" height="28" rx="4" fill="#FFFFFF" stroke="#D1CFC5" stroke-width="1"/>
+              <text x="163" y="171" text-anchor="middle" fill="#0F0F0E" font-family="Plus Jakarta Sans, sans-serif" font-size="8">drive B</text>
+            </svg>
+          </div>
+          <h3>Tracing Phase Computation Through Reciprocal Interactions</h3>
+          <div class="byline">SOLIS, CHEN, MORETTI ET AL., 2026</div>
+          <div class="desc">We introduce an attribution method that decomposes coupled resonator patterns into sparse local interactions and integrates those measurements into causal graphs.</div>
+        </a>
+        <a class="entry note" href="#appendix">
+          <h3>PhaseLens</h3>
+          <div class="desc">An interactive inspection notebook for browsing layer-wise phase coherence across forty-eight oscillator heads.</div>
+        </a>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="entry-paper" data-name="Card · major paper entry with scientific figure" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-serif); }
+    .wrap { padding: 32px 32px 32px 36px; }
+    .paper { display: flow-root; text-decoration: none; color: var(--taste-ink); }
+    .paper:hover h3 { text-decoration: underline; }
+    .paper:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 4px; border-radius: 2px; }
+    .mat {
+      float: right; width: 220px; height: 220px; margin: 0 0 6px 30px; padding: 8px;
+      border-radius: var(--taste-radius); background: var(--taste-surface); box-sizing: border-box;
+    }
+    .mat svg { display: block; width: 100%; height: 100%; }
+    h3 { margin: 0 0 6px; font: 600 28px/33.6px var(--taste-sans); letter-spacing: -0.03em; color: var(--taste-ink); }
+    .byline { margin-bottom: 4px; font: 400 11px/24px var(--taste-sans); text-transform: uppercase; color: rgba(15, 15, 14, 0.6); }
+    .desc { font: 400 15px/24px var(--taste-serif); color: var(--taste-ink); }
+  </style>
+  <div class="wrap">
+    <a class="paper" href="#workspace-monograph">
+      <div class="mat" role="img" aria-label="Zoomed workspace activation grid with sky blue automatic cells and warm clay report cells">
+        <svg viewBox="0 0 204 204" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="204" height="204" rx="4" fill="#F4F1E8"/>
+          <!-- Lower-left mini lattice field -->
+          <g opacity="0.85">
+            <rect x="18" y="138" width="9" height="9" fill="#DCE8F4"/>
+            <rect x="29" y="138" width="9" height="9" fill="#C4DAEE"/>
+            <rect x="40" y="138" width="9" height="9" fill="#9BBCE0"/>
+            <rect x="51" y="138" width="9" height="9" fill="#DCE8F4"/>
+            <rect x="29" y="149" width="9" height="9" fill="#6A9BCC"/>
+            <rect x="40" y="149" width="9" height="9" fill="#6A9BCC"/>
+            <rect x="51" y="149" width="9" height="9" fill="#B2CEE8"/>
+            <rect x="62" y="149" width="9" height="9" fill="#E8D8CC"/>
+            <rect x="18" y="160" width="9" height="9" fill="#E5EFF7"/>
+            <rect x="29" y="160" width="9" height="9" fill="#B2CEE8"/>
+            <rect x="40" y="160" width="9" height="9" fill="#D97757"/>
+            <rect x="51" y="160" width="9" height="9" fill="#DCE8F4"/>
+            <rect x="29" y="171" width="9" height="9" fill="#E5EFF7"/>
+            <rect x="40" y="171" width="9" height="9" fill="#C4DAEE"/>
+            <rect x="51" y="171" width="9" height="9" fill="#E5EFF7"/>
+            <rect x="62" y="171" width="9" height="9" fill="#DCE8F4"/>
+          </g>
+          <!-- Zoom indicator & dashed callout rays -->
+          <rect x="28" y="148" width="22" height="22" stroke="#3D3D3A" stroke-width="1" fill="none"/>
+          <line x1="28" y1="148" x2="72" y2="18" stroke="#87867F" stroke-width="0.9" stroke-dasharray="2.5 2.5"/>
+          <line x1="50" y1="170" x2="187" y2="120" stroke="#87867F" stroke-width="0.9" stroke-dasharray="2.5 2.5"/>
+          <!-- Magnified 4x4 cell matrix -->
+          <g font-family="Plus Jakarta Sans, sans-serif" font-size="6.8" text-anchor="middle">
+            <!-- Row 1 -->
+            <rect x="72" y="18" width="28" height="24" fill="#90B6DC" stroke="#FAF9F5" stroke-width="1.2"/>
+            <text x="86" y="33" fill="#FAF9F5">drift</text>
+            <rect x="101" y="18" width="28" height="24" fill="#6A9BCC" stroke="#FAF9F5" stroke-width="1.2"/>
+            <text x="115" y="33" fill="#FAF9F5">sync</text>
+            <rect x="130" y="18" width="28" height="24" fill="#5286BC" stroke="#FAF9F5" stroke-width="1.2"/>
+            <text x="144" y="33" fill="#FAF9F5">phase</text>
+            <rect x="159" y="18" width="28" height="24" fill="#7CA7D3" stroke="#FAF9F5" stroke-width="1.2"/>
+            <text x="173" y="33" fill="#FAF9F5">node</text>
+            <!-- Row 2 -->
+            <rect x="72" y="43" width="28" height="24" fill="#6A9BCC" stroke="#FAF9F5" stroke-width="1.2"/>
+            <text x="86" y="58" fill="#FAF9F5">decay</text>
+            <rect x="101" y="43" width="28" height="24" fill="#4C7FB5" stroke="#FAF9F5" stroke-width="1.2"/>
+            <text x="115" y="58" fill="#FAF9F5">lock</text>
+            <rect x="130" y="43" width="28" height="24" fill="#6A9BCC" stroke="#FAF9F5" stroke-width="1.2"/>
+            <text x="144" y="58" fill="#FAF9F5">gain</text>
+            <rect x="159" y="43" width="28" height="24" fill="#9BBCE0" stroke="#FAF9F5" stroke-width="1.2"/>
+            <text x="173" y="58" fill="#FAF9F5">null</text>
+            <!-- Row 3 -->
+            <rect x="72" y="68" width="28" height="24" fill="#82ACD6" stroke="#FAF9F5" stroke-width="1.2"/>
+            <text x="86" y="83" fill="#FAF9F5">echo</text>
+            <rect x="101" y="68" width="28" height="24" fill="#6A9BCC" stroke="#FAF9F5" stroke-width="1.2"/>
+            <text x="115" y="83" fill="#FAF9F5">ring</text>
+            <rect x="130" y="68" width="28" height="24" fill="#8DB4DA" stroke="#FAF9F5" stroke-width="1.2"/>
+            <text x="144" y="83" fill="#FAF9F5">fold</text>
+            <rect x="159" y="68" width="28" height="24" fill="#B6D1EA" stroke="#FAF9F5" stroke-width="1.2"/>
+            <text x="173" y="83" fill="#3D3D3A">tail</text>
+            <!-- Row 4: Readout band in warm clay -->
+            <rect x="72" y="96" width="28" height="24" fill="#F2DDD4" stroke="#D97757" stroke-width="1"/>
+            <text x="86" y="111" fill="#8B3F28">one</text>
+            <rect x="101" y="96" width="28" height="24" fill="#ECC8B9" stroke="#D97757" stroke-width="1"/>
+            <text x="115" y="111" fill="#8B3F28">two</text>
+            <rect x="130" y="96" width="28" height="24" fill="#E3B09B" stroke="#D97757" stroke-width="1"/>
+            <text x="144" y="111" fill="#6F2F1B">three</text>
+            <rect x="159" y="96" width="28" height="24" fill="#D97757" stroke="#A65338" stroke-width="1"/>
+            <text x="173" y="111" fill="#FAF9F5">four</text>
+          </g>
+        </svg>
+      </div>
+      <h3>Low-Rank Manifolds Form an Addressable State Space</h3>
+      <div class="byline">KOWALSKI, PATEL, OKAFOR ET AL., 2026</div>
+      <div class="desc">We show that recurrent wavefield networks maintain a compact, directly steerable subspace of slow eigenmodes atop a much larger volume of rapid automatic relaxation.</div>
+    </a>
+  </div>
+</template>
+
+<template id="entry-note" data-name="List · run-in research notes and month hairlines" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-serif); }
+    .wrap { padding: 32px 32px 36px 168px; }
+    .group { position: relative; }
+    .group + .group { margin-top: 50px; }
+    .date {
+      position: absolute; left: -136px; top: 3px; width: 118px;
+      font: 400 12px/16px var(--taste-sans); text-transform: uppercase; color: rgba(0, 0, 0, 0.6);
+    }
+    .note { display: block; text-decoration: none; color: var(--taste-ink); line-height: 24px; }
+    .note + .note { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--taste-line); }
+    .note h3 { display: inline; margin: 0 6px 0 0; font: 600 16px/19.2px var(--taste-sans); letter-spacing: -0.03em; color: var(--taste-ink); }
+    .note .desc { display: inline; font: 400 15px/24px var(--taste-serif); color: var(--taste-ink); }
+    .note:hover h3, .note.is-hover h3 { text-decoration: underline; }
+    .note:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; border-radius: 2px; }
+  </style>
+  <div class="wrap">
+    <div class="group">
+      <div class="date">SEPTEMBER 2026</div>
+      <a class="note" href="#note-1">
+        <h3>Field Updates — September 2026</h3>
+        <div class="desc">A short note extending Jacobian sensitivity sweeps to cyclic boundary conditions.</div>
+      </a>
+      <a class="note is-hover" href="#note-2">
+        <h3>Measuring cross-channel drift in a three-node ring</h3>
+        <div class="desc">We isolate reciprocal phase-drift terms in a minimal three-node lattice by measuring their direct effect on output stability and residual loss.</div>
+      </a>
+    </div>
+    <div class="group">
+      <div class="date">JULY 2026</div>
+      <a class="note" href="#note-3">
+        <h3>Sparse dictionary projections across layer checkpoints</h3>
+        <div class="desc">Preliminary observations on aligning shared basis vectors across distinct training regimes without retraining encoders.</div>
+      </a>
+    </div>
+  </div>
+</template>
+
+<template id="links-states" data-name="Link · header, entry and dark-band states" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .panel { padding: 28px; }
+    .grid { display: grid; grid-template-columns: 112px repeat(4, 1fr); gap: 16px 14px; align-items: center; justify-items: start; }
+    .col { font-size: 11px; line-height: 16px; text-transform: uppercase; color: var(--taste-ink-soft); }
+    .row-lbl { font-size: 12px; line-height: 16px; color: var(--taste-ink-soft); }
+    a { text-decoration: none; cursor: pointer; display: inline-block; white-space: nowrap; }
+    a:focus-visible, a.is-focus { outline: 2px solid var(--taste-ink); outline-offset: 3px; border-radius: 2px; }
+
+    .nav-link { font: 400 15px/20px var(--taste-sans); color: #333333; text-decoration: underline; text-underline-offset: 2px; }
+    .nav-link:hover, .nav-link.is-hover { color: var(--taste-ink); }
+    .nav-link:active, .nav-link.is-press { opacity: 0.65; }
+
+    .entry-link { font: 600 16px/20px var(--taste-sans); letter-spacing: -0.03em; color: var(--taste-ink); }
+    .entry-link:hover, .entry-link.is-hover { text-decoration: underline; text-underline-offset: 2px; }
+    .entry-link:active, .entry-link.is-press { opacity: 0.65; text-decoration: underline; }
+
+    .feed-link { font: 400 14px/20px var(--taste-sans); color: var(--taste-ink); text-decoration: underline; text-underline-offset: 2px; }
+    .feed-link:active, .feed-link.is-press { opacity: 0.65; }
+
+    .dark-band {
+      background: var(--taste-ink); color: var(--taste-ink-muted);
+      border-top: 1px solid rgba(0, 0, 0, 0.2); padding: 22px 28px 26px;
+    }
+    .dark-band .row-lbl { color: var(--taste-ink-muted); }
+    .dark-link { font: 400 15px/22px var(--taste-serif); color: var(--taste-ground); }
+    .dark-link:hover, .dark-link.is-hover { text-decoration: underline; text-underline-offset: 2px; }
+    .dark-link:active, .dark-link.is-press { opacity: 0.72; text-decoration: underline; }
+    .dark-link:focus-visible, .dark-link.is-focus { outline: 2px solid var(--taste-ground); outline-offset: 3px; border-radius: 2px; }
+  </style>
+
+  <div class="panel">
+    <div class="grid">
+      <span></span><span class="col">rest</span><span class="col">hover</span><span class="col">press</span><span class="col">focus</span>
+
+      <span class="row-lbl">topbar thread</span>
+      <a class="nav-link" href="#l1">Lattice Thread</a>
+      <a class="nav-link is-hover" href="#l2">Lattice Thread</a>
+      <a class="nav-link is-press" href="#l3">Lattice Thread</a>
+      <a class="nav-link is-focus" href="#l4">Lattice Thread</a>
+
+      <span class="row-lbl">entry title</span>
+      <a class="entry-link" href="#e1">Phase Drift</a>
+      <a class="entry-link is-hover" href="#e2">Phase Drift</a>
+      <a class="entry-link is-press" href="#e3">Phase Drift</a>
+      <a class="entry-link is-focus" href="#e4">Phase Drift</a>
+
+      <span class="row-lbl">utility feed</span>
+      <a class="feed-link" href="#f1">Atom feed</a>
+      <a class="feed-link is-hover" href="#f2">Atom feed</a>
+      <a class="feed-link is-press" href="#f3">Atom feed</a>
+      <a class="feed-link is-focus" href="#f4">Atom feed</a>
+    </div>
+  </div>
+
+  <div class="dark-band">
+    <div class="grid">
+      <span class="row-lbl">colophon cite</span>
+      <a class="dark-link" href="#d1">Phase Atlas</a>
+      <a class="dark-link is-hover" href="#d2">Phase Atlas</a>
+      <a class="dark-link is-press" href="#d3">Phase Atlas</a>
+      <a class="dark-link is-focus" href="#d4">Phase Atlas</a>
+    </div>
+  </div>
+</template>
+
+<template id="colophon" data-name="Surface · dark colophon band and diagram mat" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-serif); }
+    .light-strip { padding: 28px 32px; display: flex; align-items: flex-start; justify-content: space-between; gap: 28px; }
+    .strip-copy { max-width: 492px; }
+    .date-line { font: 400 11px/16px var(--taste-sans); text-transform: uppercase; color: rgba(0, 0, 0, 0.6); margin-bottom: 6px; }
+    .entry-head { margin: 0 0 6px; font: 600 20px/24px var(--taste-sans); letter-spacing: -0.03em; color: var(--taste-ink); }
+    .strip-copy p { margin: 0; font: 400 15px/24px var(--taste-serif); color: var(--taste-ink); }
+    .mat-sm {
+      flex: none; width: 120px; height: 120px; padding: 8px; border-radius: var(--taste-radius);
+      background: var(--taste-surface); box-sizing: border-box;
+    }
+    .mat-sm svg { display: block; width: 100%; height: 100%; }
+
+    .footer {
+      border-top: 1px solid rgba(0, 0, 0, 0.2);
+      background: var(--taste-ink); color: var(--taste-ink-muted);
+      padding: 44px 32px 48px;
+    }
+    .footer h2 { margin: 0 0 16px; font: 400 24px/29px var(--taste-sans); color: var(--taste-ground); }
+    .footer p { margin: 0 0 14px; max-width: 620px; font: 400 16px/24px var(--taste-serif); color: var(--taste-ink-muted); }
+    .footer p:last-child { margin-bottom: 0; }
+    .footer a { color: var(--taste-ground); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; text-underline-offset: 2px; }
+    .footer a:focus-visible { outline: 2px solid var(--taste-ground); outline-offset: 3px; border-radius: 2px; }
+  </style>
+
+  <div class="light-strip">
+    <div class="strip-copy">
+      <div class="date-line">JANUARY 2024 · VOGEL ET AL., 2024</div>
+      <h3 class="entry-head">Mode Collapse, Saturation, and Spectral Splitting</h3>
+      <p>We study how toy oscillatory lattices shift from dense interference into sparse geometric eigenmodes as network width scales across three orders of magnitude.</p>
+    </div>
+    <div class="mat-sm" role="img" aria-label="Phase regime curve above four small radial eigenmode plots">
+      <svg viewBox="0 0 104 104" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="104" height="58" rx="3" fill="#EAE8E0"/>
+        <line x1="34" y1="0" x2="34" y2="58" stroke="#FAF9F5" stroke-width="1"/>
+        <line x1="68" y1="0" x2="68" y2="58" stroke="#FAF9F5" stroke-width="1"/>
+        <path d="M8 50 C24 50, 32 48, 44 38 C56 26, 68 18, 96 14" stroke="#6A9BCC" stroke-width="1.6"/>
+        <path d="M8 52 C28 52, 46 51, 60 44 C72 37, 82 28, 96 24" stroke="#D97757" stroke-width="1.6"/>
+        <circle cx="44" cy="38" r="2.2" fill="#6A9BCC"/>
+        <circle cx="68" cy="21" r="2.2" fill="#6A9BCC"/>
+        <circle cx="60" cy="44" r="2.2" fill="#D97757"/>
+        <circle cx="84" cy="29" r="2.2" fill="#D97757"/>
+        <!-- Four mini radial mode tiles -->
+        <rect x="0" y="64" width="23" height="36" rx="2" fill="#F0EEE6"/>
+        <rect x="27" y="64" width="23" height="36" rx="2" fill="#F0EEE6"/>
+        <rect x="54" y="64" width="23" height="36" rx="2" fill="#F0EEE6"/>
+        <rect x="81" y="64" width="23" height="36" rx="2" fill="#F0EEE6"/>
+        <g stroke="#6A9BCC" stroke-width="1">
+          <line x1="11.5" y1="70" x2="11.5" y2="82"/><line x1="5.5" y1="76" x2="17.5" y2="76"/>
+          <line x1="38.5" y1="70" x2="38.5" y2="82"/><line x1="33" y1="72" x2="44" y2="80"/><line x1="44" y1="72" x2="33" y2="80"/>
+          <line x1="65.5" y1="69" x2="65.5" y2="83"/><line x1="59" y1="76" x2="72" y2="76"/>
+          <line x1="92.5" y1="69" x2="92.5" y2="83"/><line x1="87" y1="72" x2="98" y2="80"/>
+        </g>
+        <g stroke="#D97757" stroke-width="1">
+          <circle cx="11.5" cy="91" r="4"/><circle cx="38.5" cy="91" r="3.2"/>
+          <line x1="61" y1="91" x2="70" y2="91"/><line x1="65.5" y1="86.5" x2="65.5" y2="95.5"/>
+          <line x1="88" y1="87" x2="97" y2="95"/><line x1="97" y1="87" x2="88" y2="95"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="footer">
+    <h2>About</h2>
+    <p>Can we decompose high-dimensional oscillatory networks into legible physical programs? Drawing inspiration from interactive scientific monographs such as <a href="#atlas">Spectral Phase Atlases</a>, we publish working notes alongside full papers.</p>
+    <p>Alongside each formal paper, we release open diagnostic notebooks and <a href="#replication">replication benchmarks</a> so external laboratories can inspect every intermediate activation figure directly.</p>
+  </div>
+</template>
+
+<template id="application" data-name="Application · monograph archive filter and citation drawer" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-serif); }
+    .wrap { padding: 30px 32px 32px; }
+    .top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--taste-line); }
+    .title { font: 600 20px/24px var(--taste-sans); letter-spacing: -0.03em; color: var(--taste-ink); margin: 0; }
+    .count { font: 400 11px/16px var(--taste-sans); text-transform: uppercase; color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; }
+
+    .controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--taste-line); }
+    .tabs { display: flex; gap: 18px; }
+    .tab {
+      appearance: none; border: 0; border-bottom: 1.5px solid transparent; background: none; padding: 4px 0;
+      font: 400 12px/18px var(--taste-sans); text-transform: uppercase; color: var(--taste-ink-soft); cursor: pointer;
+    }
+    .tab:hover { color: var(--taste-ink); }
+    .tab[aria-selected="true"] { font-weight: 600; color: var(--taste-ink); border-bottom-color: var(--taste-ink); }
+    .tab:focus-visible, .search:focus-visible, .copy-btn:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; border-radius: 2px; }
+
+    .search {
+      width: 196px; padding: 5px 0; border: 0; border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+      background: transparent; color: var(--taste-ink); font: 400 14px/20px var(--taste-serif);
+    }
+    .search::placeholder { color: var(--taste-ink-soft); }
+
+    .results { margin: 16px 0 22px; }
+    .item { display: grid; grid-template-columns: 96px 1fr; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--taste-line); align-items: baseline; }
+    .item:last-child { border-bottom: 0; }
+    .item[hidden] { display: none; }
+    .yr { font: 400 11px/18px var(--taste-sans); text-transform: uppercase; color: var(--taste-ink-soft); }
+    .item-body { font: 400 14px/22px var(--taste-serif); color: var(--taste-ink); }
+    .item-body strong { font: 600 15px/19px var(--taste-sans); letter-spacing: -0.03em; margin-right: 6px; }
+
+    .cite-mat { padding: 16px 18px; border-radius: var(--taste-radius); background: var(--taste-surface); }
+    .cite-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .cite-lbl { font: 400 11px/16px var(--taste-sans); text-transform: uppercase; color: var(--taste-ink-soft); }
+    .copy-btn {
+      appearance: none; border: 0; border-radius: 0; background: var(--taste-ink); color: var(--taste-ground);
+      padding: 6px 12px; font: 600 12px/16px var(--taste-sans); letter-spacing: -0.01em; cursor: pointer;
+    }
+    .copy-btn:hover { text-decoration: underline; text-underline-offset: 2px; }
+    pre {
+      margin: 0; white-space: pre; overflow-x: auto;
+      font: 400 12px/18px ui-monospace, Menlo, monospace; color: var(--taste-ink);
+    }
+  </style>
+
+  <div class="wrap">
+    <div class="top">
+      <h2 class="title">Archive Index &amp; Citation</h2>
+      <span class="count" id="match-count">3 entries</span>
+    </div>
+
+    <div class="controls">
+      <div class="tabs" role="tablist" aria-label="Entry format">
+        <button class="tab" type="button" role="tab" data-kind="all" aria-selected="true">All</button>
+        <button class="tab" type="button" role="tab" data-kind="paper" aria-selected="false">Papers</button>
+        <button class="tab" type="button" role="tab" data-kind="note" aria-selected="false">Notes</button>
+      </div>
+      <input class="search" type="search" placeholder="Filter by keyword…" aria-label="Filter monographs">
+    </div>
+
+    <div class="results">
+      <div class="item" data-kind="paper">
+        <span class="yr">OCT 2026</span>
+        <div class="item-body"><strong>Tracing Phase Computation</strong> Causal attribution graphs for reciprocal oscillator interactions.</div>
+      </div>
+      <div class="item" data-kind="note">
+        <span class="yr">SEP 2026</span>
+        <div class="item-body"><strong>Cross-channel drift in a three-node ring</strong> Sensitivity sweeps across single-layer boundary modes.</div>
+      </div>
+      <div class="item" data-kind="paper">
+        <span class="yr">JUL 2026</span>
+        <div class="item-body"><strong>Low-Rank Addressable Manifolds</strong> Compact steerable eigenmodes in recurrent wavefields.</div>
+      </div>
+    </div>
+
+    <div class="cite-mat">
+      <div class="cite-head">
+        <span class="cite-lbl">BIBTEX · SELECTED MONOGRAPH</span>
+        <button class="copy-btn" type="button">Copy BibTeX</button>
+      </div>
+      <pre>@article{solis2026phase,
+  author  = {Solis, M. and Chen, R. and Moretti, L.},
+  title   = {Tracing Phase Computation Through Reciprocal Interactions},
+  journal = {Harmonic Lattice Thread},
+  year    = {2026}
+}</pre>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('application', (root) => {
+    const tabs = [...root.querySelectorAll('.tab')]
+    const items = [...root.querySelectorAll('.item')]
+    const input = root.querySelector('.search')
+    const count = root.querySelector('#match-count')
+    const copyBtn = root.querySelector('.copy-btn')
+    let activeKind = 'all'
+
+    const update = () => {
+      const q = (input.value || '').trim().toLowerCase()
+      let shown = 0
+      for (const el of items) {
+        const matchKind = activeKind === 'all' || el.dataset.kind === activeKind
+        const matchText = !q || el.textContent.toLowerCase().includes(q)
+        el.hidden = !(matchKind && matchText)
+        if (!el.hidden) shown++
+      }
+      count.textContent = shown + (shown === 1 ? ' entry' : ' entries')
+    }
+
+    const onTab = (e) => {
+      activeKind = e.currentTarget.dataset.kind
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t === e.currentTarget)))
+      update()
+    }
+    tabs.forEach((t) => t.addEventListener('click', onTab))
+    input.addEventListener('input', update)
+
+    let resetTimer = null
+    const onCopy = () => {
+      copyBtn.textContent = 'Copied'
+      clearTimeout(resetTimer)
+      resetTimer = setTimeout(() => { copyBtn.textContent = 'Copy BibTeX' }, 1400)
+    }
+    copyBtn.addEventListener('click', onCopy)
+
+    return () => {
+      tabs.forEach((t) => t.removeEventListener('click', onTab))
+      input.removeEventListener('input', update)
+      copyBtn.removeEventListener('click', onCopy)
+      clearTimeout(resetTimer)
+    }
+  })
+</script>
+
+</body>
+</html>

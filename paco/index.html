@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Paco Coursey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
+<style>
+  /* Dark canvas surround for a dark charcoal source. */
+  :root {
+    --canvas: #141414;
+    --canvas-ink: #8a8a8a;
+    --canvas-ink-strong: #ededed;
+    --canvas-panel: rgba(28, 28, 28, .92);
+    --canvas-line: rgba(255, 255, 255, .1);
+  }
+  /* The taste's values, named by role. Pieces lift directly from here. */
+  :root {
+    --taste-ground: #1a1a1a;
+    --taste-ink: #e5e5e5;
+    --taste-ink-strong: #ededed;
+    --taste-ink-soft: #a0a0a0;
+    --taste-ink-muted: #707070;
+    --taste-line: #2e2e2e;
+    --taste-rule: #505050;
+    --taste-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --taste-serif: "Newsreader", Georgia, "Times New Roman", serif;
+    --taste-ease: ease;
+  }
+</style>
+<script src="canvas.js"></script>
+<script>
+  addEventListener('DOMContentLoaded', () => {
+    document.fonts.load('400 40px "Newsreader"').catch(() => {})
+    document.fonts.load('italic 400 17px "Newsreader"').catch(() => {})
+  })
+</script>
+</head>
+<body>
+<!--
+TASTE · Paco Coursey
+Source:   https://paco.me/ · captured 2026-12-05 (source.png is the reference: not committed, remove it before sharing)
+Feels:    quiet, literary, strictly achromatic; every line sits between 14px and 17px on matte charcoal
+Rules:
+  - Ground #1a1a1a, hairlines #2e2e2e and #505050; ink steps #f2f2f2 / #ededed / #e5e5e5 / #a0a0a0 / #707070, 0% saturation
+  - Compressed scale: 16/28px body (400), 16/28px headings (Inter 500), 17px Newsreader italic emphasis, 14/20px metadata
+  - Centered reading column at 640px (44% of 1440px desktop), 128px top margin, 28px paragraph and 64px section rhythm
+  - Links use 1px #505050 underline offset 3.5px; hover brightens only the rule to #a0a0a0 over 240ms ease, zero text shift
+  - Entrance motion: opacity 0 to 1 with 10px upward rise over 600ms ease, staggered 80ms per block; zero drop shadows
+Swaps:    Söhne → Inter (400): Söhne is licensed by Klim Type Foundry; Inter is already the source's declared fallback and heading face
+Avoid:    display headings above 18px, pure #000 ground or #fff ink, saturated accents, card boxes, pills, drop shadows, weights above 500
+-->
+
+<template id="source" data-name="Source · desktop viewport capture (1440×900)" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+    .wrap { padding: 28px; }
+    .frame { overflow: hidden; border: 1px solid var(--taste-line); background: var(--taste-ground); }
+    img { display: block; width: 100%; height: auto; }
+    .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 14px; font-size: 14px; line-height: 20px; color: var(--taste-ink-muted); font-variant-numeric: tabular-nums; }
+    .meta strong { font-weight: 500; color: var(--taste-ink-soft); }
+  </style>
+  <div class="wrap">
+    <div class="frame">
+      <img src="source.png" alt="Full desktop first-screen capture of paco.me at 1440 by 900 pixels">
+    </div>
+    <div class="meta">
+      <span><strong>paco.me</strong> · dark charcoal personal index</span>
+      <span>1440×900 · #1a1a1a ground</span>
+    </div>
+  </div>
+</template>
+
+<template id="palette" data-name="Palette · eight-step achromatic charcoal ladder" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 400 14px/20px var(--taste-sans); -webkit-font-smoothing: antialiased; }
+    .wrap { padding: 32px; }
+    .strip { display: flex; height: 108px; overflow: hidden; border: 1px solid var(--taste-line); }
+    .band { position: relative; }
+    .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 16px; margin-top: 24px; }
+    .swatch { display: block; width: 100%; height: 22px; margin-bottom: 10px; border: 1px solid var(--taste-line); box-sizing: border-box; }
+    .hex { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--taste-ink-strong); font-variant-numeric: tabular-nums; }
+    .role { margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--taste-ink-soft); }
+    .share { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--taste-ink-muted); font-variant-numeric: tabular-nums; }
+    .note { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--taste-line); display: flex; justify-content: space-between; gap: 16px; font-size: 13px; line-height: 18px; color: var(--taste-ink-muted); }
+  </style>
+  <div class="wrap">
+    <div class="strip" role="img" aria-label="Proportional eight-step achromatic palette dominated by #1a1a1a matte charcoal">
+      <div class="band" style="flex:58;background:#1a1a1a"></div>
+      <div class="band" style="flex:5;background:#2e2e2e"></div>
+      <div class="band" style="flex:7;background:#505050"></div>
+      <div class="band" style="flex:6;background:#707070"></div>
+      <div class="band" style="flex:8;background:#a0a0a0"></div>
+      <div class="band" style="flex:8;background:#e5e5e5"></div>
+      <div class="band" style="flex:5;background:#ededed"></div>
+      <div class="band" style="flex:3;background:#f2f2f2"></div>
+    </div>
+    <div class="keys">
+      <div>
+        <span class="swatch" style="background:#1a1a1a"></span>
+        <div class="hex">#1a1a1a</div>
+        <div class="role">ground · canvas</div>
+        <div class="share">95% area</div>
+      </div>
+      <div>
+        <span class="swatch" style="background:#2e2e2e"></span>
+        <div class="hex">#2e2e2e</div>
+        <div class="role">hairline · footer</div>
+        <div class="share">1px rule</div>
+      </div>
+      <div>
+        <span class="swatch" style="background:#505050"></span>
+        <div class="hex">#505050</div>
+        <div class="role">underline · bezel</div>
+        <div class="share">rest state</div>
+      </div>
+      <div>
+        <span class="swatch" style="background:#707070"></span>
+        <div class="hex">#707070</div>
+        <div class="role">muted · colophon</div>
+        <div class="share">3% chars, arrows</div>
+      </div>
+      <div>
+        <span class="swatch" style="background:#a0a0a0"></span>
+        <div class="hex">#a0a0a0</div>
+        <div class="role">soft · labels, hover</div>
+        <div class="share">23% chars</div>
+      </div>
+      <div>
+        <span class="swatch" style="background:#e5e5e5"></span>
+        <div class="hex">#e5e5e5</div>
+        <div class="role">body · prose</div>
+        <div class="share">63% chars</div>
+      </div>
+      <div>
+        <span class="swatch" style="background:#ededed"></span>
+        <div class="hex">#ededed</div>
+        <div class="role">strong · headings</div>
+        <div class="share">6% chars</div>
+      </div>
+      <div>
+        <span class="swatch" style="background:#f2f2f2"></span>
+        <div class="hex">#f2f2f2</div>
+        <div class="role">peak · italic serif</div>
+        <div class="share">5% chars</div>
+      </div>
+    </div>
+    <div class="note">
+      <span>0% colour saturation across rendered page</span>
+      <span>no #000000 ground · no #ffffff text</span>
+    </div>
+  </div>
+</template>
+
+<template id="fonts" data-name="Fonts · Inter sans paired with Newsreader italic" data-w="600">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+    .wrap { padding: 32px; display: grid; gap: 36px; }
+    .family { display: grid; grid-template-columns: auto 1fr; gap: 8px 28px; align-items: end; }
+    .family + .family { padding-top: 32px; border-top: 1px solid var(--taste-line); }
+    .aa { font-size: 92px; line-height: 0.84; letter-spacing: -0.03em; font-weight: 500; color: var(--taste-ink-strong); }
+    .aa.serif { font-family: var(--taste-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; color: #f2f2f2; }
+    .set { font-size: 14px; line-height: 22px; color: var(--taste-ink-soft); word-break: break-word; }
+    .set.serif { font-family: var(--taste-serif); font-style: italic; font-size: 15px; }
+    .weights { grid-column: 1 / -1; margin-top: 20px; border-top: 1px solid var(--taste-line); }
+    .wrow { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--taste-line); }
+    .sample { font-size: 18px; line-height: 26px; color: var(--taste-ink-strong); }
+    .sample.body { font-weight: 400; color: var(--taste-ink); }
+    .sample.serif { font-family: var(--taste-serif); font-style: italic; font-weight: 400; font-size: 19px; color: #f2f2f2; }
+    .tag { font-size: 13px; line-height: 18px; color: var(--taste-ink-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .meta { grid-column: 1 / -1; margin-top: 10px; font-size: 13px; line-height: 18px; color: var(--taste-ink-soft); }
+    .meta span { color: var(--taste-ink-muted); }
+  </style>
+  <div class="wrap">
+    <div class="family">
+      <div class="aa">Aa</div>
+      <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      <div class="weights">
+        <div class="wrow"><span class="sample" style="font-weight:500">Quiet software systems</span><span class="tag">500 · headings, titles</span></div>
+        <div class="wrow"><span class="sample body">Clear prose, links and index notes</span><span class="tag">400 · body, descriptions</span></div>
+      </div>
+      <div class="meta">Inter <span>· native at 500; swaps licensed Söhne at 400 (source's declared fallback)</span></div>
+    </div>
+    <div class="family">
+      <div class="aa serif">Aa</div>
+      <div class="set serif">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      <div class="weights">
+        <div class="wrow"><span class="sample serif">Small details linger longer</span><span class="tag">400 italic · inline emphasis</span></div>
+      </div>
+      <div class="meta">Newsreader <span>· Google Fonts (OFL), exact match; set 1px larger (17px) for optical balance</span></div>
+    </div>
+  </div>
+</template>
+
+<template id="type-scale" data-name="Type scale · compressed 17px to 14px hierarchy" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+    .wrap { padding: 12px 32px; }
+    .row { display: grid; grid-template-columns: 1fr 248px; align-items: baseline; gap: 24px; padding: 18px 0; border-top: 1px solid var(--taste-line); }
+    .row:first-child { border-top: 0; }
+    .spec { font-size: 12px; line-height: 18px; color: var(--taste-ink-muted); text-align: right; font-variant-numeric: tabular-nums; }
+    .t-serif { font: italic 400 17px/28px var(--taste-serif); color: #f2f2f2; }
+    .t-h1 { font: 500 16px/28px var(--taste-sans); color: var(--taste-ink-strong); }
+    .t-body { font: 400 16px/28px var(--taste-sans); color: var(--taste-ink); }
+    .t-link { font: 400 16px/28px var(--taste-sans); color: var(--taste-ink-strong); }
+    .t-link .u { text-decoration: underline; text-decoration-color: var(--taste-rule); text-decoration-thickness: 1px; text-underline-offset: 3.5px; }
+    .t-link .arr { color: var(--taste-ink-muted); font-size: 13px; margin-left: 4px; }
+    .t-desc { font: 400 16px/28px var(--taste-sans); color: var(--taste-ink-soft); }
+    .t-col { font: 400 14px/20px var(--taste-sans); color: var(--taste-ink-soft); }
+    .t-meta { font: 400 14px/20px var(--taste-sans); color: var(--taste-ink-muted); font-variant-numeric: tabular-nums; }
+  </style>
+  <div class="wrap">
+    <div class="row">
+      <span class="t-serif">Quiet interfaces reward patience.</span>
+      <span class="spec">emphasis · 400 italic · 17/28 · 0</span>
+    </div>
+    <div class="row">
+      <span class="t-h1">Field Notes</span>
+      <span class="spec">heading · 500 · 16/28 · 0</span>
+    </div>
+    <div class="row">
+      <span class="t-body">Building durable tools for calm, focused work.</span>
+      <span class="spec">body · 400 · 16/28 · 0</span>
+    </div>
+    <div class="row">
+      <span class="t-link"><span class="u">System Manual</span><span class="arr" aria-hidden="true">↗</span></span>
+      <span class="spec">link · 400 · 16/28 · 0</span>
+    </div>
+    <div class="row">
+      <span class="t-desc">Minimal keyboard palette for rapid navigation.</span>
+      <span class="spec">description · 400 · 16/28 · 0</span>
+    </div>
+    <div class="row">
+      <span class="t-col">Archive</span>
+      <span class="spec">column label · 400 · 14/20 · 0</span>
+    </div>
+    <div class="row">
+      <span class="t-meta">Keep the pace calm and deliberate. · 2026</span>
+      <span class="spec">colophon · 400 · 14/20 · 0</span>
+    </div>
+  </div>
+</template>
+
+<template id="signature" data-name="Signature · centered 640px editorial index and clock footer" data-w="960">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; position: relative; }
+    .blur-veil { position: sticky; top: 0; height: 48px; margin-bottom: -48px; background: linear-gradient(to bottom, #1a1a1a 10%, rgba(26, 26, 26, 0)); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); pointer-events: none; z-index: 2; }
+    .page { max-width: 640px; margin: 0 auto; padding: 88px 24px 72px; }
+    h1 { margin: 0 0 28px; font: 500 16px/28px var(--taste-sans); color: var(--taste-ink-strong); }
+    p { margin: 0 0 28px; font: 400 16px/28px var(--taste-sans); color: var(--taste-ink); }
+    em { font-family: var(--taste-serif); font-style: italic; font-weight: 400; font-size: 17px; color: #f2f2f2; }
+    a { color: var(--taste-ink-strong); text-decoration: underline; text-decoration-color: var(--taste-rule); text-decoration-thickness: 1px; text-underline-offset: 3.5px; transition: text-decoration-color 240ms var(--taste-ease); }
+    a:hover { text-decoration-color: var(--taste-ink-soft); }
+    a:focus-visible { outline: 1px solid var(--taste-ink-soft); outline-offset: 3px; border-radius: 2px; }
+    .cols { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 24px; margin: 64px 0 72px; }
+    .col h2 { margin: 0 0 24px; font: 400 14px/20px var(--taste-sans); color: var(--taste-ink-soft); }
+    .entry + .entry { margin-top: 28px; }
+    .entry-title { display: inline-flex; align-items: baseline; gap: 5px; font: 400 16px/28px var(--taste-sans); }
+    .ext { font-size: 13px; line-height: 1; color: var(--taste-ink-muted); text-decoration: none; user-select: none; }
+    .entry p { margin: 2px 0 0; font: 400 16px/28px var(--taste-sans); color: var(--taste-ink-soft); }
+    .section-title { margin: 0 0 28px; font: 500 16px/28px var(--taste-sans); color: var(--taste-ink-strong); }
+    .closing { margin-bottom: 0; }
+    footer { border-top: 1px solid var(--taste-line); height: 48px; display: flex; align-items: center; }
+    .footer-inner { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 24px; display: flex; justify-content: space-between; align-items: center; font: 400 14px/20px var(--taste-sans); color: var(--taste-ink-muted); }
+    .footer-right { display: flex; align-items: center; gap: 12px; font-variant-numeric: tabular-nums; }
+    .clock { position: relative; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--taste-rule); box-sizing: border-box; }
+    .hand { position: absolute; left: 50%; bottom: 50%; width: 1px; background: var(--taste-ink-muted); border-radius: 0.5px; transform-origin: 50% 100%; }
+    .hand.hour { height: 5px; margin-left: -0.5px; transform: rotate(305deg); }
+    .hand.minute { height: 7px; margin-left: -0.5px; transform: rotate(170deg); }
+    @media (prefers-reduced-motion: reduce) { a { transition: none; } }
+  </style>
+  <div class="blur-veil" aria-hidden="true"></div>
+  <div class="page">
+    <h1>Nora Halstead</h1>
+    <p><em>Shaping calm tools.</em> Building tactile software and fast reading environments. Exploring quiet interactions in everyday utilities. Engineer at <a href="#helio">Helio</a>.</p>
+    <p>Earlier I architected the <a href="#kestrel">Kestrel</a> component library, docs engine, and console.</p>
+
+    <div class="cols">
+      <div class="col">
+        <h2>Exploring</h2>
+        <div class="entry">
+          <div class="entry-title"><a href="#studies">Studies</a></div>
+          <p>Small prototypes in motion and layout.</p>
+        </div>
+      </div>
+
+      <div class="col">
+        <h2>Tools</h2>
+        <div class="entry">
+          <div class="entry-title"><a href="#palette-cmd">⌘P</a><span class="ext" aria-hidden="true">↗</span></div>
+          <p>Composable command palette for web apps.</p>
+        </div>
+        <div class="entry">
+          <div class="entry-title"><a href="#folio">Folio</a><span class="ext" aria-hidden="true">↗</span></div>
+          <p>Plain text notebook with a focus on speed.</p>
+        </div>
+        <div class="entry">
+          <div class="entry-title"><a href="#tint">Tint</a><span class="ext" aria-hidden="true">↗</span></div>
+          <p>Flicker-free dark mode in static sites.</p>
+        </div>
+      </div>
+
+      <div class="col">
+        <h2>Notes</h2>
+        <div class="entry">
+          <div class="entry-title"><a href="#timing">Minimal Hook Pattern</a></div>
+          <p>Small, predictable React state hook in 40 lines.</p>
+        </div>
+        <div class="entry">
+          <div class="entry-title"><a href="#reduction">Subtraction 2024</a></div>
+          <p>A quieter architecture.</p>
+        </div>
+        <div class="entry">
+          <div class="entry-title"><a href="#all-notes">All notes</a></div>
+          <p>Occasional essays on type and layout.</p>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section-title">Lately</h2>
+    <p class="closing">Refining judgment through repetition, exploring small ideas without rush, and keeping tools light. Mindful that <em>care shows most where nobody looks first.</em></p>
+  </div>
+  <footer>
+    <div class="footer-inner">
+      <span>Work gently with stubborn care.</span>
+      <div class="footer-right">
+        <span>2026</span>
+        <div class="clock" role="img" aria-label="Minimalist analog clock">
+          <div class="hand hour"></div>
+          <div class="hand minute"></div>
+        </div>
+      </div>
+    </div>
+  </footer>
+</template>
+<script>
+  taste.setup('signature', (root) => {
+    const hourHand = root.querySelector('.hand.hour')
+    const minHand = root.querySelector('.hand.minute')
+    const setHands = () => {
+      const now = new Date()
+      const m = now.getMinutes()
+      const h = (now.getHours() % 12) + m / 60
+      hourHand.style.transform = `rotate(${(h * 30).toFixed(1)}deg)`
+      minHand.style.transform = `rotate(${(m * 6).toFixed(1)}deg)`
+    }
+    setHands()
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const id = setInterval(setHands, 30000)
+    return () => clearInterval(id)
+  })
+</script>
+
+<template id="links" data-name="Links · underline luminance transition and focus states" data-w="580">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+    .wrap { padding: 32px; }
+    .grid { display: grid; grid-template-columns: 92px repeat(4, 1fr); gap: 18px 16px; align-items: baseline; }
+    .head { font: 400 12px/16px var(--taste-sans); color: var(--taste-ink-muted); }
+    .kind { font: 400 13px/20px var(--taste-sans); color: var(--taste-ink-soft); }
+    a { display: inline-block; font: 400 16px/24px var(--taste-sans); color: var(--taste-ink-strong); text-decoration: underline; text-decoration-color: var(--taste-rule); text-decoration-thickness: 1px; text-underline-offset: 3.5px; transition: text-decoration-color 240ms var(--taste-ease); }
+    a:hover, a.is-hover { text-decoration-color: var(--taste-ink-soft); }
+    a:active, a.is-press { text-decoration-color: var(--taste-ink-strong); }
+    a:focus-visible, a.is-focus { outline: 1px solid var(--taste-ink-soft); outline-offset: 3px; border-radius: 2px; }
+    .ext-wrap { display: inline-flex; align-items: baseline; gap: 5px; }
+    .arr { font-size: 13px; color: var(--taste-ink-muted); transition: color 240ms var(--taste-ease); }
+    .ext-wrap:hover .arr, .ext-wrap.is-hover .arr { color: var(--taste-ink-soft); }
+    .prose { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--taste-line); font: 400 16px/28px var(--taste-sans); color: var(--taste-ink); }
+    .prose a { color: var(--taste-ink); }
+    @media (prefers-reduced-motion: reduce) { a, .arr { transition: none; } }
+  </style>
+  <div class="wrap">
+    <div class="grid">
+      <span></span>
+      <span class="head">rest</span>
+      <span class="head">hover</span>
+      <span class="head">press</span>
+      <span class="head">focus</span>
+
+      <span class="kind">Inline link</span>
+      <span><a href="#s1">Helio</a></span>
+      <span><a href="#s2" class="is-hover">Helio</a></span>
+      <span><a href="#s3" class="is-press">Helio</a></span>
+      <span><a href="#s4" class="is-focus">Helio</a></span>
+
+      <span class="kind">External</span>
+      <span class="ext-wrap"><a href="#e1">Folio</a><span class="arr" aria-hidden="true">↗</span></span>
+      <span class="ext-wrap is-hover"><a href="#e2" class="is-hover">Folio</a><span class="arr" aria-hidden="true">↗</span></span>
+      <span class="ext-wrap"><a href="#e3" class="is-press">Folio</a><span class="arr" aria-hidden="true">↗</span></span>
+      <span class="ext-wrap"><a href="#e4" class="is-focus">Folio</a><span class="arr" aria-hidden="true">↗</span></span>
+    </div>
+    <p class="prose">
+      Writing small software, collecting references across <a href="#p1">Manual</a> and <a href="#p2">Archive</a>, and keeping every surface quiet enough to read.
+    </p>
+  </div>
+</template>
+
+<template id="index-column" data-name="Index · borderless catalogue rows and mobile fade track" data-w="700">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+    .wrap { padding: 32px; display: grid; grid-template-columns: 1fr 312px; gap: 32px; align-items: start; }
+    .col-label { margin: 0 0 24px; font: 400 14px/20px var(--taste-sans); color: var(--taste-ink-soft); }
+    .entry + .entry { margin-top: 28px; }
+    .title { display: inline-flex; align-items: baseline; gap: 5px; font: 400 16px/28px var(--taste-sans); }
+    a { color: var(--taste-ink-strong); text-decoration: underline; text-decoration-color: var(--taste-rule); text-decoration-thickness: 1px; text-underline-offset: 3.5px; transition: text-decoration-color 240ms var(--taste-ease); }
+    a:hover { text-decoration-color: var(--taste-ink-soft); }
+    a:focus-visible { outline: 1px solid var(--taste-ink-soft); outline-offset: 3px; border-radius: 2px; }
+    .arr { font-size: 13px; color: var(--taste-ink-muted); }
+    .desc { margin: 2px 0 0; font: 400 16px/28px var(--taste-sans); color: var(--taste-ink-soft); }
+    .phone-wrap { border-left: 1px solid var(--taste-line); padding-left: 28px; }
+    .phone-tag { margin: 0 0 18px; font: 400 12px/16px var(--taste-sans); color: var(--taste-ink-muted); }
+    .phone-track { position: relative; overflow: hidden; }
+    .phone-cols { display: grid; grid-template-columns: 152px 112px; column-gap: 20px; }
+    .phone-track::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 96px; background: linear-gradient(to right, rgba(26, 26, 26, 0), #1a1a1a 82%); pointer-events: none; }
+    @media (prefers-reduced-motion: reduce) { a { transition: none; } }
+  </style>
+  <div class="wrap">
+    <div>
+      <h2 class="col-label">Catalogue rhythm</h2>
+      <div class="entry">
+        <div class="title"><a href="#c1">Command Bar</a><span class="arr" aria-hidden="true">↗</span></div>
+        <p class="desc">Zero-chrome keyboard launcher for web software.</p>
+      </div>
+      <div class="entry">
+        <div class="title"><a href="#c2">Plain Reader</a><span class="arr" aria-hidden="true">↗</span></div>
+        <p class="desc">Fast offline document viewer tuned for long prose.</p>
+      </div>
+      <div class="entry">
+        <div class="title"><a href="#c3">All entries</a></div>
+        <p class="desc">Quiet spacing in place of cards and borders.</p>
+      </div>
+    </div>
+    <div class="phone-wrap">
+      <div class="phone-tag">narrow viewport · edge fade</div>
+      <div class="phone-track">
+        <div class="phone-cols">
+          <div>
+            <h2 class="col-label">Exploring</h2>
+            <div class="entry">
+              <div class="title"><a href="#m1">Studies</a></div>
+              <p class="desc">Small tests in craft and pacing.</p>
+            </div>
+          </div>
+          <div>
+            <h2 class="col-label">Tools</h2>
+            <div class="entry">
+              <div class="title"><a href="#m2">⌘P</a><span class="arr" aria-hidden="true">↗</span></div>
+              <p class="desc">Menu tool for apps.</p>
+            </div>
+            <div class="entry">
+              <div class="title"><a href="#m3">Folio</a><span class="arr" aria-hidden="true">↗</span></div>
+              <p class="desc">Fast plain notes.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="colophon" data-name="Footer · 48px hairline colophon and CSS analog clock" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+    .wrap { padding: 32px; }
+    .bar { border-top: 1px solid var(--taste-line); border-bottom: 1px solid var(--taste-line); height: 48px; display: flex; justify-content: space-between; align-items: center; font: 400 14px/20px var(--taste-sans); color: var(--taste-ink-muted); }
+    .right { display: flex; align-items: center; gap: 12px; font-variant-numeric: tabular-nums; }
+    .clock-sm { position: relative; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--taste-rule); box-sizing: border-box; }
+    .hand { position: absolute; left: 50%; bottom: 50%; width: 1px; background: var(--taste-ink-muted); border-radius: 0.5px; transform-origin: 50% 100%; }
+    .clock-sm .hour { height: 5px; margin-left: -0.5px; }
+    .clock-sm .minute { height: 7px; margin-left: -0.5px; }
+    .detail { margin-top: 28px; display: flex; align-items: center; gap: 32px; }
+    .clock-lg { position: relative; width: 88px; height: 88px; flex: none; border-radius: 50%; border: 1px solid var(--taste-rule); box-sizing: border-box; }
+    .clock-lg .hand { width: 2px; border-radius: 1px; }
+    .clock-lg .hour { height: 22px; margin-left: -1px; }
+    .clock-lg .minute { height: 32px; margin-left: -1px; }
+    .clock-lg .pin { position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--taste-ink-muted); }
+    .copy { display: grid; gap: 8px; }
+    .copy p { margin: 0; font: 400 14px/22px var(--taste-sans); color: var(--taste-ink-soft); }
+    .actions { display: flex; align-items: center; gap: 20px; margin-top: 4px; }
+    button { padding: 0; border: 0; background: none; font: 400 14px/20px var(--taste-sans); color: var(--taste-ink-strong); text-decoration: underline; text-decoration-color: var(--taste-rule); text-decoration-thickness: 1px; text-underline-offset: 3.5px; cursor: pointer; transition: text-decoration-color 240ms var(--taste-ease); }
+    button:hover { text-decoration-color: var(--taste-ink-soft); }
+    button:focus-visible { outline: 1px solid var(--taste-ink-soft); outline-offset: 3px; border-radius: 2px; }
+    .time { font: 400 13px/20px var(--taste-sans); color: var(--taste-ink-muted); font-variant-numeric: tabular-nums; }
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  </style>
+  <div class="wrap">
+    <div class="bar">
+      <span class="motto">Work gently with stubborn care.</span>
+      <div class="right">
+        <span>2026</span>
+        <div class="clock-sm" role="img" aria-label="20 pixel analog clock">
+          <div class="hand hour"></div>
+          <div class="hand minute"></div>
+        </div>
+      </div>
+    </div>
+    <div class="detail">
+      <div class="clock-lg" aria-hidden="true">
+        <div class="hand hour"></div>
+        <div class="hand minute"></div>
+        <div class="pin"></div>
+      </div>
+      <div class="copy">
+        <p>Local time, rendered without numerals or ticks. A different line greets each quiet return.</p>
+        <div class="actions">
+          <button type="button" class="cycle">Cycle aphorism</button>
+          <span class="time">10:10</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('colophon', (root) => {
+    const mottos = [
+      'Work gently with stubborn care.',
+      'Keep the pace calm and deliberate.',
+      'Build things that stay quiet.',
+      'Leave room for the work to breathe.'
+    ]
+    let idx = 0
+    const mottoEl = root.querySelector('.motto')
+    const timeEl = root.querySelector('.time')
+    const btn = root.querySelector('.cycle')
+    const hours = root.querySelectorAll('.hour')
+    const mins = root.querySelectorAll('.minute')
+    const update = () => {
+      const d = new Date()
+      const m = d.getMinutes()
+      const h = (d.getHours() % 12) + m / 60
+      const hr = `rotate(${(h * 30).toFixed(1)}deg)`
+      const mr = `rotate(${(m * 6).toFixed(1)}deg)`
+      hours.forEach((el) => { el.style.transform = hr })
+      mins.forEach((el) => { el.style.transform = mr })
+      timeEl.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(m).padStart(2, '0')
+    }
+    update()
+    const onClick = () => { idx = (idx + 1) % mottos.length; mottoEl.textContent = mottos[idx] }
+    btn.addEventListener('click', onClick)
+    const id = matchMedia('(prefers-reduced-motion: reduce)').matches ? null : setInterval(update, 15000)
+    return () => { btn.removeEventListener('click', onClick); if (id) clearInterval(id) }
+  })
+</script>
+
+<template id="motion" data-name="Motion · staggered 10px rise on page enter" data-w="520">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+    .wrap { padding: 32px; }
+    @keyframes enter {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: none; }
+    }
+    .stage { min-height: 176px; }
+    .block { opacity: 0; transform: translateY(10px); }
+    .play .block { animation: enter 600ms var(--taste-ease) both; }
+    .play .b1 { animation-delay: 0ms; }
+    .play .b2 { animation-delay: 80ms; }
+    .play .b3 { animation-delay: 160ms; }
+    .play .b4 { animation-delay: 240ms; }
+    .h { margin: 0 0 14px; font: 500 16px/28px var(--taste-sans); color: var(--taste-ink-strong); }
+    .p { margin: 0 0 22px; font: 400 16px/28px var(--taste-sans); color: var(--taste-ink); }
+    .p em { font-family: var(--taste-serif); font-style: italic; font-size: 17px; color: #f2f2f2; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 22px; }
+    .item-t { font: 400 16px/24px var(--taste-sans); color: var(--taste-ink-strong); text-decoration: underline; text-decoration-color: var(--taste-rule); text-decoration-thickness: 1px; text-underline-offset: 3.5px; }
+    .item-d { margin-top: 2px; font: 400 14px/20px var(--taste-sans); color: var(--taste-ink-soft); }
+    .foot { padding-top: 12px; border-top: 1px solid var(--taste-line); font: 400 14px/20px var(--taste-sans); color: var(--taste-ink-muted); }
+    .bar { margin-top: 24px; display: flex; justify-content: space-between; align-items: center; font: 400 12px/16px var(--taste-sans); color: var(--taste-ink-muted); }
+    button { padding: 0; border: 0; background: none; font: 400 13px/18px var(--taste-sans); color: var(--taste-ink-soft); text-decoration: underline; text-decoration-color: var(--taste-rule); text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; transition: text-decoration-color 240ms var(--taste-ease); }
+    button:hover { text-decoration-color: var(--taste-ink-strong); }
+    button:focus-visible { outline: 1px solid var(--taste-ink-soft); outline-offset: 3px; border-radius: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      .block, .play .block { animation: none; opacity: 1; transform: none; }
+      button { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="stage play">
+      <div class="block b1 h">Field Journal</div>
+      <div class="block b2 p"><em>Entering gently.</em> Notes on quiet software, durable typography, and unhurried tools.</div>
+      <div class="block b3 row">
+        <div><div class="item-t">Studies</div><div class="item-d">Motion &amp; pacing</div></div>
+        <div><div class="item-t">Archive</div><div class="item-d">Essays &amp; logs</div></div>
+      </div>
+      <div class="block b4 foot">Leave room for the work to breathe.</div>
+    </div>
+    <div class="bar">
+      <span>Staggered page entrance</span>
+      <button type="button" class="toggle">Pause</button>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('motion', (root) => {
+    const stage = root.querySelector('.stage')
+    const btn = root.querySelector('.toggle')
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      btn.hidden = true
+      return
+    }
+    let paused = false
+    const replay = () => {
+      if (paused) return
+      stage.classList.remove('play')
+      void stage.offsetWidth
+      stage.classList.add('play')
+    }
+    const onClick = () => {
+      paused = !paused
+      btn.textContent = paused ? 'Play' : 'Pause'
+      if (!paused) replay()
+    }
+    btn.addEventListener('click', onClick)
+    const id = setInterval(replay, 3200)
+    return () => { btn.removeEventListener('click', onClick); clearInterval(id) }
+  })
+</script>
+
+<template id="application" data-name="Application · reading preferences and quiet dispatch" data-w="600">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); -webkit-font-smoothing: antialiased; }
+    .wrap { padding: 36px 32px; }
+    h2 { margin: 0 0 12px; font: 500 16px/28px var(--taste-sans); color: var(--taste-ink-strong); }
+    .lead { margin: 0 0 28px; font: 400 16px/28px var(--taste-sans); color: var(--taste-ink); }
+    .lead em { font-family: var(--taste-serif); font-style: italic; font-size: 17px; color: #f2f2f2; }
+    .list { border-top: 1px solid var(--taste-line); }
+    .pref { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--taste-line); }
+    .pref-name { font: 400 16px/24px var(--taste-sans); color: var(--taste-ink-strong); }
+    .pref-desc { margin-top: 2px; font: 400 14px/20px var(--taste-sans); color: var(--taste-ink-soft); }
+    .switch { position: relative; width: 32px; height: 18px; flex: none; padding: 0; border-radius: 999px; border: 1px solid var(--taste-rule); background: transparent; cursor: pointer; transition: border-color 240ms var(--taste-ease); }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 10px; height: 10px; border-radius: 50%; background: var(--taste-ink-muted); transition: transform 240ms var(--taste-ease), background-color 240ms var(--taste-ease); }
+    .switch[aria-checked="true"] { border-color: var(--taste-ink-soft); }
+    .switch[aria-checked="true"]::after { transform: translateX(14px); background: var(--taste-ink-strong); }
+    .switch:hover { border-color: var(--taste-ink-soft); }
+    .switch:focus-visible { outline: 1px solid var(--taste-ink-soft); outline-offset: 3px; }
+    .form { margin-top: 28px; }
+    .form-label { display: block; margin-bottom: 10px; font: 400 14px/20px var(--taste-sans); color: var(--taste-ink-soft); }
+    .field-row { display: flex; align-items: baseline; gap: 20px; }
+    input { flex: 1; min-width: 0; padding: 6px 0; border: 0; border-bottom: 1px solid var(--taste-rule); background: transparent; font: 400 16px/28px var(--taste-sans); color: var(--taste-ink-strong); transition: border-color 240ms var(--taste-ease); }
+    input::placeholder { color: var(--taste-ink-muted); }
+    input:focus { outline: none; border-bottom-color: var(--taste-ink-soft); }
+    input:focus-visible { outline: 1px solid var(--taste-ink-soft); outline-offset: 4px; border-radius: 2px; }
+    .submit { padding: 0; border: 0; background: none; font: 400 16px/28px var(--taste-sans); color: var(--taste-ink-strong); text-decoration: underline; text-decoration-color: var(--taste-rule); text-decoration-thickness: 1px; text-underline-offset: 3.5px; cursor: pointer; transition: text-decoration-color 240ms var(--taste-ease); }
+    .submit:hover { text-decoration-color: var(--taste-ink-soft); }
+    .submit:focus-visible { outline: 1px solid var(--taste-ink-soft); outline-offset: 3px; border-radius: 2px; }
+    .status { margin: 14px 0 0; min-height: 20px; font: 400 14px/20px var(--taste-sans); color: var(--taste-ink-muted); }
+    @media (prefers-reduced-motion: reduce) {
+      .switch, .switch::after, input, .submit { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <h2>Preferences</h2>
+    <p class="lead"><em>Reading environment.</em> Adjust subtle cues without introducing visual noise.</p>
+    <div class="list">
+      <div class="pref">
+        <div>
+          <div class="pref-name">Serif emphasis</div>
+          <div class="pref-desc">Highlight opening phrases in italic serif.</div>
+        </div>
+        <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Serif emphasis"></button>
+      </div>
+      <div class="pref">
+        <div>
+          <div class="pref-name">Gentle transitions</div>
+          <div class="pref-desc">Reveal sections softly as each page opens.</div>
+        </div>
+        <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Gentle transitions"></button>
+      </div>
+      <div class="pref">
+        <div>
+          <div class="pref-name">Inline footnotes</div>
+          <div class="pref-desc">Keep margin references tucked until selected.</div>
+        </div>
+        <button class="switch" type="button" role="switch" aria-checked="false" aria-label="Inline footnotes"></button>
+      </div>
+    </div>
+    <form class="form" novalidate>
+      <label class="form-label" for="dispatch-email">Occasional notes by email</label>
+      <div class="field-row">
+        <input id="dispatch-email" type="email" placeholder="reader@example.com" autocomplete="off">
+        <button class="submit" type="submit">Subscribe</button>
+      </div>
+      <p class="status" aria-live="polite">Four dispatches a year, plain text only.</p>
+    </form>
+  </div>
+</template>
+<script>
+  taste.setup('application', (root) => {
+    const switches = [...root.querySelectorAll('.switch')]
+    const status = root.querySelector('.status')
+    const form = root.querySelector('.form')
+    const input = root.querySelector('#dispatch-email')
+    const onToggle = (e) => {
+      const b = e.currentTarget
+      const next = b.getAttribute('aria-checked') !== 'true'
+      b.setAttribute('aria-checked', String(next))
+      status.textContent = `${b.getAttribute('aria-label')}: ${next ? 'on' : 'off'}.`
+    }
+    const onSubmit = (e) => {
+      e.preventDefault()
+      const v = input.value.trim()
+      status.textContent = v ? `Recorded ${v} for the next plain-text note.` : 'Enter an address to receive occasional notes.'
+    }
+    switches.forEach((b) => b.addEventListener('click', onToggle))
+    form.addEventListener('submit', onSubmit)
+    return () => {
+      switches.forEach((b) => b.removeEventListener('click', onToggle))
+      form.removeEventListener('submit', onSubmit)
+    }
+  })
+</script>
+
+</body>
+</html>

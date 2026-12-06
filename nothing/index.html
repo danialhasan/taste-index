@@ -1,0 +1,1272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Nothing</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:ROND,wght@100,500;100,700&family=Geist+Mono:wght@400;500&family=Geist:wght@400;500&family=Slabo+27px&display=swap">
+<style>
+  :root {
+    --canvas: #e5e6e8;
+    --canvas-ink: #595a5a;
+    --canvas-ink-strong: #040404;
+    --canvas-panel: rgba(244, 244, 244, .92);
+    --canvas-line: rgba(4, 4, 4, .1);
+  }
+  :root {
+    --taste-ground: #f4f4f4;
+    --taste-surface: #ececee;
+    --taste-ink: #040404;
+    --taste-ink-soft: #595a5a;
+    --taste-accent: #ffc700;
+    --taste-serif: 'Slabo 27px', Georgia, serif;
+    --taste-dot: 'Doto', ui-monospace, monospace;
+    --taste-sans: 'Geist', system-ui, sans-serif;
+    --taste-mono: 'Geist Mono', ui-monospace, monospace;
+    --taste-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · Nothing
+Source:   https://nothing.tech/ · captured 2026-12-05 (source.png is the reference: not committed, remove it before sharing)
+Feels:    precision industrial gallery; cool chalk ground and obsidian bands, mechanical serif paired with dot-matrix telemetry and signal yellow
+Rules:
+          - Ground #f4f4f4 alternates with #040404/#000000 bands; ink #040404 and #595a5a; #ffc700 reserved for banners and modal CTA
+          - Four voices: 48/48 and 32/32 serif (400), 20px uppercase dot-matrix tags, 16/21 sans body (400), 11–14px uppercase mono UI
+          - Zero CSS borders or box-shadows; depth comes from #595a5a 5% studio plinths, blur(45px) #d8d9d9 50% glass, and 1px dot grids
+          - Tight mechanical corners: 4px bars and modals, 6px buttons, 8px studio cards; spacing on 8/16/32/64/144px hardware rhythm
+          - Centered floating nav ≈ 50% width; editorial splits align right at 50%; transitions 150–500ms cubic-bezier(0.4, 0, 0.2, 1)
+Swaps:    NType82-Regular → Slabo 27px (proprietary mechanical serif); Ndot-Regular/Bold → Doto ROND 100 (proprietary dot-matrix); LatteraMonoLL → Geist Mono (licensed mono); Geist & Geist Mono loaded directly
+Avoid:    drop shadows, bold serif weights above 400, pill-radius buttons, grey hairline borders, saturated accents outside #ffc700 and hardware indicator LEDs
+-->
+
+<!-- 1. Source reference -->
+<template id="source" data-name="Source · desktop hero capture" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-mono); }
+    .wrap { padding: 28px; }
+    .shot { display: block; width: 100%; height: auto; border-radius: 8px; }
+    .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 14px; font-size: 11px; line-height: 1.25; text-transform: uppercase; color: var(--taste-ink-soft); }
+    .meta strong { font-weight: 400; color: var(--taste-ink); }
+  </style>
+  <div class="wrap">
+    <img class="shot" src="source.png" alt="Captured first desktop viewport of nothing.tech at 1440 by 900 pixels">
+    <div class="meta">
+      <span><strong>nothing.tech</strong> · first desktop viewport (reference only)</span>
+      <span>1440 × 900 px · 9096 px page</span>
+    </div>
+  </div>
+</template>
+
+<!-- 2. Palette -->
+<template id="palette" data-name="Palette · gallery chalk, obsidian bands and signal yellow" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .strip { display: flex; height: 116px; border-radius: 8px; overflow: hidden; }
+    .strip div { position: relative; }
+    .glass-band {
+      background:
+        radial-gradient(circle, rgba(255, 255, 255, .65) 1px, transparent 1.5px) 0 0 / 12px 12px,
+        linear-gradient(135deg, #b8b9bb 0%, #d8d9d9 55%, #9c9d9f 100%);
+    }
+    .keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 16px; margin-top: 22px; }
+    .chip { display: block; height: 26px; border-radius: 4px; margin-bottom: 8px; }
+    .chip.light { box-shadow: inset 0 0 0 1px rgba(4, 4, 4, .1); }
+    .chip.glass {
+      background:
+        radial-gradient(circle, rgba(4, 4, 4, .14) 1px, transparent 1.5px) 0 0 / 8px 8px,
+        rgba(216, 217, 217, .55);
+      box-shadow: inset 0 0 0 1px rgba(4, 4, 4, .08);
+    }
+    .hex { font: 400 12px/1.25 var(--taste-mono); text-transform: uppercase; color: var(--taste-ink); }
+    .role { margin-top: 3px; font: 400 12px/1.35 var(--taste-sans); color: var(--taste-ink-soft); }
+    .band-note {
+      margin-top: 22px; padding: 14px 16px; border-radius: 6px; background: var(--taste-ink); color: #ffffff;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .band-note .tag { font: 400 11px/1.25 var(--taste-mono); text-transform: uppercase; color: rgba(255, 255, 255, .72); }
+    .band-dots { display: flex; gap: 8px; align-items: center; }
+    .band-dots i { display: block; width: 16px; height: 16px; border-radius: 4px; }
+  </style>
+  <div class="wrap">
+    <div class="strip" role="img" aria-label="Proportional palette strip: 44 percent #f4f4f4, 24 percent #040404, 12 percent #ececee, 7 percent #595a5a, 6 percent frosted #d8d9d9, 5 percent #ffffff, 2 percent #ffc700">
+      <div style="flex:44;background:#f4f4f4;box-shadow:inset 0 0 0 1px rgba(4,4,4,.07)"></div>
+      <div style="flex:24;background:#040404"></div>
+      <div style="flex:12;background:#ececee"></div>
+      <div style="flex:7;background:#595a5a"></div>
+      <div class="glass-band" style="flex:6"></div>
+      <div style="flex:5;background:#ffffff"></div>
+      <div style="flex:2;background:#ffc700"></div>
+    </div>
+    <div class="keys">
+      <div><span class="chip light" style="background:#f4f4f4"></span><div class="hex">#f4f4f4</div><div class="role">ground · light canvas · 44%</div></div>
+      <div><span class="chip" style="background:#040404"></span><div class="hex">#040404</div><div class="role">obsidian bands, ink, CTA · 24%</div></div>
+      <div><span class="chip light" style="background:#ececee"></span><div class="hex">#595a5a @5%</div><div class="role">studio card plinths · 12%</div></div>
+      <div><span class="chip" style="background:#595a5a"></span><div class="hex">#595a5a</div><div class="role">body ink, captions · 7%</div></div>
+      <div><span class="chip glass"></span><div class="hex">#d8d9d9 @50%</div><div class="role">blur(45px) nav glass · 6%</div></div>
+      <div><span class="chip light" style="background:#ffffff"></span><div class="hex">#ffffff</div><div class="role">ink &amp; CTAs on dark · 5%</div></div>
+      <div><span class="chip" style="background:#ffc700"></span><div class="hex">#ffc700</div><div class="role">signal banner &amp; modal CTA · 2%</div></div>
+      <div><span class="chip" style="background:#3c3c3c"></span><div class="hex">#3c3c3c</div><div class="role">secondary ink, @74% scrim</div></div>
+    </div>
+    <div class="band-note">
+      <span class="tag">Obsidian bands · #040404 / #000000 · #ffffff &amp; #ffffff @80% ink</span>
+      <span class="band-dots" aria-hidden="true">
+        <i style="background:#ffffff"></i>
+        <i style="background:rgba(255,255,255,.78)"></i>
+        <i style="background:#595a5a"></i>
+        <i style="background:#ffc700"></i>
+      </span>
+    </div>
+  </div>
+</template>
+
+<!-- 3. Fonts -->
+<template id="fonts" data-name="Fonts · mechanical serif, dot-matrix, neutral sans and technical mono" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 28px; }
+    .spec { background: var(--taste-surface); border-radius: 8px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+    .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; }
+    .glyph { font-size: 68px; line-height: .88; color: var(--taste-ink); }
+    .role-tag { font: 400 11px/1.25 var(--taste-mono); text-transform: uppercase; color: var(--taste-ink-soft); text-align: right; }
+    .chars { font-size: 13px; line-height: 1.45; color: var(--taste-ink-soft); word-break: break-word; }
+    .weights { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid rgba(4, 4, 4, .08); }
+    .wrow { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 17px; line-height: 1.15; }
+    .wrow small { font: 400 11px/1.2 var(--taste-mono); text-transform: uppercase; color: var(--taste-ink-soft); flex-shrink: 0; }
+    .swap { font: 400 11px/1.35 var(--taste-mono); text-transform: uppercase; color: var(--taste-ink-soft); }
+    .swap strong { font-weight: 400; color: var(--taste-ink); }
+    .f-serif { font-family: var(--taste-serif); font-weight: 400; }
+    .f-dot { font-family: var(--taste-dot); font-variation-settings: 'ROND' 100; text-transform: uppercase; }
+    .f-sans { font-family: var(--taste-sans); font-weight: 400; }
+    .f-mono { font-family: var(--taste-mono); font-weight: 400; text-transform: uppercase; }
+  </style>
+  <div class="grid">
+    <div class="spec">
+      <div>
+        <div class="head">
+          <div class="glyph f-serif">Aa</div>
+          <div class="role-tag">Display<br>Editorial Serif</div>
+        </div>
+        <div class="chars f-serif" style="margin-top:14px">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      </div>
+      <div>
+        <div class="weights">
+          <div class="wrow f-serif"><span>Built in plain sight</span><small>400 · h1, h2, h3</small></div>
+        </div>
+        <div class="swap" style="margin-top:10px"><strong>Slabo 27px</strong> ← NType82-Regular (proprietary)</div>
+      </div>
+    </div>
+
+    <div class="spec">
+      <div>
+        <div class="head">
+          <div class="glyph f-dot" style="font-weight:700;font-size:58px">01</div>
+          <div class="role-tag">Dot-Matrix<br>Telemetry Display</div>
+        </div>
+        <div class="chars f-dot" style="margin-top:14px;font-weight:700;font-size:12px">ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789 ( ) · ,</div>
+      </div>
+      <div>
+        <div class="weights">
+          <div class="wrow f-dot" style="font-weight:700;font-size:16px"><span>UNIT ( 1 ) PRO</span><small>700 · 20px tags</small></div>
+          <div class="wrow f-dot" style="font-weight:500;font-size:16px"><span>HARDWARE LAB</span><small>500 · 40px footer</small></div>
+        </div>
+        <div class="swap" style="margin-top:10px"><strong>Doto ROND 100</strong> ← Ndot 55 / 57 (proprietary)</div>
+      </div>
+    </div>
+
+    <div class="spec">
+      <div>
+        <div class="head">
+          <div class="glyph f-sans">Ag</div>
+          <div class="role-tag">Body<br>Neutral Sans</div>
+        </div>
+        <div class="chars f-sans" style="margin-top:14px">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      </div>
+      <div>
+        <div class="weights">
+          <div class="wrow f-sans"><span>Acoustic chamber</span><small>400 · 16px body</small></div>
+        </div>
+        <div class="swap" style="margin-top:10px"><strong>Geist</strong> · exact source face (no swap)</div>
+      </div>
+    </div>
+
+    <div class="spec">
+      <div>
+        <div class="head">
+          <div class="glyph f-mono" style="font-size:62px">M#</div>
+          <div class="role-tag">Interface<br>Technical Mono</div>
+        </div>
+        <div class="chars f-mono" style="margin-top:14px;font-size:12px">ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789 · / &gt;</div>
+      </div>
+      <div>
+        <div class="weights">
+          <div class="wrow f-mono" style="font-size:13px"><span>EXPLORE HARDWARE</span><small>400 · 11–14px UI</small></div>
+        </div>
+        <div class="swap" style="margin-top:10px"><strong>Geist Mono</strong> · exact face (+ ← LatteraMonoLL)</div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- 4. Type scale -->
+<template id="type-scale" data-name="Type scale · 48px serif display to 11px mono utility" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .list { padding: 14px 28px; }
+    .row { display: grid; grid-template-columns: 1fr 228px; align-items: baseline; gap: 20px; padding: 15px 0; border-top: 1px solid rgba(4, 4, 4, .08); }
+    .row:first-child { border-top: 0; }
+    .spec { font: 400 11px/1.35 var(--taste-mono); text-transform: uppercase; color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; text-align: right; }
+    .dot { font-family: var(--taste-dot); font-variation-settings: 'ROND' 100; text-transform: uppercase; }
+  </style>
+  <div class="list">
+    <div class="row">
+      <span style="font: 400 48px/1.00 var(--taste-serif)">Acoustic architecture built in plain sight.</span>
+      <span class="spec">display · 400 · 48/48 · 0</span>
+    </div>
+    <div class="row">
+      <span class="dot" style="font-weight: 500; font-size: 40px; line-height: 1.00">ARCHIVE · LAB</span>
+      <span class="spec">dot nav · 500 · 40/40 · upper</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 32px/1.00 var(--taste-serif)">Field notes from the Zurich prototyping room</span>
+      <span class="spec">editorial h2 · 400 · 32/32 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 24px/1.10 var(--taste-serif)">Monitor ( 2 ) Compact</span>
+      <span class="spec">product h3 · 400 · 24/26 · 0</span>
+    </div>
+    <div class="row">
+      <span class="dot" style="font-weight: 700; font-size: 20px; line-height: 1.00">BERLIN, OCT 2026</span>
+      <span class="spec">dot tag · 700 · 20/20 · upper</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 18px/1.40 var(--taste-serif)">Two-year direct hardware replacement</span>
+      <span class="spec">service lead · 400 · 18/25 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 16px/1.30 var(--taste-sans); color: var(--taste-ink-soft)">Machined aluminum enclosure with exposed acoustic damping chambers and serviceable fasteners.</span>
+      <span class="spec">body · 400 · 16/21 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 14px/1.25 var(--taste-mono); text-transform: uppercase">ACOUSTICS &nbsp; PORTABLES &nbsp; TIME &nbsp; LAB</span>
+      <span class="spec">nav mono · 400 · 14/18 · upper</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 12px/1.25 var(--taste-mono); text-transform: uppercase">EXPLORE SPECIFICATIONS</span>
+      <span class="spec">cta mono · 400 · 12/15 · upper</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 11px/1.10 var(--taste-mono); text-transform: uppercase; color: var(--taste-ink-soft)">VERIFIED RESEARCHERS RECEIVE 10% HARDWARE GRANT</span>
+      <span class="spec">micro mono · 400 · 11/12 · upper</span>
+    </div>
+  </div>
+</template>
+
+<!-- 5. Signature moment: exposed hardware hero with dot grid, liquid foil & floating frosted nav -->
+<template id="signature" data-name="Signature · exposed-hardware hero with dot-matrix grid and frosted nav" data-w="960">
+  <style>
+    :host { display: block; background: #1c1d1f; color: #ffffff; font-family: var(--taste-sans); }
+    .hero { position: relative; width: 100%; height: 610px; overflow: hidden; background: #26272a; }
+    .artwork { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .dot-grid {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image: radial-gradient(circle, rgba(255, 255, 255, .42) 1px, rgba(0, 0, 0, 0) 1.5px);
+      background-size: 64px 64px;
+      background-position: 28px 24px;
+    }
+    .scrim {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(to top, rgba(4, 4, 4, .76) 0%, rgba(4, 4, 4, .34) 34%, rgba(4, 4, 4, 0) 64%);
+    }
+    .floating-nav {
+      position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+      width: 500px; display: grid; gap: 8px; z-index: 2;
+    }
+    .promo {
+      height: 28px; border-radius: 4px; background: var(--taste-accent); color: var(--taste-ink);
+      display: grid; place-items: center;
+      font: 400 11px/1.25 var(--taste-mono); text-transform: uppercase;
+    }
+    .bar {
+      height: 44px; padding: 0 16px; border-radius: 4px;
+      background: rgba(216, 217, 217, .52);
+      backdrop-filter: blur(45px); -webkit-backdrop-filter: blur(45px);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      color: var(--taste-ink);
+    }
+    .brand { font: 700 16px/1 var(--taste-dot); font-variation-settings: 'ROND' 100; text-transform: uppercase; letter-spacing: .02em; }
+    .links { display: flex; align-items: center; gap: 18px; }
+    .links a {
+      color: var(--taste-ink); text-decoration: none;
+      font: 400 12px/1.25 var(--taste-mono); text-transform: uppercase;
+      transition: opacity 150ms var(--taste-ease);
+    }
+    .links a:hover { opacity: .55; }
+    .links a:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; border-radius: 2px; }
+    .icons { display: flex; align-items: center; gap: 12px; }
+    .copy {
+      position: absolute; left: 32px; right: 32px; bottom: 32px; z-index: 2;
+      max-width: 560px;
+    }
+    .kicker {
+      font: 700 20px/1.00 var(--taste-dot); font-variation-settings: 'ROND' 100;
+      text-transform: uppercase; color: rgba(255, 255, 255, .86);
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 22px; font: 400 48px/1.00 var(--taste-serif); color: #ffffff;
+    }
+    .cta {
+      display: inline-flex; align-items: center; gap: 14px; height: 40px; padding: 0 18px;
+      border: 0; border-radius: 6px; background: rgba(255, 255, 255, .86); color: var(--taste-ink);
+      font: 400 12px/1.25 var(--taste-mono); text-transform: uppercase; cursor: pointer;
+      transition: background-color 200ms var(--taste-ease), transform 200ms var(--taste-ease);
+    }
+    .cta:hover { background: #ffffff; }
+    .cta:active { transform: scale(.98); }
+    .cta:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 3px; }
+    .cta svg { transition: transform 200ms var(--taste-ease); }
+    .cta:hover svg { transform: translateX(3px); }
+    @media (prefers-reduced-motion: reduce) {
+      .links a, .cta, .cta svg { transition: none; }
+      .cta:hover svg, .cta:active { transform: none; }
+    }
+  </style>
+  <div class="hero">
+    <svg class="artwork" viewBox="0 0 960 610" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Pair of anodized silver and smoked polycarbonate acoustic earcups resting in sculpted liquid metallic foil">
+      <defs>
+        <linearGradient id="foilBg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#4e5054"/>
+          <stop offset="28%" stop-color="#2a2b2e"/>
+          <stop offset="52%" stop-color="#696b70"/>
+          <stop offset="76%" stop-color="#232427"/>
+          <stop offset="100%" stop-color="#484a4f"/>
+        </linearGradient>
+        <radialGradient id="foilCrease1" cx="22%" cy="32%" r="50%">
+          <stop offset="0%" stop-color="#c9ccd1" stop-opacity=".55"/>
+          <stop offset="35%" stop-color="#5a5c61" stop-opacity=".35"/>
+          <stop offset="100%" stop-color="#151618" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="foilCrease2" cx="82%" cy="22%" r="48%">
+          <stop offset="0%" stop-color="#d5d8dd" stop-opacity=".48"/>
+          <stop offset="40%" stop-color="#4b4d52" stop-opacity=".3"/>
+          <stop offset="100%" stop-color="#141517" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="foilCrease3" cx="50%" cy="62%" r="55%">
+          <stop offset="0%" stop-color="#b4b7bc" stop-opacity=".34"/>
+          <stop offset="55%" stop-color="#25262a" stop-opacity=".45"/>
+          <stop offset="100%" stop-color="#111214" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="aluShell" x1="0" y1="0" x2="0.85" y2="1">
+          <stop offset="0%" stop-color="#b2b5ba"/>
+          <stop offset="22%" stop-color="#878a90"/>
+          <stop offset="56%" stop-color="#65676c"/>
+          <stop offset="88%" stop-color="#4e5054"/>
+          <stop offset="100%" stop-color="#76787e"/>
+        </linearGradient>
+        <linearGradient id="aluBevel" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#d8dbe0"/>
+          <stop offset="45%" stop-color="#6b6e74"/>
+          <stop offset="100%" stop-color="#35373b"/>
+        </linearGradient>
+        <linearGradient id="smokedGlass" x1="0.15" y1="0" x2="0.85" y2="1">
+          <stop offset="0%" stop-color="#2f3136"/>
+          <stop offset="32%" stop-color="#18191c"/>
+          <stop offset="72%" stop-color="#0f1012"/>
+          <stop offset="100%" stop-color="#232529"/>
+        </linearGradient>
+        <radialGradient id="driverCore" cx="46%" cy="42%" r="54%">
+          <stop offset="0%" stop-color="#3d4046"/>
+          <stop offset="35%" stop-color="#1f2024"/>
+          <stop offset="68%" stop-color="#111214"/>
+          <stop offset="88%" stop-color="#2b2d32"/>
+          <stop offset="100%" stop-color="#151618"/>
+        </radialGradient>
+        <linearGradient id="glassGlint" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity=".28"/>
+          <stop offset="28%" stop-color="#ffffff" stop-opacity=".06"/>
+          <stop offset="58%" stop-color="#ffffff" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity=".1"/>
+        </linearGradient>
+        <linearGradient id="yokeMetal" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#1e1f22"/>
+          <stop offset="48%" stop-color="#4c4e54"/>
+          <stop offset="100%" stop-color="#18191c"/>
+        </linearGradient>
+        <filter id="foilSoft" x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur stdDeviation="20"/>
+        </filter>
+        <filter id="cupShadow" x="-15%" y="-15%" width="130%" height="135%">
+          <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#040404" flood-opacity=".55"/>
+        </filter>
+      </defs>
+
+      <!-- Sculpted vacuum-foil studio bed -->
+      <rect width="960" height="610" fill="url(#foilBg)"/>
+      <g filter="url(#foilSoft)">
+        <path d="M-20,90 C130,150 220,20 380,105 C510,175 610,35 760,120 C850,170 920,105 990,150 L990,340 C860,290 770,400 620,315 C480,235 370,380 210,295 C100,235 40,320 -20,275 Z" fill="url(#foilCrease1)"/>
+        <path d="M-30,360 C120,295 270,430 440,350 C590,280 710,435 880,355 L990,390 L990,620 L-30,620 Z" fill="url(#foilCrease3)"/>
+        <ellipse cx="770" cy="140" rx="280" ry="180" fill="url(#foilCrease2)"/>
+        <!-- Soft specular liquid-metal foil folds -->
+        <path d="M88,-20 C145,130 175,245 128,390 C96,490 145,560 192,630" fill="none" stroke="rgba(235,238,244,.32)" stroke-width="34" stroke-linecap="round"/>
+        <path d="M472,-20 C496,120 452,260 484,420 C498,505 468,568 486,630" fill="none" stroke="rgba(225,228,234,.28)" stroke-width="26"/>
+        <path d="M848,-20 C790,135 840,285 780,435 C750,525 805,580 845,630" fill="none" stroke="rgba(232,235,240,.3)" stroke-width="30"/>
+        <path d="M160,115 C280,190 380,85 520,165 C650,240 740,120 890,190" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="22"/>
+      </g>
+
+      <!-- Partial peripheral hardware casing top-left -->
+      <g transform="translate(-115, -75) rotate(14)" opacity=".72">
+        <rect x="0" y="0" width="230" height="275" rx="64" fill="url(#aluShell)" stroke="url(#aluBevel)" stroke-width="3"/>
+        <rect x="28" y="28" width="174" height="219" rx="54" fill="url(#smokedGlass)"/>
+        <circle cx="115" cy="138" r="64" fill="url(#driverCore)" stroke="rgba(255,255,255,.14)" stroke-width="2"/>
+        <circle cx="115" cy="138" r="36" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="1.5"/>
+      </g>
+
+      <!-- Partial peripheral hardware casing bottom-right -->
+      <g transform="translate(795, 365) rotate(-18)" opacity=".76">
+        <rect x="0" y="0" width="230" height="275" rx="64" fill="url(#aluShell)" stroke="url(#aluBevel)" stroke-width="3"/>
+        <rect x="28" y="28" width="174" height="219" rx="54" fill="url(#smokedGlass)"/>
+        <circle cx="115" cy="138" r="62" fill="url(#driverCore)" stroke="rgba(255,255,255,.14)" stroke-width="2"/>
+        <rect x="44" y="88" width="14" height="22" rx="2" fill="#d8dbe0" opacity=".65"/>
+      </g>
+
+      <!-- LEFT PRIMARY ACOUSTIC EAR-CUP -->
+      <g transform="translate(178, 128)" filter="url(#cupShadow)">
+        <!-- Connecting machined steel yoke stem (bottom) -->
+        <rect x="114" y="346" width="28" height="72" rx="4" fill="url(#yokeMetal)"/>
+        <rect x="120" y="352" width="6" height="60" fill="rgba(255,255,255,.16)"/>
+        <!-- Outer anodized aluminum casing -->
+        <rect x="0" y="0" width="256" height="354" rx="68" fill="url(#aluShell)" stroke="url(#aluBevel)" stroke-width="3"/>
+        <!-- Inner stepped machined flange -->
+        <rect x="16" y="16" width="224" height="322" rx="56" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.5"/>
+        <!-- Smoked polycarbonate transparent capsule -->
+        <rect x="26" y="30" width="204" height="288" rx="66" fill="url(#smokedGlass)" stroke="rgba(255,255,255,.16)" stroke-width="1.5"/>
+        <!-- Exposed acoustic chamber baffle -->
+        <circle cx="128" cy="158" r="78" fill="url(#driverCore)" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/>
+        <circle cx="128" cy="158" r="60" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="1" stroke-dasharray="3 4"/>
+        <circle cx="128" cy="158" r="44" fill="#17181b" stroke="rgba(255,255,255,.15)" stroke-width="1.5"/>
+        <circle cx="128" cy="158" r="21" fill="#0d0e10" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+        <!-- Iconic anodized crimson acoustic index tab -->
+        <rect x="34" y="144" width="24" height="12" rx="2" fill="#c9232c"/>
+        <rect x="34" y="144" width="24" height="3" rx="1" fill="rgba(255,255,255,.28)"/>
+        <!-- Internal lower electronics capsule -->
+        <rect x="66" y="254" width="124" height="38" rx="14" fill="#23252a" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
+        <circle cx="82" cy="273" r="3" fill="#5e6168"/>
+        <circle cx="174" cy="273" r="3" fill="#5e6168"/>
+        <line x1="98" y1="273" x2="158" y2="273" stroke="rgba(255,255,255,.14)" stroke-width="2" stroke-linecap="round"/>
+        <!-- Recessed tactile control pip bottom-left -->
+        <circle cx="42" cy="316" r="11" fill="url(#aluShell)" stroke="rgba(255,255,255,.32)" stroke-width="1.5"/>
+        <circle cx="42" cy="316" r="7.5" fill="#6b6e74"/>
+        <!-- Subtle polycarbonate specular sweep -->
+        <rect x="26" y="30" width="204" height="288" rx="66" fill="url(#glassGlint)"/>
+      </g>
+
+      <!-- RIGHT PRIMARY ACOUSTIC EAR-CUP -->
+      <g transform="translate(502, 128)" filter="url(#cupShadow)">
+        <!-- Connecting machined steel yoke stem (top) -->
+        <rect x="114" y="-68" width="28" height="76" rx="4" fill="url(#yokeMetal)"/>
+        <rect x="120" y="-62" width="6" height="64" fill="rgba(255,255,255,.16)"/>
+        <!-- Outer anodized aluminum casing -->
+        <rect x="0" y="0" width="256" height="354" rx="68" fill="url(#aluShell)" stroke="url(#aluBevel)" stroke-width="3"/>
+        <rect x="16" y="16" width="224" height="322" rx="56" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.5"/>
+        <!-- Smoked polycarbonate transparent capsule -->
+        <rect x="26" y="30" width="204" height="288" rx="66" fill="url(#smokedGlass)" stroke="rgba(255,255,255,.16)" stroke-width="1.5"/>
+        <!-- Exposed acoustic chamber baffle -->
+        <circle cx="128" cy="176" r="78" fill="url(#driverCore)" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/>
+        <circle cx="128" cy="176" r="60" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="1" stroke-dasharray="3 4"/>
+        <circle cx="128" cy="176" r="44" fill="#17181b" stroke="rgba(255,255,255,.15)" stroke-width="1.5"/>
+        <circle cx="128" cy="176" r="21" fill="#0d0e10" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+        <!-- Mirror crimson acoustic index tab -->
+        <rect x="198" y="192" width="24" height="12" rx="2" fill="#c9232c"/>
+        <rect x="198" y="192" width="24" height="3" rx="1" fill="rgba(255,255,255,.28)"/>
+        <!-- Internal upper electronics capsule -->
+        <rect x="66" y="48" width="124" height="36" rx="14" fill="#23252a" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
+        <circle cx="82" cy="66" r="3" fill="#5e6168"/>
+        <circle cx="174" cy="66" r="3" fill="#5e6168"/>
+        <rect x="104" y="61" width="48" height="10" rx="5" fill="#151619"/>
+        <!-- Recessed tactile control pip top-right -->
+        <circle cx="214" cy="38" r="11" fill="url(#aluShell)" stroke="rgba(255,255,255,.32)" stroke-width="1.5"/>
+        <circle cx="214" cy="38" r="7.5" fill="#6b6e74"/>
+        <!-- Subtle polycarbonate specular sweep -->
+        <rect x="26" y="30" width="204" height="288" rx="66" fill="url(#glassGlint)"/>
+      </g>
+    </svg>
+
+    <div class="dot-grid" aria-hidden="true"></div>
+    <div class="scrim" aria-hidden="true"></div>
+
+    <div class="floating-nav">
+      <div class="promo">Members receive priority access on batch 01</div>
+      <nav class="bar" aria-label="Primary navigation">
+        <span class="brand">FORMA (0)</span>
+        <div class="links">
+          <a href="#audio">Audio</a>
+          <a href="#objects">Objects</a>
+          <a href="#time">Time</a>
+          <a href="#lab">Lab</a>
+        </div>
+        <div class="icons" aria-hidden="true">
+          <!-- Dot-matrix bag icon -->
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="#040404">
+            <circle cx="6" cy="2" r="1"/><circle cx="10" cy="2" r="1"/><circle cx="8" cy="1" r="1"/>
+            <circle cx="3" cy="5" r="1"/><circle cx="6" cy="5" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="12" cy="5" r="1"/>
+            <circle cx="3" cy="8" r="1"/><circle cx="12" cy="8" r="1"/>
+            <circle cx="3" cy="11" r="1"/><circle cx="12" cy="11" r="1"/>
+            <circle cx="3" cy="14" r="1"/><circle cx="6" cy="14" r="1"/><circle cx="9" cy="14" r="1"/><circle cx="12" cy="14" r="1"/>
+          </svg>
+          <!-- Dot-matrix user icon -->
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="#040404">
+            <circle cx="8" cy="3" r="1"/><circle cx="6" cy="5" r="1"/><circle cx="10" cy="5" r="1"/><circle cx="8" cy="7" r="1"/>
+            <circle cx="4" cy="11" r="1"/><circle cx="7" cy="10" r="1"/><circle cx="9" cy="10" r="1"/><circle cx="12" cy="11" r="1"/>
+            <circle cx="3" cy="14" r="1"/><circle cx="13" cy="14" r="1"/>
+          </svg>
+        </div>
+      </nav>
+    </div>
+
+    <div class="copy">
+      <div class="kicker">STUDIO ( 1 ) PRO</div>
+      <h1>Reference acoustics for our most transparent driver yet.</h1>
+      <button class="cta" type="button">
+        <span>Explore</span>
+        <svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor" aria-hidden="true">
+          <circle cx="1.5" cy="1.5" r="1.2"/><circle cx="4" cy="3.75" r="1.2"/><circle cx="6.5" cy="6" r="1.2"/><circle cx="4" cy="8.25" r="1.2"/><circle cx="1.5" cy="10.5" r="1.2"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</template>
+
+<!-- 6. Buttons and action states -->
+<template id="buttons" data-name="Button · obsidian, signal yellow, underlined link and dark-band states" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-mono); }
+    .wrap { padding: 28px; display: grid; gap: 20px; }
+    .grid { display: grid; grid-template-columns: 92px repeat(4, 1fr); align-items: center; gap: 16px 14px; padding: 0 20px; }
+    .col { font-size: 11px; text-transform: uppercase; color: var(--taste-ink-soft); }
+    .row-lbl { font-size: 11px; text-transform: uppercase; color: var(--taste-ink-soft); }
+    button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 12px; justify-self: start;
+      height: 40px; padding: 0 16px; border: 0; border-radius: 6px;
+      font: 400 12px/1.25 var(--taste-mono); text-transform: uppercase; cursor: pointer;
+      transition: opacity 200ms var(--taste-ease), background-color 200ms var(--taste-ease), transform 150ms var(--taste-ease);
+    }
+    button svg { transition: transform 200ms var(--taste-ease); flex-shrink: 0; }
+    .obsidian { background: var(--taste-ink); color: #ffffff; }
+    .obsidian:hover, .obsidian.is-hover { background: #262626; }
+    .obsidian:hover svg, .obsidian.is-hover svg { transform: translateX(3px); }
+    .yellow { background: var(--taste-accent); color: var(--taste-ink); border-radius: 4px; }
+    .yellow:hover, .yellow.is-hover { background: #eab700; }
+    .link {
+      height: auto; padding: 5px 6px; margin-left: -6px; border-radius: 3px; background: transparent; color: #3c3c3c;
+      gap: 10px;
+    }
+    .link span { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+    .link:hover, .link.is-hover { color: var(--taste-ink); }
+    .link:hover svg, .link.is-hover svg { transform: translateX(3px); }
+    button:active, button.is-press { transform: scale(.97); }
+    button:focus-visible, button.is-focus { outline: 2px solid var(--taste-ink); outline-offset: 3px; }
+    .dark-strip {
+      background: var(--taste-ink); border-radius: 8px; padding: 20px;
+      display: grid; grid-template-columns: 92px repeat(4, 1fr); align-items: center; gap: 16px 14px;
+    }
+    .dark-strip .row-lbl { color: rgba(255, 255, 255, .64); }
+    .inverted { background: rgba(255, 255, 255, .88); color: var(--taste-ink); }
+    .inverted:hover, .inverted.is-hover { background: #ffffff; }
+    .inverted:hover svg, .inverted.is-hover svg { transform: translateX(3px); }
+    .inverted:focus-visible, .inverted.is-focus { outline: 2px solid var(--taste-accent); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) {
+      button, button svg { transition: none; }
+      button:active, button.is-press, button:hover svg, button.is-hover svg { transform: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="grid">
+      <span></span><span class="col">rest</span><span class="col">hover</span><span class="col">press</span><span class="col">focus</span>
+
+      <span class="row-lbl">obsidian</span>
+      <button class="obsidian" type="button"><span>Explore</span><svg width="7" height="11" viewBox="0 0 8 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.2"/><circle cx="4" cy="3.75" r="1.2"/><circle cx="6.5" cy="6" r="1.2"/><circle cx="4" cy="8.25" r="1.2"/><circle cx="1.5" cy="10.5" r="1.2"/></svg></button>
+      <button class="obsidian is-hover" type="button"><span>Explore</span><svg width="7" height="11" viewBox="0 0 8 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.2"/><circle cx="4" cy="3.75" r="1.2"/><circle cx="6.5" cy="6" r="1.2"/><circle cx="4" cy="8.25" r="1.2"/><circle cx="1.5" cy="10.5" r="1.2"/></svg></button>
+      <button class="obsidian is-press" type="button"><span>Explore</span><svg width="7" height="11" viewBox="0 0 8 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.2"/><circle cx="4" cy="3.75" r="1.2"/><circle cx="6.5" cy="6" r="1.2"/><circle cx="4" cy="8.25" r="1.2"/><circle cx="1.5" cy="10.5" r="1.2"/></svg></button>
+      <button class="obsidian is-focus" type="button"><span>Explore</span><svg width="7" height="11" viewBox="0 0 8 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.2"/><circle cx="4" cy="3.75" r="1.2"/><circle cx="6.5" cy="6" r="1.2"/><circle cx="4" cy="8.25" r="1.2"/><circle cx="1.5" cy="10.5" r="1.2"/></svg></button>
+
+      <span class="row-lbl">signal</span>
+      <button class="yellow" type="button">Continue</button>
+      <button class="yellow is-hover" type="button">Continue</button>
+      <button class="yellow is-press" type="button">Continue</button>
+      <button class="yellow is-focus" type="button">Continue</button>
+
+      <span class="row-lbl">category</span>
+      <button class="link" type="button"><span>Monitors</span><svg width="7" height="11" viewBox="0 0 8 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.2"/><circle cx="4" cy="3.75" r="1.2"/><circle cx="6.5" cy="6" r="1.2"/><circle cx="4" cy="8.25" r="1.2"/><circle cx="1.5" cy="10.5" r="1.2"/></svg></button>
+      <button class="link is-hover" type="button"><span>Monitors</span><svg width="7" height="11" viewBox="0 0 8 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.2"/><circle cx="4" cy="3.75" r="1.2"/><circle cx="6.5" cy="6" r="1.2"/><circle cx="4" cy="8.25" r="1.2"/><circle cx="1.5" cy="10.5" r="1.2"/></svg></button>
+      <button class="link is-press" type="button"><span>Monitors</span><svg width="7" height="11" viewBox="0 0 8 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.2"/><circle cx="4" cy="3.75" r="1.2"/><circle cx="6.5" cy="6" r="1.2"/><circle cx="4" cy="8.25" r="1.2"/><circle cx="1.5" cy="10.5" r="1.2"/></svg></button>
+      <button class="link is-focus" type="button"><span>Monitors</span><svg width="7" height="11" viewBox="0 0 8 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.2"/><circle cx="4" cy="3.75" r="1.2"/><circle cx="6.5" cy="6" r="1.2"/><circle cx="4" cy="8.25" r="1.2"/><circle cx="1.5" cy="10.5" r="1.2"/></svg></button>
+    </div>
+
+    <div class="dark-strip">
+      <span class="row-lbl">on dark</span>
+      <button class="inverted" type="button"><span>Waitlist</span><svg width="7" height="11" viewBox="0 0 8 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.2"/><circle cx="4" cy="3.75" r="1.2"/><circle cx="6.5" cy="6" r="1.2"/><circle cx="4" cy="8.25" r="1.2"/><circle cx="1.5" cy="10.5" r="1.2"/></svg></button>
+      <button class="inverted is-hover" type="button"><span>Waitlist</span><svg width="7" height="11" viewBox="0 0 8 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.2"/><circle cx="4" cy="3.75" r="1.2"/><circle cx="6.5" cy="6" r="1.2"/><circle cx="4" cy="8.25" r="1.2"/><circle cx="1.5" cy="10.5" r="1.2"/></svg></button>
+      <button class="inverted is-press" type="button"><span>Waitlist</span><svg width="7" height="11" viewBox="0 0 8 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.2"/><circle cx="4" cy="3.75" r="1.2"/><circle cx="6.5" cy="6" r="1.2"/><circle cx="4" cy="8.25" r="1.2"/><circle cx="1.5" cy="10.5" r="1.2"/></svg></button>
+      <button class="inverted is-focus" type="button"><span>Waitlist</span><svg width="7" height="11" viewBox="0 0 8 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.2"/><circle cx="4" cy="3.75" r="1.2"/><circle cx="6.5" cy="6" r="1.2"/><circle cx="4" cy="8.25" r="1.2"/><circle cx="1.5" cy="10.5" r="1.2"/></svg></button>
+    </div>
+  </div>
+</template>
+
+<!-- 7. Floating frosted glass navigation -->
+<template id="navigation" data-name="Navigation · centered frosted glass island, banner strip and dot icons" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-mono); }
+    .stack { padding: 28px; display: grid; gap: 20px; }
+    .backdrop {
+      border-radius: 8px; padding: 26px 28px;
+      background:
+        radial-gradient(circle at 22% 30%, #808389 0%, transparent 45%),
+        radial-gradient(circle at 78% 72%, #6d7076 0%, transparent 48%),
+        linear-gradient(125deg, #222326 0%, #3d3f44 50%, #191a1d 100%);
+    }
+    .light-stage {
+      border-radius: 8px; padding: 24px 28px;
+      background:
+        radial-gradient(circle, rgba(4, 4, 4, .12) 1px, transparent 1.5px) 0 0 / 48px 48px,
+        var(--taste-surface);
+    }
+    .island { display: grid; gap: 8px; }
+    .banner {
+      height: 32px; border-radius: 4px; background: var(--taste-accent); color: var(--taste-ink);
+      display: grid; place-items: center;
+      font-size: 11px; line-height: 1.25; text-transform: uppercase;
+    }
+    .nav {
+      height: 48px; padding: 0 18px; border-radius: 4px;
+      background: rgba(216, 217, 217, .55);
+      backdrop-filter: blur(45px); -webkit-backdrop-filter: blur(45px);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .wordmark { font: 700 18px/1 var(--taste-dot); font-variation-settings: 'ROND' 100; text-transform: uppercase; color: var(--taste-ink); }
+    .items { display: flex; align-items: center; gap: 20px; }
+    .items a {
+      color: var(--taste-ink); text-decoration: none; font-size: 13px; line-height: 1.25; text-transform: uppercase;
+      transition: opacity 150ms var(--taste-ease);
+    }
+    .items a:hover { opacity: .52; }
+    .items a:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 4px; border-radius: 2px; }
+    .tools { display: flex; align-items: center; gap: 12px; }
+    .icon-btn {
+      width: 28px; height: 28px; padding: 0; border: 0; border-radius: 4px;
+      background: transparent; color: var(--taste-ink); display: grid; place-items: center; cursor: pointer;
+      transition: background-color 150ms var(--taste-ease);
+    }
+    .icon-btn:hover { background: rgba(4, 4, 4, .08); }
+    .icon-btn:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      .items a, .icon-btn { transition: none; }
+    }
+  </style>
+  <div class="stack">
+    <div class="backdrop">
+      <div class="island">
+        <div class="banner">Direct studio dispatch · complimentary shipping worldwide</div>
+        <nav class="nav" aria-label="Floating dark-backdrop header">
+          <span class="wordmark">FORMA (0)</span>
+          <div class="items">
+            <a href="#audio">Audio</a>
+            <a href="#portables">Portables</a>
+            <a href="#time">Time</a>
+            <a href="#parts">Parts</a>
+            <a href="#journal">Journal</a>
+          </div>
+          <div class="tools">
+            <button class="icon-btn" type="button" aria-label="Bag">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <circle cx="6" cy="2" r="1"/><circle cx="10" cy="2" r="1"/><circle cx="8" cy="1" r="1"/>
+                <circle cx="3" cy="5" r="1"/><circle cx="6" cy="5" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="12" cy="5" r="1"/>
+                <circle cx="3" cy="8" r="1"/><circle cx="12" cy="8" r="1"/>
+                <circle cx="3" cy="11" r="1"/><circle cx="12" cy="11" r="1"/>
+                <circle cx="3" cy="14" r="1"/><circle cx="6" cy="14" r="1"/><circle cx="9" cy="14" r="1"/><circle cx="12" cy="14" r="1"/>
+              </svg>
+            </button>
+            <button class="icon-btn" type="button" aria-label="Account">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <circle cx="8" cy="3" r="1"/><circle cx="6" cy="5" r="1"/><circle cx="10" cy="5" r="1"/><circle cx="8" cy="7" r="1"/>
+                <circle cx="4" cy="11" r="1"/><circle cx="7" cy="10" r="1"/><circle cx="9" cy="10" r="1"/><circle cx="12" cy="11" r="1"/>
+                <circle cx="3" cy="14" r="1"/><circle cx="13" cy="14" r="1"/>
+              </svg>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </div>
+
+    <div class="light-stage">
+      <nav class="nav" aria-label="Floating light-ground header">
+        <span class="wordmark">FORMA (0)</span>
+        <div class="items">
+          <a href="#audio">Audio</a>
+          <a href="#portables">Portables</a>
+          <a href="#time">Time</a>
+          <a href="#parts">Parts</a>
+          <a href="#journal">Journal</a>
+        </div>
+        <div class="tools">
+          <button class="icon-btn" type="button" aria-label="Bag">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <circle cx="6" cy="2" r="1"/><circle cx="10" cy="2" r="1"/><circle cx="8" cy="1" r="1"/>
+              <circle cx="3" cy="5" r="1"/><circle cx="6" cy="5" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="12" cy="5" r="1"/>
+              <circle cx="3" cy="8" r="1"/><circle cx="12" cy="8" r="1"/>
+              <circle cx="3" cy="11" r="1"/><circle cx="12" cy="11" r="1"/>
+              <circle cx="3" cy="14" r="1"/><circle cx="6" cy="14" r="1"/><circle cx="9" cy="14" r="1"/><circle cx="12" cy="14" r="1"/>
+            </svg>
+          </button>
+          <button class="icon-btn" type="button" aria-label="Account">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <circle cx="8" cy="3" r="1"/><circle cx="6" cy="5" r="1"/><circle cx="10" cy="5" r="1"/><circle cx="8" cy="7" r="1"/>
+              <circle cx="4" cy="11" r="1"/><circle cx="7" cy="10" r="1"/><circle cx="9" cy="10" r="1"/><circle cx="12" cy="11" r="1"/>
+              <circle cx="3" cy="14" r="1"/><circle cx="13" cy="14" r="1"/>
+            </svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </div>
+</template>
+
+<!-- 8. Studio plinth product cards -->
+<template id="product-cards" data-name="Card · borderless matte studio plinths with hover zoom" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 28px; }
+    .card { display: flex; flex-direction: column; text-decoration: none; color: inherit; }
+    .card:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 6px; border-radius: 8px; }
+    .plinth {
+      aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden;
+      background: linear-gradient(180deg, #edeff2 0%, #e1e3e7 100%);
+      display: grid; place-items: center;
+    }
+    .plinth svg { width: 100%; height: 100%; transition: transform 500ms var(--taste-ease); }
+    .card:hover .plinth svg { transform: scale(1.03); }
+    h3 { margin: 16px 0 6px; font: 400 24px/1.10 var(--taste-serif); color: var(--taste-ink); }
+    p { margin: 0 0 14px; font: 400 15px/1.35 var(--taste-sans); color: var(--taste-ink-soft); }
+    .action {
+      display: inline-flex; align-items: center; gap: 10px;
+      font: 400 12px/1.25 var(--taste-mono); text-transform: uppercase; color: #3c3c3c;
+    }
+    .action span { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+    .action svg { transition: transform 200ms var(--taste-ease); }
+    .card:hover .action { color: var(--taste-ink); }
+    .card:hover .action svg { transform: translateX(3px); }
+    @media (prefers-reduced-motion: reduce) {
+      .plinth svg, .action svg { transition: none; }
+      .card:hover .plinth svg, .card:hover .action svg { transform: none; }
+    }
+  </style>
+  <div class="grid">
+    <a class="card" href="#pulse-monitor">
+      <div class="plinth">
+        <svg viewBox="0 0 320 240" role="img" aria-label="Pair of transparent stem wireless monitors in matte yellow and ceramic white">
+          <defs>
+            <radialGradient id="plinthGlow1" cx="50%" cy="46%" r="52%">
+              <stop offset="0%" stop-color="#f7f8fa"/>
+              <stop offset="100%" stop-color="#dfe2e7"/>
+            </radialGradient>
+            <linearGradient id="yellowPod" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffe14d"/>
+              <stop offset="55%" stop-color="#ffc700"/>
+              <stop offset="100%" stop-color="#c99800"/>
+            </linearGradient>
+            <linearGradient id="clearStem" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="rgba(255,255,255,.78)"/>
+              <stop offset="35%" stop-color="rgba(218,222,228,.45)"/>
+              <stop offset="100%" stop-color="rgba(255,255,255,.82)"/>
+            </linearGradient>
+            <filter id="objSh1" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#1a1c20" flood-opacity=".18"/>
+            </filter>
+          </defs>
+          <rect width="320" height="240" fill="url(#plinthGlow1)"/>
+          <!-- Ground contact shadows -->
+          <ellipse cx="122" cy="196" rx="34" ry="8" fill="rgba(4,4,4,.1)"/>
+          <ellipse cx="198" cy="204" rx="36" ry="8" fill="rgba(4,4,4,.1)"/>
+
+          <!-- Left yellow + smoked-stem acoustic bud -->
+          <g transform="translate(88, 36)" filter="url(#objSh1)">
+            <ellipse cx="28" cy="36" rx="28" ry="24" fill="url(#yellowPod)"/>
+            <ellipse cx="15" cy="38" rx="14" ry="17" fill="#232428"/>
+            <rect x="22" y="20" width="28" height="122" rx="14" fill="#1b1c1f" stroke="rgba(255,255,255,.28)" stroke-width="1.5"/>
+            <rect x="27" y="26" width="18" height="110" rx="9" fill="#292b30"/>
+            <rect x="33" y="48" width="6" height="58" rx="3" fill="#464950"/>
+            <circle cx="36" cy="38" r="5" fill="#d71921"/>
+            <circle cx="36" cy="120" r="3" fill="#8b8e94"/>
+            <rect x="24" y="22" width="6" height="114" rx="3" fill="rgba(255,255,255,.2)"/>
+          </g>
+
+          <!-- Right ceramic white + transparent-stem acoustic bud -->
+          <g transform="translate(158, 70)" filter="url(#objSh1)">
+            <ellipse cx="42" cy="86" rx="28" ry="24" fill="#f7f7f8" stroke="#d5d7dc" stroke-width="1.5"/>
+            <ellipse cx="54" cy="84" rx="14" ry="17" fill="#e2e4e8"/>
+            <rect x="16" y="4" width="28" height="112" rx="14" fill="url(#clearStem)" stroke="rgba(255,255,255,.9)" stroke-width="1.5"/>
+            <rect x="23" y="16" width="14" height="84" rx="7" fill="#d3d6dc"/>
+            <line x1="30" y1="26" x2="30" y2="74" stroke="#7d8087" stroke-width="2" stroke-dasharray="2 3"/>
+            <circle cx="30" cy="92" r="5" fill="#d71921"/>
+            <circle cx="30" cy="24" r="3" fill="#595a5a"/>
+          </g>
+        </svg>
+      </div>
+      <h3>Pulse Monitor M</h3>
+      <p>Dual-chamber acoustic transducer with exposed stem telemetry.</p>
+      <span class="action"><span>Discover</span><svg width="7" height="11" viewBox="0 0 8 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.2"/><circle cx="4" cy="3.75" r="1.2"/><circle cx="6.5" cy="6" r="1.2"/><circle cx="4" cy="8.25" r="1.2"/><circle cx="1.5" cy="10.5" r="1.2"/></svg></span>
+    </a>
+
+    <a class="card" href="#field-speaker">
+      <div class="plinth">
+        <svg viewBox="0 0 320 240" role="img" aria-label="Compact modular field speakers in matte charcoal, terracotta orange and teal">
+          <defs>
+            <radialGradient id="plinthGlow2" cx="50%" cy="46%" r="52%">
+              <stop offset="0%" stop-color="#f7f8fa"/>
+              <stop offset="100%" stop-color="#dfe2e7"/>
+            </radialGradient>
+            <pattern id="meshDot" width="5" height="5" patternUnits="userSpaceOnUse">
+              <circle cx="2.5" cy="2.5" r="1" fill="#090a0c"/>
+            </pattern>
+            <filter id="objSh2" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#1a1c20" flood-opacity=".2"/>
+            </filter>
+          </defs>
+          <rect width="320" height="240" fill="url(#plinthGlow2)"/>
+          <ellipse cx="160" cy="202" rx="92" ry="9" fill="rgba(4,4,4,.13)"/>
+
+          <!-- Rear terracotta orange modular speaker -->
+          <g transform="translate(166, 22)" filter="url(#objSh2)">
+            <rect x="0" y="0" width="82" height="112" rx="10" fill="#d94426"/>
+            <rect x="0" y="0" width="82" height="112" rx="10" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1"/>
+            <circle cx="66" cy="20" r="9" fill="#232528"/>
+            <circle cx="66" cy="20" r="3" fill="#d94426"/>
+            <circle cx="41" cy="70" r="28" fill="#b7351b"/>
+            <circle cx="41" cy="70" r="28" fill="url(#meshDot)" opacity=".45"/>
+          </g>
+
+          <!-- Front-left matte charcoal speaker -->
+          <g transform="translate(72, 74)" filter="url(#objSh2)">
+            <rect x="0" y="0" width="86" height="122" rx="10" fill="#23262b"/>
+            <circle cx="68" cy="18" r="8" fill="#ececee"/>
+            <circle cx="68" cy="40" r="7" fill="#d94426"/>
+            <rect x="65" y="34" width="6" height="12" rx="3" fill="#ff5b37" transform="rotate(-24 68 40)"/>
+            <rect x="14" y="20" width="4" height="14" rx="2" fill="#e5e7eb"/>
+            <circle cx="43" cy="80" r="30" fill="#15171a"/>
+            <circle cx="43" cy="80" r="30" fill="url(#meshDot)" opacity=".85"/>
+          </g>
+
+          <!-- Front-right horizontal teal speaker -->
+          <g transform="translate(152, 118)" filter="url(#objSh2)">
+            <rect x="0" y="0" width="108" height="78" rx="10" fill="#0e9f91"/>
+            <rect x="86" y="0" width="22" height="78" rx="6" fill="#0b867a"/>
+            <circle cx="42" cy="41" r="26" fill="#097d72"/>
+            <circle cx="42" cy="41" r="26" fill="url(#meshDot)" opacity=".4"/>
+            <circle cx="88" cy="58" r="9" fill="#ececee"/>
+            <circle cx="88" cy="58" r="4" fill="#0b867a"/>
+            <circle cx="88" cy="18" r="3.5" fill="#17191c"/>
+          </g>
+        </svg>
+      </div>
+      <h3>Field Speaker S</h3>
+      <p>Compact anodized aluminum body with tactile rotary gain control.</p>
+      <span class="action"><span>Discover</span><svg width="7" height="11" viewBox="0 0 8 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.2"/><circle cx="4" cy="3.75" r="1.2"/><circle cx="6.5" cy="6" r="1.2"/><circle cx="4" cy="8.25" r="1.2"/><circle cx="1.5" cy="10.5" r="1.2"/></svg></span>
+    </a>
+  </div>
+</template>
+
+<!-- 9. Asymmetric editorial split + obsidian hardware showcase band -->
+<template id="editorial-split" data-name="Layout · asymmetric 50% editorial split into obsidian reveal band" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .split {
+      padding: 40px 32px 44px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start;
+    }
+    .stamp {
+      font: 700 20px/1.00 var(--taste-dot); font-variation-settings: 'ROND' 100;
+      text-transform: uppercase; color: var(--taste-ink);
+    }
+    .col h2 { margin: 0 0 12px; font: 400 32px/1.00 var(--taste-serif); color: var(--taste-ink); }
+    .col p { margin: 0 0 22px; font: 400 16px/1.30 var(--taste-sans); color: var(--taste-ink-soft); }
+    .dark-cta {
+      display: inline-flex; align-items: center; gap: 14px; height: 40px; padding: 0 16px;
+      border: 0; border-radius: 6px; background: var(--taste-ink); color: #ffffff;
+      font: 400 12px/1.25 var(--taste-mono); text-transform: uppercase; cursor: pointer;
+      transition: background-color 200ms var(--taste-ease);
+    }
+    .dark-cta:hover { background: #262626; }
+    .dark-cta:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; }
+    .band {
+      background: #000000; color: #ffffff; text-align: center;
+      padding: 48px 32px 0; overflow: hidden;
+    }
+    .band h2 { margin: 0 auto 20px; max-width: 440px; font: 400 36px/1.02 var(--taste-serif); color: #ffffff; }
+    .light-cta {
+      display: inline-flex; align-items: center; justify-content: center; height: 38px; padding: 0 18px;
+      border: 0; border-radius: 4px; background: #ffffff; color: var(--taste-ink);
+      font: 400 12px/1.25 var(--taste-mono); text-transform: uppercase; cursor: pointer;
+      transition: opacity 200ms var(--taste-ease);
+    }
+    .light-cta:hover { opacity: .86; }
+    .light-cta:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 3px; }
+    .chassis { display: block; width: 100%; height: 176px; margin-top: 28px; }
+    @media (prefers-reduced-motion: reduce) {
+      .dark-cta, .light-cta { transition: none; }
+    }
+  </style>
+  <section class="split">
+    <div class="stamp">ZURICH, NOV 2026</div>
+    <div class="col">
+      <h2>Inside the anechoic chamber with sound artist Linnea Holm.</h2>
+      <p>Recorded during final acoustic tuning for Studio ( 1 ) Pro.</p>
+      <button class="dark-cta" type="button">
+        <span>Read the dispatch</span>
+        <svg width="7" height="11" viewBox="0 0 8 12" fill="currentColor" aria-hidden="true">
+          <circle cx="1.5" cy="1.5" r="1.2"/><circle cx="4" cy="3.75" r="1.2"/><circle cx="6.5" cy="6" r="1.2"/><circle cx="4" cy="8.25" r="1.2"/><circle cx="1.5" cy="10.5" r="1.2"/>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <section class="band">
+    <h2>Reserve Field Unit ( 0 ) ahead of first batch.</h2>
+    <button class="light-cta" type="button">Join the waitlist</button>
+    <svg class="chassis" viewBox="0 0 720 176" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Macro view of CNC machined brushed aluminum device corner with tactile crimson-dot switch, USB-C port and acoustic grille">
+      <defs>
+        <linearGradient id="topDeck" x1="0" y1="0" x2="1" y2="0.4">
+          <stop offset="0%" stop-color="#e2e5ea"/>
+          <stop offset="28%" stop-color="#8b909a"/>
+          <stop offset="68%" stop-color="#4e535c"/>
+          <stop offset="100%" stop-color="#2b2e34"/>
+        </linearGradient>
+        <linearGradient id="leftEdge" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#9ca1ab"/>
+          <stop offset="45%" stop-color="#555a63"/>
+          <stop offset="100%" stop-color="#1e2024"/>
+        </linearGradient>
+        <linearGradient id="rightEdge" x1="0" y1="0" x2="1" y2="0.8">
+          <stop offset="0%" stop-color="#696e78"/>
+          <stop offset="45%" stop-color="#43474f"/>
+          <stop offset="100%" stop-color="#222429"/>
+        </linearGradient>
+        <linearGradient id="portTrim" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#adb2bc"/>
+          <stop offset="100%" stop-color="#666b75"/>
+        </linearGradient>
+        <pattern id="micGrid" width="4" height="4" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1" fill="#090a0c"/>
+        </pattern>
+      </defs>
+      <!-- Ambient rim glow behind CNC corner -->
+      <radialGradient id="rimLight" cx="50%" cy="22%" r="48%">
+        <stop offset="0%" stop-color="#5c6473" stop-opacity=".38"/>
+        <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+      </radialGradient>
+      <rect width="720" height="176" fill="url(#rimLight)"/>
+
+      <!-- Machined aluminum upper housing -->
+      <path d="M126,176 L316,24 C328,15 344,14 358,20 L720,176 Z" fill="url(#topDeck)"/>
+      <!-- Crisp CNC top specular ridge -->
+      <path d="M132,176 L318,27 C329,19 343,18 356,24 L714,176" fill="none" stroke="rgba(255,255,255,.52)" stroke-width="1.5"/>
+      <!-- Chamfered corner highlight seam -->
+      <path d="M180,176 L326,64 C336,56 350,55 362,61 L634,176" fill="none" stroke="#0d0f12" stroke-width="3.5"/>
+      <path d="M182,176 L327,66 C337,58 350,57 362,63 L630,176" fill="none" stroke="rgba(255,255,255,.46)" stroke-width="1.2"/>
+
+      <!-- Left beveled face with tactile switch & crimson recording dot -->
+      <path d="M180,176 L332,62 L332,176 Z" fill="url(#leftEdge)"/>
+      <!-- Recessed tactile physical REC switch pocket -->
+      <g transform="translate(236, 126) rotate(-37)">
+        <rect x="-3" y="-3" width="72" height="34" rx="8" fill="#17191d"/>
+        <rect x="0" y="0" width="66" height="28" rx="6" fill="#e1e4e9" stroke="#8a8f98" stroke-width="1"/>
+        <rect x="2" y="1" width="62" height="5" rx="2.5" fill="rgba(255,255,255,.65)"/>
+        <circle cx="48" cy="14" r="5" fill="#d71921"/>
+        <line x1="14" y1="14" x2="32" y2="14" stroke="#595a5a" stroke-width="1.8" stroke-linecap="round"/>
+      </g>
+
+      <!-- Right machined sidewall with USB-C port & perforated speaker grille -->
+      <path d="M332,62 C342,57 353,58 362,62 L632,176 L332,176 Z" fill="url(#rightEdge)"/>
+      <!-- Machined port surround -->
+      <g transform="translate(384, 88) rotate(22.5)">
+        <rect x="0" y="0" width="166" height="44" rx="22" fill="url(#portTrim)"/>
+        <!-- USB-C port cavity -->
+        <rect x="18" y="14" width="46" height="16" rx="8" fill="#101114" stroke="#454952" stroke-width="1.5"/>
+        <rect x="26" y="20" width="30" height="4" rx="2" fill="#4f545e"/>
+        <!-- Circular acoustic transducer mesh -->
+        <circle cx="94" cy="22" r="14" fill="#1b1d21"/>
+        <circle cx="94" cy="22" r="13" fill="url(#micGrid)"/>
+        <!-- Recessed Torx screw -->
+        <circle cx="136" cy="22" r="6" fill="#464a52" stroke="#2c2f36" stroke-width="1"/>
+        <circle cx="136" cy="22" r="2.2" fill="#1c1e22"/>
+      </g>
+    </svg>
+  </section>
+</template>
+
+<!-- 10. Flat architectural dialog with signal yellow primary CTA -->
+<template id="dialog" data-name="Dialog · borderless matte modal with signal yellow action" data-w="540">
+  <style>
+    :host { display: block; background: #464749; color: var(--taste-ink); font-family: var(--taste-sans); }
+    .scrim {
+      padding: 36px 28px;
+      background:
+        radial-gradient(circle, rgba(255, 255, 255, .18) 1px, transparent 1.5px) 0 0 / 48px 48px,
+        rgba(60, 60, 60, .74);
+    }
+    .modal {
+      background: #e2e2e3; border-radius: 4px; padding: 28px;
+    }
+    .eyebrow {
+      font: 400 13px/1.25 var(--taste-mono); text-transform: uppercase;
+      color: var(--taste-ink); margin-bottom: 18px;
+    }
+    h2 { margin: 0 0 8px; font: 400 26px/1.10 var(--taste-serif); color: var(--taste-ink); }
+    p { margin: 0 0 26px; font: 400 15px/1.35 var(--taste-sans); color: #3c3c3c; }
+    .primary {
+      width: 100%; height: 42px; border: 0; border-radius: 4px;
+      background: var(--taste-accent); color: var(--taste-ink);
+      font: 400 12px/1.25 var(--taste-mono); text-transform: uppercase; cursor: pointer;
+      transition: background-color 200ms var(--taste-ease), transform 150ms var(--taste-ease);
+    }
+    .primary:hover { background: #ebb700; }
+    .primary:active { transform: scale(.99); }
+    .primary:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; }
+    .secondary-wrap { margin-top: 14px; text-align: center; }
+    .secondary {
+      border: 0; background: transparent; padding: 4px 6px; border-radius: 2px;
+      font: 400 11px/1.25 var(--taste-mono); text-transform: uppercase;
+      color: #3c3c3c; text-decoration: underline; text-underline-offset: 4px; cursor: pointer;
+      transition: color 150ms var(--taste-ease);
+    }
+    .secondary:hover { color: var(--taste-ink); }
+    .secondary:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      .primary, .secondary { transition: none; }
+      .primary:active { transform: none; }
+    }
+  </style>
+  <div class="scrim">
+    <div class="modal" role="dialog" aria-labelledby="dlg-title">
+      <div class="eyebrow">Dispatch Region</div>
+      <h2 id="dlg-title">Confirm your shipping depot?</h2>
+      <p>Your connection routes through Montreal while viewing inventory allocated for Zurich.</p>
+      <button class="primary" type="button">Switch to North America</button>
+      <div class="secondary-wrap">
+        <button class="secondary" type="button">Remain on European depot</button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- 11. Application: novel hardware acoustic calibration & telemetry panel -->
+<template id="application" data-name="Application · acoustic calibration and hardware telemetry panel" data-w="600">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .panel { padding: 28px; display: grid; gap: 20px; }
+    .top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+      padding: 18px 20px; border-radius: 8px; background: var(--taste-ink); color: #ffffff;
+      background-image: radial-gradient(circle, rgba(255, 255, 255, .24) 1px, transparent 1.5px);
+      background-size: 28px 28px;
+    }
+    .unit-tag {
+      font: 700 18px/1.00 var(--taste-dot); font-variation-settings: 'ROND' 100;
+      text-transform: uppercase; color: rgba(255, 255, 255, .86);
+    }
+    .title { margin: 8px 0 0; font: 400 28px/1.05 var(--taste-serif); color: #ffffff; }
+    .status {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px;
+      border-radius: 4px; background: rgba(255, 255, 255, .1);
+      font: 400 11px/1.2 var(--taste-mono); text-transform: uppercase; color: #ffffff;
+    }
+    .pip { width: 7px; height: 7px; border-radius: 50%; background: var(--taste-accent); }
+    .label { font: 400 11px/1.25 var(--taste-mono); text-transform: uppercase; color: var(--taste-ink-soft); margin-bottom: 10px; }
+    .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .mode {
+      height: 38px; border: 0; border-radius: 6px; background: var(--taste-surface); color: var(--taste-ink);
+      font: 400 12px/1.25 var(--taste-mono); text-transform: uppercase; cursor: pointer;
+      transition: background-color 200ms var(--taste-ease), color 200ms var(--taste-ease);
+    }
+    .mode:hover { background: #dfe0e3; }
+    .mode[aria-pressed="true"] { background: var(--taste-ink); color: #ffffff; }
+    .mode:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    .eq { background: var(--taste-surface); border-radius: 8px; padding: 18px 20px; display: grid; gap: 14px; }
+    .band { display: grid; grid-template-columns: 54px 1fr 48px auto; align-items: center; gap: 12px; }
+    .bname { font: 400 12px/1.25 var(--taste-mono); text-transform: uppercase; color: var(--taste-ink); }
+    .dots { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; align-items: center; }
+    .dots i { display: block; height: 6px; border-radius: 9999px; background: rgba(89, 90, 90, .2); transition: background-color 150ms var(--taste-ease); }
+    .dots i.on { background: var(--taste-ink); }
+    .dots i.peak { background: var(--taste-accent); }
+    .db { font: 400 12px/1.25 var(--taste-mono); color: var(--taste-ink-soft); text-align: right; font-variant-numeric: tabular-nums; }
+    .steps { display: flex; gap: 4px; }
+    .step {
+      width: 26px; height: 26px; border: 0; border-radius: 4px; background: #ffffff; color: var(--taste-ink);
+      font: 400 14px/1 var(--taste-mono); cursor: pointer;
+      transition: background-color 150ms var(--taste-ease);
+    }
+    .step:hover { background: #dcdde0; }
+    .step:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    .toggles { display: grid; gap: 8px; }
+    .trow {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      padding: 14px 18px; border-radius: 8px; background: var(--taste-surface);
+    }
+    .tcopy strong { display: block; font: 400 15px/1.3 var(--taste-sans); color: var(--taste-ink); }
+    .tcopy span { font: 400 11px/1.3 var(--taste-mono); text-transform: uppercase; color: var(--taste-ink-soft); }
+    .switch {
+      position: relative; width: 42px; height: 24px; padding: 0; border: 0; border-radius: 4px;
+      background: rgba(89, 90, 90, .26); cursor: pointer; flex-shrink: 0;
+      transition: background-color 200ms var(--taste-ease);
+    }
+    .switch::after {
+      content: ""; position: absolute; top: 4px; left: 4px; width: 16px; height: 16px; border-radius: 2px;
+      background: #ffffff; transition: transform 200ms var(--taste-ease), background-color 200ms var(--taste-ease);
+    }
+    .switch[aria-checked="true"] { background: var(--taste-ink); }
+    .switch[aria-checked="true"]::after { transform: translateX(18px); background: var(--taste-accent); }
+    .switch:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; }
+    .foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 4px; }
+    .checksum { font: 400 11px/1.25 var(--taste-mono); text-transform: uppercase; color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; }
+    .apply {
+      display: inline-flex; align-items: center; gap: 12px; height: 40px; padding: 0 18px;
+      border: 0; border-radius: 6px; background: var(--taste-ink); color: #ffffff;
+      font: 400 12px/1.25 var(--taste-mono); text-transform: uppercase; cursor: pointer;
+      transition: background-color 200ms var(--taste-ease);
+    }
+    .apply:hover { background: #262626; }
+    .apply:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) {
+      .mode, .dots i, .step, .switch, .switch::after, .apply { transition: none; }
+    }
+  </style>
+  <div class="panel">
+    <header class="top">
+      <div>
+        <div class="unit-tag">UNIT ( 04 ) · FW 2.4.1</div>
+        <h2 class="title">Acoustic calibration</h2>
+      </div>
+      <div class="status"><span class="pip" aria-hidden="true"></span><span class="st-text">SYNCED · 94%</span></div>
+    </header>
+
+    <div>
+      <div class="label">Monitoring Profile</div>
+      <div class="modes" role="group" aria-label="Monitoring profile">
+        <button class="mode" type="button" data-mode="transparent" aria-pressed="false">Transparent</button>
+        <button class="mode" type="button" data-mode="reference" aria-pressed="true">Reference</button>
+        <button class="mode" type="button" data-mode="isolation" aria-pressed="false">Isolation</button>
+      </div>
+    </div>
+
+    <div class="eq" aria-label="Three-band acoustic response">
+      <div class="band" data-band="0">
+        <span class="bname">Low</span>
+        <div class="dots" aria-hidden="true"></div>
+        <span class="db">+1 dB</span>
+        <div class="steps"><button class="step" type="button" data-d="-1" aria-label="Decrease low">−</button><button class="step" type="button" data-d="1" aria-label="Increase low">+</button></div>
+      </div>
+      <div class="band" data-band="1">
+        <span class="bname">Mid</span>
+        <div class="dots" aria-hidden="true"></div>
+        <span class="db">0 dB</span>
+        <div class="steps"><button class="step" type="button" data-d="-1" aria-label="Decrease mid">−</button><button class="step" type="button" data-d="1" aria-label="Increase mid">+</button></div>
+      </div>
+      <div class="band" data-band="2">
+        <span class="bname">Air</span>
+        <div class="dots" aria-hidden="true"></div>
+        <span class="db">+2 dB</span>
+        <div class="steps"><button class="step" type="button" data-d="-1" aria-label="Decrease air">−</button><button class="step" type="button" data-d="1" aria-label="Increase air">+</button></div>
+      </div>
+    </div>
+
+    <div class="toggles">
+      <div class="trow">
+        <div class="tcopy">
+          <strong>Direct low-latency bypass</strong>
+          <span>Bypasses DSP buffer · 1.8 ms path</span>
+        </div>
+        <button class="switch" type="button" role="switch" aria-checked="true" aria-label="Direct low-latency bypass"></button>
+      </div>
+      <div class="trow">
+        <div class="tcopy">
+          <strong>Chassis optical indicator</strong>
+          <span>Pulse LED on active signal lock</span>
+        </div>
+        <button class="switch" type="button" role="switch" aria-checked="false" aria-label="Chassis optical indicator"></button>
+      </div>
+    </div>
+
+    <footer class="foot">
+      <span class="checksum">CRC 8A4F · 48 KHZ / 24-BIT</span>
+      <button class="apply" type="button">
+        <span class="apply-lbl">Write profile</span>
+        <svg width="7" height="11" viewBox="0 0 8 12" fill="currentColor" aria-hidden="true">
+          <circle cx="1.5" cy="1.5" r="1.2"/><circle cx="4" cy="3.75" r="1.2"/><circle cx="6.5" cy="6" r="1.2"/><circle cx="4" cy="8.25" r="1.2"/><circle cx="1.5" cy="10.5" r="1.2"/>
+        </svg>
+      </button>
+    </footer>
+  </div>
+</template>
+<script>
+  taste.setup('application', (root) => {
+    const presets = { transparent: [5, 7, 9], reference: [7, 6, 8], isolation: [10, 6, 7] }
+    let levels = [...presets.reference]
+    const bands = [...root.querySelectorAll('.band')]
+    const render = () => {
+      bands.forEach((b, idx) => {
+        const v = levels[idx]
+        const dots = b.querySelector('.dots')
+        dots.innerHTML = Array.from({ length: 12 }, (_, i) => {
+          const cls = i + 1 === v ? 'peak' : i + 1 < v ? 'on' : ''
+          return `<i class="${cls}"></i>`
+        }).join('')
+        const db = v - 6
+        b.querySelector('.db').textContent = (db > 0 ? '+' : '') + db + ' dB'
+      })
+    }
+    const modeBtns = [...root.querySelectorAll('.mode')]
+    const onMode = (e) => {
+      const btn = e.currentTarget
+      modeBtns.forEach((m) => m.setAttribute('aria-pressed', String(m === btn)))
+      levels = [...presets[btn.dataset.mode]]
+      render()
+    }
+    modeBtns.forEach((m) => m.addEventListener('click', onMode))
+    const stepBtns = [...root.querySelectorAll('.step')]
+    const onStep = (e) => {
+      const btn = e.currentTarget
+      const idx = Number(btn.closest('.band').dataset.band)
+      levels[idx] = Math.max(1, Math.min(12, levels[idx] + Number(btn.dataset.d)))
+      render()
+    }
+    stepBtns.forEach((s) => s.addEventListener('click', onStep))
+    const switches = [...root.querySelectorAll('.switch')]
+    const onSwitch = (e) => {
+      const sw = e.currentTarget
+      sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true'))
+    }
+    switches.forEach((sw) => sw.addEventListener('click', onSwitch))
+    const applyBtn = root.querySelector('.apply')
+    const applyLbl = root.querySelector('.apply-lbl')
+    let timer = null
+    const onApply = () => {
+      applyLbl.textContent = 'Profile stored'
+      clearTimeout(timer)
+      timer = setTimeout(() => { applyLbl.textContent = 'Write profile' }, 1400)
+    }
+    applyBtn.addEventListener('click', onApply)
+    render()
+    return () => {
+      clearTimeout(timer)
+      modeBtns.forEach((m) => m.removeEventListener('click', onMode))
+      stepBtns.forEach((s) => s.removeEventListener('click', onStep))
+      switches.forEach((sw) => sw.removeEventListener('click', onSwitch))
+      applyBtn.removeEventListener('click', onApply)
+    }
+  })
+</script>
+</body>
+</html>

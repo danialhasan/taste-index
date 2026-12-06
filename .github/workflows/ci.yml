@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Clean-room build and verify
+        run: |
+          rm -rf dist index.html
+          node build.mjs
+          node -e '
+            import("node:fs").then((fs) => {
+              const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+              if (manifest.length !== 15) throw new Error(`Expected 15 systems, got ${manifest.length}`);
+              const distIndex = fs.readFileSync("dist/index.html", "utf8");
+              if (distIndex.includes("/Users/")) throw new Error("Local /Users/ path leaked into dist/index.html");
+              for (const item of manifest) {
+                const htmlPath = `dist/${item.slug}/index.html`;
+                const jsPath = `dist/${item.slug}/canvas.js`;
+                const thumbPath = `dist/_thumbs/${item.slug}.png`;
+                for (const p of [htmlPath, jsPath, thumbPath]) {
+                  if (!fs.existsSync(p)) throw new Error(`Missing built artifact: ${p}`);
+                }
+                const files = fs.readdirSync(`dist/${item.slug}`);
+                if (files.some((f) => /^source\./i.test(f))) {
+                  throw new Error(`Third-party source.* leaked into dist/${item.slug}`);
+                }
+                const html = fs.readFileSync(htmlPath, "utf8");
+                if (/id="source"/i.test(html)) {
+                  throw new Error(`Source template not stripped from ${htmlPath}`);
+                }
+              }
+              console.log(`Verified ${manifest.length} canvases in clean-room dist/ with 0 source.* files.`);
+            });
+          '

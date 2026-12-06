@@ -1,0 +1,12 @@
+{
+  "name": "taste-index",
+  "version": "1.0.0",
+  "description": "Interactive index of 15 extracted design systems in real HTML/CSS/JS, built for AI coding agents and design engineers.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && python3 -m http.server 4174 --bind 127.0.0.1 -d dist",
+    "deploy": "node build.mjs && npx --yes wrangler deploy"
+  }
+}

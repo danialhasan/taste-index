@@ -1,0 +1,8 @@
+**/source.*
+*/source.*
+.DS_Store
+node_modules/
+dist/
+/index.html
+.wrangler/
+.cloudflare/

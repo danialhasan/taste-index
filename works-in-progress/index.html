@@ -1,0 +1,1739 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Works in Progress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,700;1,8..60,400&display=swap">
+<style>
+  /* The canvas around the pieces, never the pieces themselves. */
+  :root {
+    --canvas: #ebe6e1;
+    --canvas-ink: #635e5a;
+    --canvas-ink-strong: #121212;
+    --canvas-panel: rgba(255, 247, 244, 0.94);
+    --canvas-line: rgba(18, 18, 18, 0.14);
+  }
+  /* The taste's values, named by role. Pieces use these, so they can be lifted in one go. */
+  :root {
+    --taste-ground: #fff7f4;
+    --taste-ink: #000000;
+    --taste-line: #121212;
+    --taste-accent: #f4d06f;
+    --taste-plate-indigo: #363b8f;
+    --taste-plate-sage: #cee0dc;
+    --taste-plate-crimson: #e20a39;
+    --taste-serif: 'Source Serif 4', Georgia, serif;
+    --taste-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --taste-ease: ease-in-out;
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · Works in Progress
+Source:   https://worksinprogress.co/ · captured 2026-12-05 (source.png is the reference: not committed, remove it before sharing)
+Feels:    warm newsprint intellectualism; blush paper ruled in 1px black ink, bold flat print plates, editorial serif meets crisp mono
+Rules:    - Ground #fff7f4, ink #000000, rules 1px #121212; zero border-radius (0px) and zero drop shadows anywhere
+          - Four chromatic section plates: #363b8f indigo, #f4d06f ochre, #cee0dc sage, #e20a39 crimson; white #ffffff ink on dark
+          - Display serif 700 at 28/32 (1.14) and cards 20/26 (1.30); body serif 400 at 14/21 or 12/18 (1.50), tracking 0
+          - Grotesque mono pairs 300 light (11–14px nav, tags, labels) with 700 bold (12–14px author bylines and Read more →)
+          - Feature plate overlaps the bottom-left 47% of full-bleed art under an 8px colour stripe; card gaps stay at 15px
+          - Flat colour flips run 150ms ease-in-out (#000000 to #f4d06f on Subscribe); artwork zoom 500ms ease, shimmer 5s linear
+Swaps:    Editor (Regular/Bold/Italic) → Source Serif 4 (400/700): Editor is licensed; GT America Mono (Light/Bold) → IBM Plex Mono (300/700): licensed
+Avoid:    rounded corners, drop shadows, muted grey dividers, gradients outside subtle paper shimmer, sans-serif body text
+-->
+
+<!-- 1. Source: shown once, whole, for side-by-side reference. -->
+<template id="source" data-name="Source · worksinprogress.co desktop capture (1440×900)" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-mono); font-weight: 400; }
+    .wrap { padding: 28px; }
+    .frame { border: 1px solid var(--taste-line); background: #ffffff; line-height: 0; }
+    img { display: block; width: 100%; height: auto; }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--taste-line);
+      font-size: 11px;
+      line-height: 15px;
+      font-weight: 400;
+    }
+    .meta strong { font-weight: 700; }
+  </style>
+  <div class="wrap">
+    <div class="frame">
+      <img src="source.png" alt="Full desktop capture of worksinprogress.co at 1440 by 900 pixels">
+    </div>
+    <div class="meta">
+      <span><strong>worksinprogress.co</strong> · first screen reference</span>
+      <span>1440×900 px · captured 2026-12-05</span>
+    </div>
+  </div>
+</template>
+
+<!-- 2. Palette: proportional strip of measured page colours plus thematic companion ink pairings. -->
+<template id="palette" data-name="Palette · warm blush paper, four print plates and black ink" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-mono); font-weight: 400; }
+    .wrap { padding: 28px; }
+    .strip {
+      display: flex;
+      height: 112px;
+      border: 1px solid var(--taste-line);
+      background: var(--taste-ground);
+    }
+    .band { height: 100%; position: relative; }
+    .band + .band { border-left: 1px solid rgba(18, 18, 18, 0.16); }
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px 16px;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--taste-line);
+    }
+    .key { display: flex; flex-direction: column; gap: 4px; }
+    .swatch {
+      width: 18px;
+      height: 18px;
+      border: 1px solid var(--taste-line);
+      margin-bottom: 4px;
+    }
+    .hex { font-size: 12px; line-height: 15px; font-weight: 700; }
+    .role { font-size: 11px; line-height: 15px; font-weight: 300; color: var(--taste-line); }
+    .pairs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin-top: 20px;
+      border: 1px solid var(--taste-line);
+    }
+    .pair {
+      padding: 10px 12px;
+      font-size: 11px;
+      line-height: 15px;
+      font-weight: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .pair + .pair { border-left: 1px solid var(--taste-line); }
+    .pair strong { font-weight: 700; font-size: 12px; }
+    .pair .alt { font-size: 10px; }
+  </style>
+  <div class="wrap">
+    <div class="strip" role="img" aria-label="Proportional colour strip of blush paper ground, four thematic print plates, and black ink">
+      <div class="band" style="flex:50;background:#fff7f4"></div>
+      <div class="band" style="flex:12;background:#363b8f"></div>
+      <div class="band" style="flex:10;background:#f4d06f"></div>
+      <div class="band" style="flex:8;background:#cee0dc"></div>
+      <div class="band" style="flex:8;background:#e20a39"></div>
+      <div class="band" style="flex:5;background:#121212"></div>
+      <div class="band" style="flex:4;background:#000000"></div>
+      <div class="band" style="flex:3;background:#ffffff"></div>
+    </div>
+    <div class="keys">
+      <div class="key"><span class="swatch" style="background:#fff7f4"></span><span class="hex">#fff7f4</span><span class="role">ground · page, cards, 50%</span></div>
+      <div class="key"><span class="swatch" style="background:#363b8f"></span><span class="hex">#363b8f</span><span class="role">science plate · banner, 12%</span></div>
+      <div class="key"><span class="swatch" style="background:#f4d06f"></span><span class="hex">#f4d06f</span><span class="role">ochre · CTAs, politics, 10%</span></div>
+      <div class="key"><span class="swatch" style="background:#cee0dc"></span><span class="hex">#cee0dc</span><span class="role">sage · lead plate, culture, 8%</span></div>
+      <div class="key"><span class="swatch" style="background:#e20a39"></span><span class="hex">#e20a39</span><span class="role">crimson · economics, 8%</span></div>
+      <div class="key"><span class="swatch" style="background:#121212"></span><span class="hex">#121212</span><span class="role">rule ink · 1px frames, 5%</span></div>
+      <div class="key"><span class="swatch" style="background:#000000"></span><span class="hex">#000000</span><span class="role">type ink · CTA rest, 4%</span></div>
+      <div class="key"><span class="swatch" style="background:#ffffff"></span><span class="hex">#ffffff</span><span class="role">inverted · dark plates, 3%</span></div>
+    </div>
+    <div class="pairs">
+      <div class="pair" style="background:#363b8f;color:#ffffff"><strong>Science</strong><span>#363b8f</span><span class="alt" style="color:#d8d9f1">alt #d8d9f1</span></div>
+      <div class="pair" style="background:#f4d06f;color:#000000"><strong>Politics</strong><span>#f4d06f</span><span class="alt" style="color:#4c3906">alt #4c3906</span></div>
+      <div class="pair" style="background:#cee0dc;color:#000000"><strong>Culture</strong><span>#cee0dc</span><span class="alt" style="color:#073429">alt #073429</span></div>
+      <div class="pair" style="background:#e20a39;color:#ffffff"><strong>Economics</strong><span>#e20a39</span><span class="alt" style="color:#f8e6ea">alt #f8e6ea</span></div>
+    </div>
+  </div>
+</template>
+
+<!-- 3. Fonts: specimen for each family with glyph set, measured weights, and swaps. -->
+<template id="fonts" data-name="Fonts · editorial book serif and grotesque mono" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); }
+    .wrap { padding: 28px; display: grid; gap: 20px; }
+    .card { border: 1px solid var(--taste-line); background: var(--taste-ground); }
+    .top {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px 24px;
+      align-items: end;
+      padding: 20px 20px 18px;
+    }
+    .aa { font-size: 88px; line-height: 0.84; letter-spacing: -0.02em; }
+    .set { font-size: 14px; line-height: 21px; color: var(--taste-line); word-break: break-word; }
+    .weights { border-top: 1px solid var(--taste-line); }
+    .wrow {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding: 11px 20px;
+      border-bottom: 1px solid var(--taste-line);
+      font-size: 17px;
+      line-height: 23px;
+    }
+    .wrow span {
+      font-family: var(--taste-mono);
+      font-style: normal;
+      font-size: 11px;
+      line-height: 15px;
+      font-weight: 300;
+      color: var(--taste-line);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 10px 20px;
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      line-height: 15px;
+      font-weight: 400;
+    }
+    .foot strong { font-weight: 700; }
+    .serif { font-family: var(--taste-serif); }
+    .mono { font-family: var(--taste-mono); }
+  </style>
+  <div class="wrap">
+    <div class="card serif">
+      <div class="top">
+        <div class="aa" style="font-weight:700">Aa</div>
+        <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      </div>
+      <div class="weights">
+        <div class="wrow" style="font-weight:700">How steam turbines rebuilt mills <span>700 · feature &amp; card headlines</span></div>
+        <div class="wrow" style="font-weight:400">Clear prose at 14px with 1.50 leading. <span>400 · essay decks &amp; summaries</span></div>
+        <div class="wrow" style="font-weight:400;font-style:italic">Notes on civil engineering and craft <span>400 italic · book titles &amp; emphasis</span></div>
+      </div>
+      <div class="foot">
+        <span><strong>Source Serif 4</strong> (400, 700, italic)</span>
+        <span>Swap: Editor → Source Serif 4 (licensed)</span>
+      </div>
+    </div>
+
+    <div class="card mono">
+      <div class="top">
+        <div class="aa" style="font-weight:300">Ag</div>
+        <div class="set" style="font-weight:400;font-size:13px;line-height:20px">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789 →</div>
+      </div>
+      <div class="weights">
+        <div class="wrow" style="font-weight:700;font-size:14px">Words by Clara Osei · Read more → <span>700 · bylines, actions, email</span></div>
+        <div class="wrow" style="font-weight:300;font-size:14px">Topics  Issues  Newsletter  Subscribe <span>300 · nav, tags, promo copy</span></div>
+      </div>
+      <div class="foot">
+        <span><strong>IBM Plex Mono</strong> (300, 400, 700)</span>
+        <span>Swap: GT America Mono → IBM Plex Mono (licensed)</span>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- 4. Type scale: every measured style at real size, largest first. -->
+<template id="type-scale" data-name="Type scale · 28px feature serif to 11px mono tag" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); }
+    .wrap { padding: 28px; }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 228px;
+      align-items: baseline;
+      gap: 20px;
+      padding: 14px 0;
+      border-top: 1px solid var(--taste-line);
+    }
+    .row:first-child { border-top: 0; padding-top: 0; }
+    .row:last-child { padding-bottom: 0; }
+    .spec {
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      line-height: 15px;
+      font-weight: 300;
+      color: var(--taste-line);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+  <div class="wrap">
+    <div class="row">
+      <span style="font: 700 28px/32px var(--taste-serif)">The glassworks that built modern optics</span>
+      <span class="spec">feature headline · 700 · 28/32 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 700 24px/32px var(--taste-serif)">Essays on how durable things get built</span>
+      <span class="spec">section heading · 700 · 24/32 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 300 24px/30px var(--taste-mono)">Monographs in Print</span>
+      <span class="spec">mono display · 300 · 24/30 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 700 20px/26px var(--taste-serif)">Why nineteenth-century masonry outlasts steel</span>
+      <span class="spec">card headline · 700 · 20/26 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 14px/21px var(--taste-serif)">A single Jena workshop solved chromatic aberration before anyone had a complete theory of glass chemistry.</span>
+      <span class="spec">feature deck · 400 · 14/21 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 700 14px/18px var(--taste-mono)">Read more →</span>
+      <span class="spec">action link · 700 · 14/18 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 300 14px/18px var(--taste-mono)">Topics   Issues   Newsletter   Subscribe</span>
+      <span class="spec">nav &amp; promo · 300 · 14/18 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 12px/18px var(--taste-serif)">Canal engineers in Lombardy turned winter Alpine snowmelt into year-round irrigated meadows.</span>
+      <span class="spec">card body · 400 · 12/18 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 300 12px/15px var(--taste-mono)">Words by <strong style="font-weight:700">Maren Lindholm</strong></span>
+      <span class="spec">byline · 300/700 · 12/15 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 300 11px/15px var(--taste-mono)">Infrastructure</span>
+      <span class="spec">topic tag · 300 · 11/15 · 0</span>
+    </div>
+  </div>
+</template>
+
+<!-- 5. Signature: full-bleed woodblock-risograph artwork under an 8px colour stripe + 6px paper gap, with bottom-left 47% inset editorial plate. -->
+<template id="signature" data-name="Signature · illustrated feature banner with inset sage plate" data-w="960">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); }
+    .wrap { padding: 28px; }
+    .feature {
+      display: block;
+      position: relative;
+      text-decoration: none;
+      color: inherit;
+    }
+    .feature:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 4px; }
+    .stripe {
+      height: 8px;
+      background: var(--taste-plate-sage);
+      margin-bottom: 6px;
+    }
+    .art-frame {
+      position: relative;
+      overflow: hidden;
+      background: #c79a38;
+      line-height: 0;
+    }
+    .art-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      transition: transform 500ms ease;
+    }
+    .feature:hover .art-svg { transform: scale(1.02); }
+    .plate {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 47%;
+      background: var(--taste-plate-sage);
+      color: var(--taste-ink);
+      padding: 24px 26px 20px;
+      box-sizing: border-box;
+    }
+    .plate h2 {
+      margin: 0 0 8px;
+      font-family: var(--taste-serif);
+      font-size: 28px;
+      line-height: 32px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+    .byline {
+      font-family: var(--taste-mono);
+      font-size: 12px;
+      line-height: 15px;
+      font-weight: 300;
+      margin: 0;
+    }
+    .byline strong { font-weight: 700; }
+    .rule {
+      height: 1px;
+      background: var(--taste-line);
+      margin: 14px 0;
+    }
+    .deck {
+      margin: 0;
+      font-family: var(--taste-serif);
+      font-size: 14px;
+      line-height: 21px;
+      font-weight: 400;
+    }
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--taste-mono);
+      font-size: 12px;
+      line-height: 15px;
+    }
+    .topic { font-weight: 300; }
+    .more { font-weight: 700; transition: transform 150ms var(--taste-ease); }
+    .feature:hover .more { transform: translateX(4px); }
+    .rule-bottom {
+      height: 1px;
+      background: var(--taste-line);
+      margin-top: 10px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .art-svg, .more { transition: none; }
+      .feature:hover .art-svg, .feature:hover .more { transform: none; }
+    }
+  </style>
+  <div class="wrap">
+    <a class="feature" href="#essay-atlantic-cables">
+      <div class="stripe"></div>
+      <div class="art-frame">
+        <svg class="art-svg" viewBox="0 0 904 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Woodblock and risograph editorial illustration of a crimson-hulled cable-laying steamship and an iron coastal viaduct spanning stratified rust cliffs beneath banded ochre-chartreuse twilight clouds">
+          <defs>
+            <pattern id="cliff-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)">
+              <line x1="0" y1="0" x2="0" y2="7" stroke="#18110e" stroke-width="1.1" opacity="0.34"/>
+            </pattern>
+            <pattern id="cross-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#18110e" stroke-width="0.9" opacity="0.22"/>
+              <line x1="0" y1="0" x2="8" y2="0" stroke="#18110e" stroke-width="0.7" opacity="0.16"/>
+            </pattern>
+            <pattern id="sea-ripple" width="20" height="9" patternUnits="userSpaceOnUse">
+              <path d="M0 4.5 Q5 2 10 4.5 T20 4.5" fill="none" stroke="#141824" stroke-width="1.15" opacity="0.38"/>
+            </pattern>
+            <pattern id="riso-grain" width="6" height="6" patternUnits="userSpaceOnUse">
+              <circle cx="1.4" cy="1.6" r="0.65" fill="#18110e" opacity="0.14"/>
+              <circle cx="4.4" cy="4.3" r="0.55" fill="#18110e" opacity="0.12"/>
+            </pattern>
+          </defs>
+
+          <!-- Layered ochre-to-chartreuse print sky with woodblock cloud bands -->
+          <rect x="0" y="0" width="904" height="170" fill="#d5cb2a"/>
+          <path d="M0 0 H904 V48 Q770 30 610 54 Q450 76 280 42 Q140 20 0 46 Z" fill="#e5a230"/>
+          <path d="M0 54 Q160 32 325 56 Q490 80 685 48 Q800 32 904 52 V102 Q755 82 595 98 Q420 116 240 88 Q115 70 0 90 Z" fill="#eee15a"/>
+          <path d="M0 104 Q210 86 430 110 Q665 130 904 98 V168 H0 Z" fill="#c7bc34"/>
+          <!-- Engraved woodblock cloud contours -->
+          <g fill="none" stroke="#121212" stroke-width="1.7" stroke-linecap="round">
+            <path d="M18 30 Q92 14 176 32 Q242 18 320 34"/>
+            <path d="M402 44 Q508 24 624 46 Q715 26 832 42"/>
+            <path d="M68 68 Q170 54 274 70"/>
+            <path d="M518 76 Q642 60 768 78"/>
+            <!-- Distant sea birds -->
+            <path d="M352 62 Q358 55 364 62 Q370 55 376 62" stroke-width="1.5"/>
+            <path d="M390 74 Q395 69 400 74 Q405 69 410 74" stroke-width="1.3"/>
+            <path d="M746 30 Q751 25 756 30 Q761 25 766 30" stroke-width="1.4"/>
+          </g>
+
+          <!-- Distant plum-mauve basalt headland & twin beacon towers -->
+          <path d="M0 124 Q130 100 280 116 Q420 130 575 102 Q710 76 904 94 V196 H0 Z" fill="#775159" stroke="#121212" stroke-width="2.4"/>
+          <path d="M0 124 Q130 100 280 116 Q420 130 575 102 Q710 76 904 94 V196 H0 Z" fill="url(#cross-hatch)"/>
+
+          <!-- Headland masonry lighthouse, telegraph relay house & poles -->
+          <g stroke="#121212" stroke-width="2" stroke-linejoin="round">
+            <!-- Stone relay cottage -->
+            <rect x="614" y="84" width="44" height="24" fill="#9a6875"/>
+            <polygon points="609,84 636,68 663,84" fill="#c7353c"/>
+            <rect x="622" y="92" width="8" height="9" fill="#f4d06f"/>
+            <rect x="638" y="92" width="8" height="9" fill="#f4d06f"/>
+            <!-- Tapered headland lighthouse -->
+            <polygon points="674,106 680,44 696,44 702,106" fill="#fff7f4"/>
+            <polygon points="677,78 699,78 698,64 678,64" fill="#e2233d"/>
+            <rect x="676" y="34" width="24" height="10" fill="#f4d06f"/>
+            <polygon points="673,34 703,34 688,18" fill="#121212"/>
+            <!-- Masonry lines -->
+            <line x1="676" y1="92" x2="700" y2="92" stroke-width="1.2"/>
+            <!-- Telegraph crossarm poles curving along the ridge -->
+            <line x1="744" y1="90" x2="744" y2="50"/>
+            <line x1="733" y1="57" x2="755" y2="57"/>
+            <line x1="735" y1="64" x2="753" y2="64"/>
+            <line x1="806" y1="94" x2="806" y2="56"/>
+            <line x1="796" y1="63" x2="816" y2="63"/>
+            <line x1="798" y1="70" x2="814" y2="70"/>
+            <line x1="868" y1="98" x2="868" y2="60"/>
+            <line x1="858" y1="67" x2="878" y2="67"/>
+            <path d="M656 76 Q700 84 744 57 Q775 74 806 63 Q837 78 868 67 L904 72" fill="none" stroke-width="1.35"/>
+            <path d="M656 80 Q700 90 744 64 Q775 80 806 70 Q837 84 868 74 L904 78" fill="none" stroke-width="1.15"/>
+          </g>
+
+          <!-- Midground iron truss coastal viaduct spanning across the left cove -->
+          <g stroke="#121212" stroke-width="1.8" stroke-linejoin="round">
+            <path d="M0 154 Q110 144 228 164 Q332 180 416 174 L424 202 H0 Z" fill="#994927"/>
+            <path d="M0 154 Q110 144 228 164 Q332 180 416 174 L424 202 H0 Z" fill="url(#cliff-hatch)"/>
+            <!-- Stone viaduct piers & arched spans -->
+            <rect x="0" y="130" width="286" height="8" fill="#5e3a32"/>
+            <path d="M22 138 V178 H38 V152 A16 16 0 0 1 70 152 V178 H86 V152 A16 16 0 0 1 118 152 V178 H134 V152 A16 16 0 0 1 166 152 V178 H182 V152 A16 16 0 0 1 214 152 V178 H230 V138 Z" fill="#8b4832"/>
+          </g>
+
+          <!-- Broad North Atlantic channel in layered slate-teal & indigo swells -->
+          <rect x="0" y="176" width="904" height="344" fill="#466575"/>
+          <path d="M0 182 Q210 168 440 190 T904 180 V520 H0 Z" fill="#3a527a" stroke="#121212" stroke-width="2.2"/>
+          <path d="M0 182 Q210 168 440 190 T904 180 V520 H0 Z" fill="url(#sea-ripple)"/>
+          <!-- Sunlit ochre reflection bands across the water -->
+          <g fill="none" stroke="#f4d06f" stroke-width="2.2" opacity="0.65">
+            <path d="M74 206 Q190 198 296 208"/>
+            <path d="M510 202 Q660 194 824 206"/>
+            <path d="M448 250 Q580 242 708 254"/>
+            <path d="M748 242 Q825 236 894 244"/>
+          </g>
+
+          <!-- Detailed nineteenth-century crimson-hulled cable-laying steamship -->
+          <g transform="translate(274, 146)" stroke="#121212" stroke-width="2.1" stroke-linejoin="round">
+            <!-- Billowing charcoal-grey funnel plume -->
+            <path d="M108 12 Q126 -4 154 -8 Q186 -12 216 -24 Q248 -36 292 -34" fill="none" stroke="#2c292b" stroke-width="6" opacity="0.34" stroke-linecap="round"/>
+            <path d="M108 12 Q132 -1 164 -6 Q204 -14 252 -22" fill="none" stroke="#121212" stroke-width="1.6" stroke-dasharray="10 5"/>
+            <!-- Fore, main & mizzen masts + standing rigging -->
+            <line x1="48" y1="68" x2="48" y2="-16"/>
+            <line x1="164" y1="68" x2="164" y2="-22"/>
+            <line x1="34" y1="2" x2="62" y2="2"/>
+            <line x1="146" y1="-2" x2="182" y2="-2"/>
+            <path d="M48 -14 L12 64 M48 -14 L88 54 M164 -20 L122 54 M164 -20 L208 62" stroke-width="1.1"/>
+            <!-- Twin striped funnels -->
+            <rect x="96" y="10" width="16" height="44" fill="#1e1c1e"/>
+            <rect x="96" y="18" width="16" height="8" fill="#f4d06f"/>
+            <rect x="122" y="14" width="16" height="40" fill="#1e1c1e"/>
+            <rect x="122" y="22" width="16" height="8" fill="#f4d06f"/>
+            <!-- Cream deckhouse, bridge & wheelhouse -->
+            <rect x="64" y="42" width="114" height="24" fill="#fff7f4"/>
+            <rect x="74" y="48" width="10" height="8" fill="#363b8f"/>
+            <rect x="90" y="48" width="10" height="8" fill="#363b8f"/>
+            <rect x="106" y="48" width="10" height="8" fill="#363b8f"/>
+            <rect x="148" y="48" width="10" height="8" fill="#363b8f"/>
+            <!-- Massive crimson iron hull & waterline -->
+            <path d="M4 62 H222 L206 96 H22 Z" fill="#e21d3b"/>
+            <path d="M12 78 H214 L206 96 H22 Z" fill="#a8142b"/>
+            <!-- Side paddle-box / cable-drum housing -->
+            <path d="M98 82 A24 24 0 0 1 146 82 Z" fill="#f4d06f"/>
+            <path d="M106 82 A16 16 0 0 1 138 82 Z" fill="#fff7f4"/>
+            <!-- Portholes -->
+            <circle cx="42" cy="72" r="3" fill="#fff7f4"/>
+            <circle cx="58" cy="72" r="3" fill="#fff7f4"/>
+            <circle cx="74" cy="72" r="3" fill="#fff7f4"/>
+            <circle cx="164" cy="72" r="3" fill="#fff7f4"/>
+            <circle cx="180" cy="72" r="3" fill="#fff7f4"/>
+            <circle cx="196" cy="72" r="3" fill="#fff7f4"/>
+            <!-- Stern sheave wheel paying out the submarine cable toward the shore -->
+            <circle cx="222" cy="64" r="9" fill="#f4d06f"/>
+            <circle cx="222" cy="64" r="3.5" fill="#121212"/>
+            <!-- Bow wake foam -->
+            <path d="M-8 98 Q18 92 48 98 Q84 104 128 97 Q172 92 224 98" fill="none" stroke="#fff7f4" stroke-width="2.6"/>
+          </g>
+
+          <!-- Foreground stratified terracotta promontory & cable landing pier on right -->
+          <path d="M412 520 Q470 420 538 358 Q616 288 730 264 Q818 246 904 260 V520 Z" fill="#aa4f2b" stroke="#121212" stroke-width="2.6"/>
+          <path d="M412 520 Q470 420 538 358 Q616 288 730 264 Q818 246 904 260 V520 Z" fill="url(#cliff-hatch)"/>
+
+          <!-- Sunlit ochre coastal causeway & stone cable-trench embankment -->
+          <path d="M430 520 Q520 434 624 374 Q724 316 836 292 L904 304 V386 Q778 394 686 446 Q616 486 584 520 Z" fill="#e2b372" stroke="#121212" stroke-width="2.3"/>
+          <path d="M466 520 Q554 446 654 390 Q748 338 898 332" fill="none" stroke="#121212" stroke-width="1.8" stroke-dasharray="14 7"/>
+
+          <!-- Detailed shore-landing iron gantry & coiled brass submarine cable drum -->
+          <g transform="translate(556, 268)" stroke="#121212" stroke-width="2.2" stroke-linejoin="round">
+            <!-- Stone cable-landing vault & plinth -->
+            <polygon points="108,118 286,118 298,176 92,176" fill="#7c4734"/>
+            <polygon points="108,118 286,118 298,176 92,176" fill="url(#cross-hatch)"/>
+            <rect x="92" y="112" width="206" height="10" fill="#d9c6b0"/>
+            <!-- Riveted iron gantry A-frame -->
+            <path d="M126 112 L152 24 H238 L264 112" fill="none" stroke-width="5"/>
+            <path d="M126 112 L152 24 H238 L264 112" fill="none" stroke="#e2233d" stroke-width="2.4"/>
+            <line x1="138" y1="68" x2="252" y2="68" stroke-width="3"/>
+            <line x1="146" y1="68" x2="195" y2="24" stroke-width="1.8"/>
+            <line x1="244" y1="68" x2="195" y2="24" stroke-width="1.8"/>
+            <!-- Massive spoked brass-ochre cable winding drum -->
+            <circle cx="195" cy="86" r="50" fill="#f4d06f"/>
+            <circle cx="195" cy="86" r="39" fill="#c78a28"/>
+            <circle cx="195" cy="86" r="28" fill="#82501b"/>
+            <circle cx="195" cy="86" r="11" fill="#fff7f4"/>
+            <circle cx="195" cy="86" r="4" fill="#121212"/>
+            <!-- Radial wheel spokes -->
+            <line x1="195" y1="36" x2="195" y2="75" stroke-width="2"/>
+            <line x1="195" y1="97" x2="195" y2="136" stroke-width="2"/>
+            <line x1="145" y1="86" x2="184" y2="86" stroke-width="2"/>
+            <line x1="206" y1="86" x2="245" y2="86" stroke-width="2"/>
+            <line x1="160" y1="51" x2="187" y2="78" stroke-width="1.6"/>
+            <line x1="203" y1="94" x2="230" y2="121" stroke-width="1.6"/>
+            <line x1="230" y1="51" x2="203" y2="78" stroke-width="1.6"/>
+            <line x1="187" y1="94" x2="160" y2="121" stroke-width="1.6"/>
+            <!-- Heavy armoured submarine telegraph cable running from ship sheave to drum -->
+            <path d="M-60 -58 Q18 28 74 44 Q118 56 154 62" fill="none" stroke="#121212" stroke-width="5.6"/>
+            <path d="M-60 -58 Q18 28 74 44 Q118 56 154 62" fill="none" stroke="#f4d06f" stroke-width="2" stroke-dasharray="8 6"/>
+            <!-- Second iron shore bollard & measuring wheel on left -->
+            <rect x="46" y="132" width="26" height="44" fill="#2a2829"/>
+            <rect x="40" y="126" width="38" height="10" fill="#e2233d"/>
+            <circle cx="59" cy="116" r="10" fill="#f4d06f"/>
+            <circle cx="59" cy="116" r="3" fill="#121212"/>
+          </g>
+
+          <!-- Foreground ink botanical sedge tufts & cliff strata lines -->
+          <g stroke="#121212" stroke-width="2" fill="none" stroke-linecap="round">
+            <path d="M494 446 L486 420 M502 448 L504 416 M510 448 L522 424"/>
+            <path d="M636 474 L628 450 M644 476 L648 446 M652 476 L664 454"/>
+            <path d="M816 426 L810 402 M824 428 L828 398 M832 428 L844 406"/>
+            <path d="M744 466 Q796 458 860 468"/>
+            <path d="M686 492 Q748 484 824 494"/>
+          </g>
+
+          <!-- Subtle risograph print grain over entire plate -->
+          <rect x="0" y="0" width="904" height="520" fill="url(#riso-grain)" pointer-events="none"/>
+        </svg>
+
+        <div class="plate">
+          <h2>Iron cables across the sea</h2>
+          <p class="byline">Words by <strong>Maren Lindholm</strong></p>
+          <div class="rule"></div>
+          <p class="deck">Submarine telegraphy demanded insulation chemistry nobody had yet invented. Three failures on the Atlantic floor forced it into existence.</p>
+          <div class="rule"></div>
+          <div class="foot">
+            <span class="topic">Infrastructure</span>
+            <span class="more">Read more →</span>
+          </div>
+          <div class="rule-bottom"></div>
+        </div>
+      </div>
+    </a>
+  </div>
+</template>
+
+<!-- 6. Navigation: engraved masthead + full-width double-ruled utility bar with flush action cells. -->
+<template id="navigation" data-name="Navigation · etched masthead and double-ruled utility bar" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-mono); font-weight: 400; }
+    .wrap { padding: 28px; }
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--taste-ink);
+    }
+    .brand:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; }
+    .wordmark {
+      font-size: 13px;
+      line-height: 15px;
+      font-weight: 300;
+      letter-spacing: 0;
+    }
+    .burger {
+      width: 34px;
+      height: 30px;
+      padding: 4px;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .burger span { display: block; height: 1.5px; background: var(--taste-ink); }
+    .burger:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; }
+    .bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      border-top: 1px solid var(--taste-ink);
+      border-bottom: 1px solid var(--taste-ink);
+      min-height: 34px;
+    }
+    .left {
+      display: flex;
+      align-items: center;
+    }
+    .drop {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px 8px 0;
+      background: transparent;
+      border: 0;
+      font-family: var(--taste-mono);
+      font-size: 13px;
+      line-height: 16px;
+      font-weight: 300;
+      color: var(--taste-ink);
+      cursor: pointer;
+      transition: color 150ms var(--taste-ease);
+    }
+    .drop + .pipe + .drop { padding-left: 14px; }
+    .drop:hover { color: var(--taste-plate-indigo); }
+    .drop:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: -2px; }
+    .pipe {
+      width: 1px;
+      height: 13px;
+      background: var(--taste-ink);
+      display: inline-block;
+    }
+    .right {
+      display: flex;
+      align-items: stretch;
+    }
+    .cell {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 16px;
+      border-left: 1px solid var(--taste-ink);
+      font-family: var(--taste-mono);
+      font-size: 13px;
+      line-height: 16px;
+      font-weight: 300;
+      color: var(--taste-ink);
+      background: var(--taste-ground);
+      text-decoration: none;
+      transition: background-color 150ms var(--taste-ease), color 150ms var(--taste-ease);
+    }
+    .cell:hover { background: var(--taste-plate-sage); }
+    .cell:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: -2px; }
+    .cell.subscribe {
+      background: var(--taste-ink);
+      color: #ffffff;
+      border-right: 1px solid var(--taste-ink);
+    }
+    .cell.subscribe:hover {
+      background: var(--taste-accent);
+      color: var(--taste-ink);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .drop, .cell { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="masthead">
+      <a class="brand" href="#top">
+        <svg width="42" height="44" viewBox="0 0 42 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="21" cy="11" r="4.5" stroke="#121212" stroke-width="1.4"/>
+          <path d="M21 4 V6.5 M18 15 L9 38 M24 15 L33 38" stroke="#121212" stroke-width="1.5" stroke-linecap="square"/>
+          <path d="M12.5 29 Q21 33 29.5 29" stroke="#121212" stroke-width="1.2"/>
+          <line x1="21" y1="15.5" x2="21" y2="35" stroke="#121212" stroke-width="1" stroke-dasharray="2 2"/>
+          <path d="M7 39 H12 M30 39 H35 M15 24 L27 24" stroke="#121212" stroke-width="1.1"/>
+        </svg>
+        <div class="wordmark">Atlas<br>of<br>Method</div>
+      </a>
+      <button class="burger" type="button" aria-label="Open journal index">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <nav class="bar" aria-label="Primary journal navigation">
+      <div class="left">
+        <button class="drop" type="button">
+          Topics
+          <svg width="9" height="6" viewBox="0 0 9 6" fill="none" aria-hidden="true"><path d="M1 1L4.5 4.5L8 1" stroke="#000000" stroke-width="1.2"/></svg>
+        </button>
+        <span class="pipe" aria-hidden="true"></span>
+        <button class="drop" type="button">
+          Issues
+          <svg width="9" height="6" viewBox="0 0 9 6" fill="none" aria-hidden="true"><path d="M1 1L4.5 4.5L8 1" stroke="#000000" stroke-width="1.2"/></svg>
+        </button>
+        <span class="pipe" aria-hidden="true"></span>
+      </div>
+      <div class="right">
+        <a class="cell" href="#newsletter">Newsletter</a>
+        <a class="cell" href="#bookshops">Bookshops</a>
+        <a class="cell subscribe" href="#subscribe">Subscribe</a>
+      </div>
+    </nav>
+  </div>
+</template>
+
+<!-- 7. Buttons: measured inverted Subscribe flip (#000 -> #f4d06f), ochre CTA, utility cell, and inline action. -->
+<template id="buttons" data-name="Button · inverted subscribe, ochre action and inline states" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-mono); font-weight: 400; }
+    .wrap { padding: 28px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 96px repeat(4, 1fr);
+      gap: 14px 12px;
+      align-items: center;
+    }
+    .head {
+      font-size: 11px;
+      line-height: 15px;
+      font-weight: 300;
+      color: var(--taste-line);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--taste-line);
+    }
+    .kind {
+      font-size: 11px;
+      line-height: 15px;
+      font-weight: 300;
+      color: var(--taste-line);
+    }
+    button {
+      font-family: var(--taste-mono);
+      font-size: 13px;
+      line-height: 16px;
+      font-weight: 300;
+      border-radius: 0;
+      cursor: pointer;
+      padding: 9px 14px;
+      white-space: nowrap;
+      transition: background-color 150ms var(--taste-ease), color 150ms var(--taste-ease), border-color 150ms var(--taste-ease), transform 150ms var(--taste-ease);
+    }
+    .btn-dark {
+      background: var(--taste-ink);
+      color: #ffffff;
+      border: 1px solid var(--taste-ink);
+    }
+    .btn-dark:hover, .btn-dark.is-hover {
+      background: var(--taste-accent);
+      color: var(--taste-ink);
+    }
+    .btn-dark:active, .btn-dark.is-press {
+      background: #e3bb52;
+      color: var(--taste-ink);
+      transform: translateY(1px);
+    }
+    .btn-ochre {
+      background: var(--taste-accent);
+      color: var(--taste-ink);
+      border: 1px solid var(--taste-line);
+    }
+    .btn-ochre:hover, .btn-ochre.is-hover {
+      background: var(--taste-ink);
+      color: var(--taste-ground);
+    }
+    .btn-ochre:active, .btn-ochre.is-press {
+      background: #242424;
+      color: var(--taste-ground);
+      transform: translateY(1px);
+    }
+    .btn-cell {
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      border: 1px solid var(--taste-line);
+    }
+    .btn-cell:hover, .btn-cell.is-hover {
+      background: var(--taste-plate-sage);
+      color: var(--taste-ink);
+    }
+    .btn-cell:active, .btn-cell.is-press {
+      background: #bdd3ce;
+      transform: translateY(1px);
+    }
+    .btn-inline {
+      justify-self: start;
+      background: transparent;
+      color: var(--taste-ink);
+      border: 0;
+      padding: 6px 6px;
+      font-weight: 700;
+      text-align: left;
+    }
+    .btn-inline .arr {
+      display: inline-block;
+      transition: transform 150ms var(--taste-ease);
+    }
+    .btn-inline:hover .arr, .btn-inline.is-hover .arr { transform: translateX(4px); }
+    .btn-inline:active, .btn-inline.is-press { opacity: 0.65; }
+    button:focus-visible, button.is-focus {
+      outline: 2px solid var(--taste-ink);
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button, .btn-inline .arr { transition: none; }
+      button:active, button.is-press, .btn-inline:hover .arr, .btn-inline.is-hover .arr { transform: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="grid">
+      <div class="head">variant</div>
+      <div class="head">rest</div>
+      <div class="head">hover</div>
+      <div class="head">press</div>
+      <div class="head">focus</div>
+
+      <div class="kind">Subscribe</div>
+      <button class="btn-dark" type="button">Subscribe</button>
+      <button class="btn-dark is-hover" type="button">Subscribe</button>
+      <button class="btn-dark is-press" type="button">Subscribe</button>
+      <button class="btn-dark is-focus" type="button">Subscribe</button>
+
+      <div class="kind">Ochre CTA</div>
+      <button class="btn-ochre" type="button">Sign up</button>
+      <button class="btn-ochre is-hover" type="button">Sign up</button>
+      <button class="btn-ochre is-press" type="button">Sign up</button>
+      <button class="btn-ochre is-focus" type="button">Sign up</button>
+
+      <div class="kind">Nav cell</div>
+      <button class="btn-cell" type="button">Newsletter</button>
+      <button class="btn-cell is-hover" type="button">Newsletter</button>
+      <button class="btn-cell is-press" type="button">Newsletter</button>
+      <button class="btn-cell is-focus" type="button">Newsletter</button>
+
+      <div class="kind">Inline link</div>
+      <button class="btn-inline" type="button">Read more <span class="arr">→</span></button>
+      <button class="btn-inline is-hover" type="button">Read more <span class="arr">→</span></button>
+      <button class="btn-inline is-press" type="button">Read more <span class="arr">→</span></button>
+      <button class="btn-inline is-focus" type="button">Read more <span class="arr">→</span></button>
+    </div>
+  </div>
+</template>
+
+<!-- 8. Cards: three-compartment 1px ruled essay cards with bottom-left boxed topic cell and 15px gutter. -->
+<template id="article-cards" data-name="Card · three-zone ruled essay grid with boxed topic cell" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); }
+    .wrap { padding: 28px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--taste-line);
+      background: var(--taste-ground);
+      text-decoration: none;
+      color: inherit;
+      transition: background-color 150ms var(--taste-ease);
+    }
+    .card:hover { background: #ffffff; }
+    .card:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; }
+    .head {
+      padding: 20px 15px 15px;
+      min-height: 98px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .head h3 {
+      margin: 0 0 8px;
+      font-family: var(--taste-serif);
+      font-size: 20px;
+      line-height: 26px;
+      font-weight: 700;
+    }
+    .byline {
+      margin: 0;
+      font-family: var(--taste-mono);
+      font-size: 12px;
+      line-height: 15px;
+      font-weight: 300;
+    }
+    .byline strong { font-weight: 700; }
+    .body {
+      border-top: 1px solid var(--taste-line);
+      padding: 15px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 126px;
+      box-sizing: border-box;
+    }
+    .body p {
+      margin: 0 0 20px;
+      font-family: var(--taste-serif);
+      font-size: 12px;
+      line-height: 18px;
+      font-weight: 400;
+    }
+    .more {
+      align-self: flex-end;
+      font-family: var(--taste-mono);
+      font-size: 12px;
+      line-height: 15px;
+      font-weight: 700;
+      transition: transform 150ms var(--taste-ease);
+    }
+    .card:hover .more { transform: translateX(4px); }
+    .foot {
+      border-top: 1px solid var(--taste-line);
+      display: flex;
+      align-items: stretch;
+      min-height: 28px;
+    }
+    .tag {
+      padding: 6px 14px;
+      border-right: 1px solid var(--taste-line);
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      line-height: 15px;
+      font-weight: 300;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .card, .more { transition: none; }
+      .card:hover .more { transform: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="grid">
+      <a class="card" href="#essay-porcelain">
+        <div class="head">
+          <h3>The forgotten kiln that hardened porcelain</h3>
+          <p class="byline">Words by <strong>Darius Okafor</strong></p>
+        </div>
+        <div class="body">
+          <p>Eighteenth-century Saxony cracked a two-thousand-year materials puzzle through disciplined, recorded trial and error.</p>
+          <span class="more">Read more →</span>
+        </div>
+        <div class="foot">
+          <span class="tag">Materials</span>
+        </div>
+      </a>
+
+      <a class="card" href="#essay-canals">
+        <div class="head">
+          <h3>Why canal locks rewrote European geography</h3>
+          <p class="byline">Words by <strong>Sora Takahashi</strong> &amp; <strong>Lukas Weber</strong></p>
+        </div>
+        <div class="body">
+          <p>Before steam railways arrived, mitered timber gates turned shallow rivers into continental freight highways.</p>
+          <span class="more">Read more →</span>
+        </div>
+        <div class="foot">
+          <span class="tag">History</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</template>
+
+<!-- 9. Spotlight: dual-cell issue badge, copperplate architectural etchings on periwinkle wash, crimson dark plate, and companion plates. -->
+<template id="spotlight" data-name="Spotlight · crimson plate, issue badge and colour pairings" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); }
+    .wrap { padding: 28px; display: grid; gap: 15px; }
+    .spot {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+    }
+    .spot:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 3px; }
+    .art {
+      position: relative;
+      overflow: hidden;
+      background: #9db4eb;
+      line-height: 0;
+    }
+    .art svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      transition: transform 500ms ease;
+    }
+    .spot:hover .art svg { transform: scale(1.02); }
+    .badge {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      display: inline-flex;
+      border: 1px solid var(--taste-ink);
+      font-family: var(--taste-mono);
+      font-size: 12px;
+      line-height: 15px;
+      font-weight: 300;
+    }
+    .badge-left {
+      background: var(--taste-ink);
+      color: #ffffff;
+      padding: 6px 12px;
+    }
+    .badge-right {
+      background: var(--taste-accent);
+      color: var(--taste-ink);
+      padding: 6px 12px;
+      border-left: 1px solid var(--taste-ink);
+    }
+    .crimson {
+      background: var(--taste-plate-crimson);
+      color: #ffffff;
+      padding: 22px 24px 20px;
+    }
+    .crimson h3 {
+      margin: 0 0 6px;
+      font-family: var(--taste-serif);
+      font-size: 24px;
+      line-height: 29px;
+      font-weight: 700;
+    }
+    .crimson .byline {
+      margin: 0;
+      font-family: var(--taste-mono);
+      font-size: 12px;
+      line-height: 15px;
+      font-weight: 300;
+    }
+    .crimson .byline strong { font-weight: 700; }
+    .crimson .wrule {
+      height: 1px;
+      background: #ffffff;
+      margin: 12px 0;
+    }
+    .crimson .deck-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+    }
+    .crimson p.deck {
+      margin: 0;
+      font-family: var(--taste-serif);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 400;
+    }
+    .crimson .more {
+      font-family: var(--taste-mono);
+      font-size: 12px;
+      line-height: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: transform 150ms var(--taste-ease);
+    }
+    .spot:hover .more { transform: translateX(4px); }
+    .crimson .topic {
+      font-family: var(--taste-mono);
+      font-size: 12px;
+      line-height: 15px;
+      font-weight: 300;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #ffffff;
+    }
+    .plates {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+    }
+    .mini {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .mini h4 {
+      margin: 0;
+      font-family: var(--taste-serif);
+      font-size: 16px;
+      line-height: 21px;
+      font-weight: 700;
+    }
+    .mini .mrule { height: 1px; }
+    .mini .mfoot {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      line-height: 14px;
+      font-weight: 300;
+    }
+    .mini .mfoot strong { font-weight: 700; }
+    @media (prefers-reduced-motion: reduce) {
+      .art svg, .crimson .more { transition: none; }
+      .spot:hover .art svg, .spot:hover .more { transform: none; }
+    }
+  </style>
+  <div class="wrap">
+    <a class="spot" href="#spotlight-civics">
+      <div class="art">
+        <svg viewBox="0 0 624 226" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sienna copperplate architectural elevation etchings of a botanical conservatory, Romanesque aqueduct, meridian observatory, and neoclassical civic arcade set on cool periwinkle wash">
+          <defs>
+            <pattern id="etch-shade" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+              <line x1="0" y1="0" x2="0" y2="5" stroke="#7d332f" stroke-width="0.7" opacity="0.45"/>
+            </pattern>
+            <pattern id="masonry" width="12" height="6" patternUnits="userSpaceOnUse">
+              <path d="M0 6 H12 M6 0 V6" stroke="#7d332f" stroke-width="0.55" opacity="0.35"/>
+            </pattern>
+          </defs>
+          <rect width="624" height="226" fill="#9db4eb"/>
+          <!-- Etching 1: Botanical Iron & Glass Conservatory -->
+          <g transform="translate(30, 68)" stroke="#7d332f" stroke-width="1.25" fill="none">
+            <path d="M12 126 V54 Q12 16 64 16 Q116 16 116 54 V126 Z" fill="url(#etch-shade)"/>
+            <path d="M46 16 V6 Q64 -2 82 6 V16 Z" fill="#9b4b45" fill-opacity="0.35"/>
+            <line x1="64" y1="2" x2="64" y2="-6"/>
+            <path d="M26 126 V58 Q26 26 64 26 Q102 26 102 58 V126"/>
+            <line x1="64" y1="16" x2="64" y2="126"/>
+            <line x1="44" y1="20" x2="44" y2="126"/>
+            <line x1="84" y1="20" x2="84" y2="126"/>
+            <line x1="12" y1="54" x2="116" y2="54"/>
+            <line x1="12" y1="74" x2="116" y2="74"/>
+            <line x1="12" y1="94" x2="116" y2="94"/>
+            <line x1="12" y1="112" x2="116" y2="112"/>
+            <path d="M48 126 V98 A16 16 0 0 1 80 98 V126" fill="#7d332f" fill-opacity="0.28"/>
+            <rect x="4" y="126" width="120" height="8" fill="#7d332f" fill-opacity="0.42"/>
+          </g>
+          <!-- Etching 2: Two-Tier Masonry Viaduct -->
+          <g transform="translate(182, 58)" stroke="#7d332f" stroke-width="1.25" fill="none">
+            <rect x="0" y="24" width="148" height="14" fill="url(#masonry)"/>
+            <rect x="-4" y="20" width="156" height="5" fill="#7d332f" fill-opacity="0.45"/>
+            <path d="M6 38 V136 H24 V82 A18 18 0 0 1 60 82 V136 H82 V82 A18 18 0 0 1 118 82 V136 H142 V38 Z" fill="url(#masonry)"/>
+            <path d="M24 82 A18 18 0 0 1 60 82 V136 H24 Z" fill="url(#etch-shade)" opacity="0.45"/>
+            <path d="M82 82 A18 18 0 0 1 118 82 V136 H82 Z" fill="url(#etch-shade)" opacity="0.45"/>
+            <line x1="6" y1="52" x2="142" y2="52"/>
+            <line x1="6" y1="62" x2="142" y2="62"/>
+            <rect x="0" y="136" width="148" height="7" fill="#7d332f" fill-opacity="0.42"/>
+          </g>
+          <!-- Etching 3: Meridian Observatory Dome -->
+          <g transform="translate(362, 36)" stroke="#7d332f" stroke-width="1.25" fill="none">
+            <path d="M18 72 A38 38 0 0 1 94 72 Z" fill="url(#etch-shade)"/>
+            <path d="M46 35 V72 M66 35 V72"/>
+            <path d="M30 48 Q56 42 82 48 M22 60 Q56 54 90 60" stroke-width="0.9"/>
+            <rect x="8" y="72" width="96" height="6" fill="#7d332f" fill-opacity="0.4"/>
+            <rect x="12" y="78" width="88" height="80" fill="url(#masonry)"/>
+            <rect x="22" y="92" width="16" height="26" fill="#7d332f" fill-opacity="0.32"/>
+            <rect x="48" y="92" width="16" height="26" fill="#7d332f" fill-opacity="0.32"/>
+            <rect x="74" y="92" width="16" height="26" fill="#7d332f" fill-opacity="0.32"/>
+            <path d="M44 158 V134 A12 12 0 0 1 68 134 V158 Z" fill="#7d332f" fill-opacity="0.4"/>
+            <rect x="4" y="158" width="104" height="7" fill="#7d332f" fill-opacity="0.45"/>
+          </g>
+          <!-- Etching 4: Neoclassical Civic Market Arcade -->
+          <g transform="translate(494, 72)" stroke="#7d332f" stroke-width="1.25" fill="none">
+            <polygon points="-2,38 50,8 102,38" fill="url(#etch-shade)"/>
+            <polygon points="8,36 50,14 92,36" stroke-width="0.9"/>
+            <circle cx="50" cy="27" r="5" fill="#7d332f" fill-opacity="0.35"/>
+            <rect x="4" y="38" width="92" height="7" fill="#7d332f" fill-opacity="0.35"/>
+            <rect x="8" y="45" width="84" height="77" fill="url(#masonry)"/>
+            <path d="M18 122 V78 A9 9 0 0 1 36 78 V122 Z" fill="url(#etch-shade)"/>
+            <path d="M41 122 V78 A9 9 0 0 1 59 78 V122 Z" fill="url(#etch-shade)"/>
+            <path d="M64 122 V78 A9 9 0 0 1 82 78 V122 Z" fill="url(#etch-shade)"/>
+            <line x1="8" y1="62" x2="92" y2="62"/>
+            <rect x="0" y="122" width="100" height="7" fill="#7d332f" fill-opacity="0.45"/>
+          </g>
+        </svg>
+        <div class="badge">
+          <span class="badge-left">Spotlight</span>
+          <span class="badge-right">Issue 19</span>
+        </div>
+      </div>
+      <div class="crimson">
+        <h3>Civic stone in the age of glass</h3>
+        <p class="byline">Words by <strong>Nadia Benali</strong></p>
+        <div class="wrule"></div>
+        <div class="deck-row">
+          <p class="deck">Public buildings that age with dignity earn democratic consent for urban density.</p>
+          <span class="more">Read more →</span>
+        </div>
+        <div class="wrule"></div>
+        <div class="topic">Architecture</div>
+      </div>
+    </a>
+
+    <div class="plates">
+      <div class="mini" style="background:var(--taste-plate-indigo);color:#ffffff">
+        <h4>Nuclear desalting plants</h4>
+        <div class="mrule" style="background:#ffffff"></div>
+        <div class="mfoot"><span>Science</span><strong>Read →</strong></div>
+      </div>
+      <div class="mini" style="background:var(--taste-accent);color:#000000">
+        <h4>Municipal bond markets</h4>
+        <div class="mrule" style="background:#121212"></div>
+        <div class="mfoot"><span>Politics</span><strong>Read →</strong></div>
+      </div>
+      <div class="mini" style="background:var(--taste-plate-sage);color:#000000">
+        <h4>Civic brick vernacular</h4>
+        <div class="mrule" style="background:#121212"></div>
+        <div class="mfoot"><span>Culture</span><strong>Read →</strong></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- 10. Controls & Motion: double-ruled newsletter strip, left-ruled issue index, and measured warm blush shimmer. -->
+<template id="controls" data-name="Controls · newsletter strip, issue index and paper shimmer" data-w="700">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); }
+    .wrap { padding: 28px; display: grid; gap: 22px; }
+    .newsletter {
+      border-top: 1px solid var(--taste-line);
+      border-bottom: 1px solid var(--taste-line);
+      padding: 18px 0;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 16px 20px;
+    }
+    .nl-copy h3 {
+      margin: 0 0 4px;
+      font-family: var(--taste-serif);
+      font-size: 20px;
+      line-height: 26px;
+      font-weight: 700;
+    }
+    .nl-copy p {
+      margin: 0;
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      line-height: 16px;
+      font-weight: 300;
+    }
+    .nl-form {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .nl-form input {
+      width: 210px;
+      padding: 9px 12px;
+      border: 1px solid var(--taste-line);
+      border-radius: 0;
+      background: #ffffff;
+      color: var(--taste-ink);
+      font-family: var(--taste-mono);
+      font-size: 12px;
+      line-height: 15px;
+      font-weight: 300;
+    }
+    .nl-form input:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    .nl-form button {
+      padding: 9px 14px;
+      border: 1px solid var(--taste-line);
+      border-radius: 0;
+      background: var(--taste-accent);
+      color: var(--taste-ink);
+      font-family: var(--taste-mono);
+      font-size: 12px;
+      line-height: 15px;
+      font-weight: 300;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms var(--taste-ease), color 150ms var(--taste-ease);
+    }
+    .nl-form button:hover { background: var(--taste-ink); color: var(--taste-ground); }
+    .nl-form button:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+
+    .promo {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .promo-left h4 {
+      margin: 0 0 10px;
+      font-family: var(--taste-serif);
+      font-size: 22px;
+      line-height: 26px;
+      font-weight: 700;
+    }
+    .short-rule {
+      width: 48px;
+      height: 1px;
+      background: var(--taste-line);
+      margin: 0 0 12px;
+    }
+    .promo-left p {
+      margin: 0 0 14px;
+      font-family: var(--taste-mono);
+      font-size: 12px;
+      line-height: 17px;
+      font-weight: 300;
+    }
+    .promo-cta {
+      display: inline-block;
+      padding: 9px 14px;
+      border: 1px solid var(--taste-line);
+      background: var(--taste-accent);
+      color: var(--taste-ink);
+      font-family: var(--taste-mono);
+      font-size: 12px;
+      line-height: 15px;
+      font-weight: 300;
+      text-decoration: none;
+      transition: background-color 150ms var(--taste-ease), color 150ms var(--taste-ease);
+    }
+    .promo-cta:hover { background: var(--taste-ink); color: var(--taste-ground); }
+    .promo-cta:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    .toc {
+      border-left: 1px solid var(--taste-line);
+      padding-left: 18px;
+      margin: 0;
+      list-style: none;
+      display: grid;
+      gap: 9px;
+      font-family: var(--taste-mono);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 300;
+    }
+
+    .shimmer-box {
+      border-top: 1px solid var(--taste-line);
+      padding-top: 14px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+    .shimmer-label {
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      line-height: 14px;
+      font-weight: 300;
+      color: var(--taste-line);
+    }
+    .shimmer-track {
+      height: 24px;
+      border: 1px solid var(--taste-line);
+      background: linear-gradient(90deg, rgb(250, 249, 249), rgb(245, 228, 222), rgb(250, 249, 249) 220px);
+      background-size: 600px 100%;
+      animation: blush-shimmer 5s linear infinite;
+    }
+    .shimmer-track.is-paused { animation-play-state: paused; }
+    .pause-btn {
+      padding: 4px 10px;
+      border: 1px solid var(--taste-line);
+      border-radius: 0;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      line-height: 14px;
+      font-weight: 300;
+      cursor: pointer;
+    }
+    .pause-btn:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    @keyframes blush-shimmer {
+      from { background-position: 0px 0px; }
+      to { background-position: 600px 0px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .nl-form button, .promo-cta { transition: none; }
+      .shimmer-track { animation: none; background: rgb(250, 242, 239); }
+    }
+  </style>
+  <div class="wrap">
+    <div class="newsletter">
+      <svg width="46" height="34" viewBox="0 0 46 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M44 2 L4 15 L19 19 L44 2 Z" stroke="#121212" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M44 2 L28 28 L19 19" stroke="#121212" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M19 19 V29 L24 24" stroke="#121212" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M2 31 Q10 30 15 26" stroke="#121212" stroke-width="1" stroke-dasharray="2.5 2.5"/>
+      </svg>
+      <div class="nl-copy">
+        <h3>Dispatches in your inbox</h3>
+        <p>A free fortnightly letter on scientific and institutional craft</p>
+      </div>
+      <form class="nl-form" onsubmit="return false">
+        <input type="email" aria-label="Email address" placeholder="Enter your email address">
+        <button type="submit">Sign up</button>
+      </form>
+    </div>
+
+    <div class="promo">
+      <div class="promo-left">
+        <h4>Print edition, Issue 19</h4>
+        <div class="short-rule"></div>
+        <p>Sewn matte-stock quarterly dispatched in archival kraft sleeves.</p>
+        <a class="promo-cta" href="#order-print">Reserve the print issue</a>
+      </div>
+      <ul class="toc">
+        <li>Clara Osei on tidal turbines</li>
+        <li>Mateo Alvarez on cold-chain logistics</li>
+        <li>Nadia Benali on hydraulic lime masonry</li>
+        <li>Henrik Lind on nineteenth-century dry docks</li>
+        <li>Priya Nair on alpine seed banks</li>
+      </ul>
+    </div>
+
+    <div class="shimmer-box">
+      <span class="shimmer-label">Loading plate</span>
+      <div class="shimmer-track" role="img" aria-label="Warm rose-blush loading shimmer animating over 5 seconds"></div>
+      <button class="pause-btn" type="button">Pause</button>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('controls', (root) => {
+    const track = root.querySelector('.shimmer-track')
+    const btn = root.querySelector('.pause-btn')
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      btn.hidden = true
+      return
+    }
+    let paused = false
+    const onToggle = () => {
+      paused = !paused
+      track.classList.toggle('is-paused', paused)
+      btn.textContent = paused ? 'Play' : 'Pause'
+    }
+    btn.addEventListener('click', onToggle)
+    return () => btn.removeEventListener('click', onToggle)
+  })
+</script>
+
+<!-- 11. Application: a Replication Ledger filter panel the source does not have, built strictly from the taste's rules. -->
+<template id="application" data-name="Application · peer-review archive filter and status ledger" data-w="620">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); }
+    .wrap { padding: 28px; }
+    .shell {
+      border: 1px solid var(--taste-line);
+      background: var(--taste-ground);
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 18px 16px;
+      border-bottom: 1px solid var(--taste-line);
+    }
+    .top h3 {
+      margin: 0;
+      font-family: var(--taste-serif);
+      font-size: 24px;
+      line-height: 30px;
+      font-weight: 700;
+    }
+    .count-badge {
+      display: inline-flex;
+      border: 1px solid var(--taste-ink);
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      line-height: 15px;
+      font-weight: 300;
+    }
+    .count-badge span:first-child {
+      background: var(--taste-ink);
+      color: #ffffff;
+      padding: 5px 10px;
+    }
+    .count-badge span:last-child {
+      background: var(--taste-plate-sage);
+      color: var(--taste-ink);
+      padding: 5px 10px;
+      border-left: 1px solid var(--taste-ink);
+      font-weight: 700;
+    }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: stretch;
+      border-bottom: 1px solid var(--taste-line);
+      flex-wrap: wrap;
+    }
+    .tabs { display: flex; align-items: stretch; }
+    .tab {
+      padding: 9px 13px;
+      border: 0;
+      border-right: 1px solid var(--taste-line);
+      border-radius: 0;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-mono);
+      font-size: 12px;
+      line-height: 15px;
+      font-weight: 300;
+      cursor: pointer;
+      transition: background-color 150ms var(--taste-ease), color 150ms var(--taste-ease);
+    }
+    .tab:hover { background: #ffffff; }
+    .tab:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: -2px; }
+    .tab[aria-pressed="true"][data-plate="all"] { background: var(--taste-ink); color: #ffffff; font-weight: 700; }
+    .tab[aria-pressed="true"][data-plate="science"] { background: var(--taste-plate-indigo); color: #ffffff; font-weight: 700; }
+    .tab[aria-pressed="true"][data-plate="economics"] { background: var(--taste-plate-crimson); color: #ffffff; font-weight: 700; }
+    .tab[aria-pressed="true"][data-plate="culture"] { background: var(--taste-plate-sage); color: var(--taste-ink); font-weight: 700; }
+    .tab[aria-pressed="true"][data-plate="politics"] { background: var(--taste-accent); color: var(--taste-ink); font-weight: 700; }
+
+    .export {
+      padding: 9px 14px;
+      border: 0;
+      border-left: 1px solid var(--taste-line);
+      border-radius: 0;
+      background: var(--taste-accent);
+      color: var(--taste-ink);
+      font-family: var(--taste-mono);
+      font-size: 12px;
+      line-height: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 150ms var(--taste-ease), color 150ms var(--taste-ease);
+    }
+    .export:hover { background: var(--taste-ink); color: var(--taste-ground); }
+    .export:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: -2px; }
+
+    .rows { display: grid; }
+    .entry {
+      display: grid;
+      grid-template-columns: 8px 1fr auto;
+      border-bottom: 1px solid var(--taste-line);
+      background: var(--taste-ground);
+      transition: background-color 150ms var(--taste-ease);
+    }
+    .entry:last-child { border-bottom: 0; }
+    .entry:hover { background: #ffffff; }
+    .entry[hidden] { display: none; }
+    .swatch-bar { width: 8px; }
+    .entry-main { padding: 14px 16px; }
+    .entry-title {
+      margin: 0 0 4px;
+      font-family: var(--taste-serif);
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 700;
+    }
+    .entry-meta {
+      margin: 0;
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      line-height: 15px;
+      font-weight: 300;
+    }
+    .entry-meta strong { font-weight: 700; }
+    .status-cell {
+      border-left: 1px solid var(--taste-line);
+      padding: 14px 14px;
+      min-width: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 3px;
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      line-height: 14px;
+    }
+    .status-cell strong { font-weight: 700; }
+    .status-cell span { font-weight: 300; }
+
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 18px;
+      border-top: 1px solid var(--taste-line);
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      line-height: 15px;
+      font-weight: 300;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tab, .export, .entry { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="shell">
+      <div class="top">
+        <h3>Replication Ledger</h3>
+        <div class="count-badge">
+          <span>Archive</span>
+          <span class="js-count">4 studies</span>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="tabs" role="group" aria-label="Filter studies by discipline">
+          <button class="tab" type="button" data-plate="all" aria-pressed="true">All</button>
+          <button class="tab" type="button" data-plate="science" aria-pressed="false">Science</button>
+          <button class="tab" type="button" data-plate="economics" aria-pressed="false">Economics</button>
+          <button class="tab" type="button" data-plate="culture" aria-pressed="false">Culture</button>
+          <button class="tab" type="button" data-plate="politics" aria-pressed="false">Politics</button>
+        </div>
+        <button class="export" type="button">Export CSV →</button>
+      </div>
+
+      <div class="rows">
+        <article class="entry" data-plate="science">
+          <div class="swatch-bar" style="background:var(--taste-plate-indigo)"></div>
+          <div class="entry-main">
+            <h4 class="entry-title">Heat-pump efficiency across Nordic municipal grids</h4>
+            <p class="entry-meta">Lead <strong>Dr. Astrid Holm</strong> · 38 stations audited</p>
+          </div>
+          <div class="status-cell">
+            <strong>Replicated</strong>
+            <span>Science</span>
+          </div>
+        </article>
+
+        <article class="entry" data-plate="economics">
+          <div class="swatch-bar" style="background:var(--taste-plate-crimson)"></div>
+          <div class="entry-main">
+            <h4 class="entry-title">Port crane throughput under single-window customs</h4>
+            <p class="entry-meta">Lead <strong>Kenji Watanabe</strong> · 14 ports logged</p>
+          </div>
+          <div class="status-cell">
+            <strong>Verified</strong>
+            <span>Economics</span>
+          </div>
+        </article>
+
+        <article class="entry" data-plate="culture">
+          <div class="swatch-bar" style="background:var(--taste-plate-sage)"></div>
+          <div class="entry-main">
+            <h4 class="entry-title">Acoustic retention in vaulted brick public libraries</h4>
+            <p class="entry-meta">Lead <strong>Elena Kovacs</strong> · 22 halls measured</p>
+          </div>
+          <div class="status-cell">
+            <strong>In review</strong>
+            <span>Culture</span>
+          </div>
+        </article>
+
+        <article class="entry" data-plate="politics">
+          <div class="swatch-bar" style="background:var(--taste-accent)"></div>
+          <div class="entry-main">
+            <h4 class="entry-title">Turnaround time in streamlined municipal permitting</h4>
+            <p class="entry-meta">Lead <strong>Tomasz Zielinski</strong> · 19 cities</p>
+          </div>
+          <div class="status-cell">
+            <strong>Replicated</strong>
+            <span>Politics</span>
+          </div>
+        </article>
+      </div>
+
+      <div class="foot">
+        <span class="js-status">Showing all four discipline plates</span>
+        <span>Issue 19 · Open data protocol</span>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('application', (root) => {
+    const tabs = [...root.querySelectorAll('.tab')]
+    const entries = [...root.querySelectorAll('.entry')]
+    const count = root.querySelector('.js-count')
+    const status = root.querySelector('.js-status')
+    const exportBtn = root.querySelector('.export')
+
+    const onTab = (e) => {
+      const plate = e.currentTarget.dataset.plate
+      tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.plate === plate)))
+      let shown = 0
+      entries.forEach((row) => {
+        const match = plate === 'all' || row.dataset.plate === plate
+        row.hidden = !match
+        if (match) shown++
+      })
+      count.textContent = shown === 1 ? '1 study' : shown + ' studies'
+      status.textContent = plate === 'all' ? 'Showing all four discipline plates' : 'Filtered to ' + plate + ' plate'
+    }
+
+    const onExport = () => {
+      status.textContent = 'Prepared CSV ledger snapshot for current filter'
+    }
+
+    tabs.forEach((t) => t.addEventListener('click', onTab))
+    exportBtn.addEventListener('click', onExport)
+    return () => {
+      tabs.forEach((t) => t.removeEventListener('click', onTab))
+      exportBtn.removeEventListener('click', onExport)
+    }
+  })
+</script>
+
+</body>
+</html>

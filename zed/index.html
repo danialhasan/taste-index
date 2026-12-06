@@ -1,0 +1,2440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Zed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap">
+<style>
+  /* Dark canvas surround for a dark blueprint source */
+  :root {
+    --canvas: #141414;
+    --canvas-ink: #8a8a8a;
+    --canvas-ink-strong: #ededed;
+    --canvas-panel: rgba(28, 28, 28, .92);
+    --canvas-line: rgba(255, 255, 255, .1);
+  }
+  /* Zed taste tokens — lift this block whole */
+  :root {
+    --taste-ground: #101115;
+    --taste-surface: #131519;
+    --taste-ink: #e1e2e6;
+    --taste-ink-soft: #a8abb5;
+    --taste-line: #23242a;
+    --taste-accent: #1e69f6;
+    --taste-serif: 'IBM Plex Serif', Georgia, serif;
+    --taste-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --taste-sans: 'IBM Plex Sans', system-ui, sans-serif;
+    --taste-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · Zed
+Source:   https://zed.dev/ · captured 2026-12-05 (source.png is the reference: not committed, remove it before sharing)
+Feels:    precision drafting blueprint; cool obsidian slate, literary serif headlines over typewriter mono, tactile keycap buttons
+Rules:
+          - Ground #101115 and cards #131519; code pane #282c33; ink #e1e2e6 / #a8abb5 / #878e98; accents #1e69f6 and #ba3822
+          - Hero italic IBM Plex Serif 300 at 44/50 (-0.02em); headings 26/32 at 400; mono body 14–16px/1.50 (-0.025em); chrome 11px
+          - 1080px blueprint frame on 1px #23242a rails, 6px diamond nodes, 24px micro-grid, and 4px dashed dividers at 14% slate
+          - Controls: 4px radius, 1px tinted border, 2px inset bottom lip (8% slate), and 20px embedded shortcut keycaps
+          - Hover shifts surface in 150ms cubic-bezier(0.4,0,0.2,1); live motion is 48s marquee, caret blink, and 6px ping
+Swaps:    iA Writer Quattro S (writer) → IBM Plex Mono (upstream parent letterforms); Lilex (zedMono) → IBM Plex Mono (IBM Plex Mono fork); IBM Plex Serif and IBM Plex Sans are exact matches
+Avoid:    pure #000 black or warm grey grounds, bold 700 headings, pill-rounded buttons (>6px), heavy drop shadows, neon glow gradients, sans-serif marketing body copy
+-->
+
+<!-- 1. SOURCE: whole reference capture, never cropped or reused elsewhere -->
+<template id="source" data-name="Source · zed.dev desktop capture (1440×900)" data-w="720">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-mono);
+    }
+    .wrap {
+      padding: 24px 28px 26px;
+      background-image:
+        linear-gradient(to right, rgba(92, 96, 109, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(92, 96, 109, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .shot-frame {
+      position: relative;
+      border: 1px solid var(--taste-line);
+      background: #0d0e11;
+      padding: 6px;
+    }
+    .shot-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid rgba(92, 96, 109, 0.16);
+    }
+    .node {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #090a0d;
+      border: 1px solid #2e313a;
+      transform: rotate(45deg);
+    }
+    .tl { top: -4px; left: -4px; }
+    .tr { top: -4px; right: -4px; }
+    .bl { bottom: -4px; left: -4px; }
+    .br { bottom: -4px; right: -4px; }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      margin-top: 14px;
+      font-size: 11px;
+      line-height: 16px;
+      color: #878e98;
+      letter-spacing: -0.01em;
+    }
+    .meta strong {
+      font-weight: 500;
+      color: var(--taste-ink);
+    }
+  </style>
+  <div class="wrap">
+    <div class="shot-frame">
+      <span class="node tl"></span>
+      <span class="node tr"></span>
+      <span class="node bl"></span>
+      <span class="node br"></span>
+      <img src="source.png" alt="Desktop capture of zed.dev first viewport at 1440 by 900 pixels">
+    </div>
+    <div class="meta">
+      <span><strong>zed.dev</strong> · dark blueprint landing · reference only</span>
+      <span>1440 × 900 px · 1× desktop · captured 2026-12-05</span>
+    </div>
+  </div>
+</template>
+
+<!-- 2. PALETTE: proportional band strip + exact hex, role and share -->
+<template id="palette" data-name="Palette · cool slate ground, blueprint hairlines and twin accents" data-w="680">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-mono);
+    }
+    .wrap {
+      padding: 28px;
+      background-image:
+        linear-gradient(to right, rgba(92, 96, 109, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(92, 96, 109, 0.07) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      line-height: 16px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #878e98;
+      margin-bottom: 14px;
+    }
+    .strip {
+      display: flex;
+      height: 116px;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid #2b2e37;
+      box-shadow: inset 0 -2px 0 rgba(169, 176, 188, 0.06);
+    }
+    .strip > div {
+      height: 100%;
+      position: relative;
+    }
+    .strip > div + div {
+      border-left: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px 18px;
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--taste-line);
+    }
+    .swatch {
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+    .chip {
+      width: 18px;
+      height: 18px;
+      border-radius: 3px;
+      margin-top: 1px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .hex {
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--taste-ink);
+      letter-spacing: -0.01em;
+    }
+    .role {
+      font-size: 11px;
+      line-height: 16px;
+      color: #878e98;
+      margin-top: 2px;
+    }
+    .tints {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px dashed rgba(92, 96, 109, 0.28);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .tint-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      line-height: 14px;
+      white-space: nowrap;
+    }
+    .tint-cobalt {
+      background: #1d2738;
+      border: 1px solid #2e4260;
+      color: #dce8f8;
+      box-shadow: inset 0 -2px 0 rgba(110, 165, 255, 0.12);
+    }
+    .tint-rust {
+      background: #312324;
+      border: 1px solid #523432;
+      color: #f0dcd9;
+      box-shadow: inset 0 -2px 0 rgba(255, 164, 145, 0.1);
+    }
+    .tint-hair {
+      background: #131519;
+      border: 1px solid rgba(92, 96, 109, 0.25);
+      color: #a8abb5;
+    }
+    .tint-pill span:last-child {
+      opacity: 0.72;
+    }
+  </style>
+  <div class="wrap">
+    <div class="eyebrow">Cool 273° oklch slate spectrum · measured surface shares</div>
+    <div class="strip" role="img" aria-label="Proportional palette strip dominated by obsidian slate with crisp light ink and twin cobalt and terracotta accents">
+      <div style="flex:46;background:#101115" title="#101115 · 46%"></div>
+      <div style="flex:16;background:#131519" title="#131519 · 16%"></div>
+      <div style="flex:13;background:#282c33" title="#282c33 · 13%"></div>
+      <div style="flex:8;background:#23242a" title="#23242a · 8%"></div>
+      <div style="flex:6;background:#e1e2e6" title="#e1e2e6 · 6%"></div>
+      <div style="flex:5;background:#a8abb5" title="#a8abb5 · 5%"></div>
+      <div style="flex:3;background:#878e98" title="#878e98 · 3%"></div>
+      <div style="flex:2;background:#1e69f6" title="#1e69f6 · 2%"></div>
+      <div style="flex:1.2;background:#ba3822" title="#ba3822 · 1%"></div>
+    </div>
+    <div class="keys">
+      <div class="swatch"><span class="chip" style="background:#101115"></span><div><div class="hex">#101115</div><div class="role">ground · page canvas · 46%</div></div></div>
+      <div class="swatch"><span class="chip" style="background:#131519"></span><div><div class="hex">#131519</div><div class="role">surface · cards, chrome · 16%</div></div></div>
+      <div class="swatch"><span class="chip" style="background:#282c33"></span><div><div class="hex">#282c33</div><div class="role">elevated · editor buffer · 13%</div></div></div>
+      <div class="swatch"><span class="chip" style="background:#23242a"></span><div><div class="hex">#23242a</div><div class="role">line · 1px blueprint rails · 8%</div></div></div>
+      <div class="swatch"><span class="chip" style="background:#e1e2e6"></span><div><div class="hex">#e1e2e6</div><div class="role">ink · headings, active UI · 6%</div></div></div>
+      <div class="swatch"><span class="chip" style="background:#a8abb5"></span><div><div class="hex">#a8abb5</div><div class="role">ink-soft · mono body copy · 5%</div></div></div>
+      <div class="swatch"><span class="chip" style="background:#878e98"></span><div><div class="hex">#878e98</div><div class="role">muted · metadata, paths · 3%</div></div></div>
+      <div class="swatch"><span class="chip" style="background:#1e69f6"></span><div><div class="hex">#1e69f6</div><div class="role">accent · cobalt link, focus · 2%</div></div></div>
+      <div class="swatch"><span class="chip" style="background:#ba3822"></span><div><div class="hex">#ba3822</div><div class="role">warm accent · companion CTA · 1%</div></div></div>
+    </div>
+    <div class="tints">
+      <div class="tint-pill tint-cobalt"><span>#1d2738 · #2e4260</span><span>cobalt CTA</span></div>
+      <div class="tint-pill tint-rust"><span>#312324 · #523432</span><span>warm CTA</span></div>
+      <div class="tint-pill tint-hair"><span>#5c606d @ 14%</span><span>grid &amp; dash</span></div>
+    </div>
+  </div>
+</template>
+
+<!-- 3. FONTS: three-family IBM Plex superfamily specimens -->
+<template id="fonts" data-name="Fonts · IBM Plex Serif, IBM Plex Mono and IBM Plex Sans" data-w="680">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-mono);
+    }
+    .wrap {
+      padding: 28px;
+      display: grid;
+      gap: 20px;
+    }
+    .spec {
+      background: var(--taste-surface);
+      border: 1px solid var(--taste-line);
+      border-radius: 4px;
+      padding: 20px 22px;
+    }
+    .top {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px 24px;
+      align-items: end;
+    }
+    .aa {
+      font-size: 64px;
+      line-height: 0.88;
+      letter-spacing: -0.03em;
+      color: #f3f4f6;
+    }
+    .set {
+      font-size: 13px;
+      line-height: 20px;
+      color: var(--taste-ink-soft);
+      word-break: break-word;
+    }
+    .weights {
+      margin-top: 16px;
+      border-top: 1px solid var(--taste-line);
+    }
+    .wrow {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(92, 96, 109, 0.14);
+      font-size: 16px;
+      line-height: 22px;
+    }
+    .wrow:last-child {
+      border-bottom: 0;
+      padding-bottom: 2px;
+    }
+    .wmeta {
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      line-height: 16px;
+      color: #878e98;
+      white-space: nowrap;
+    }
+    .foot {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(92, 96, 109, 0.24);
+      font-size: 11px;
+      line-height: 16px;
+      color: #878e98;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .foot strong {
+      color: var(--taste-ink);
+      font-weight: 500;
+    }
+    .serif { font-family: var(--taste-serif); }
+    .mono { font-family: var(--taste-mono); }
+    .sans { font-family: var(--taste-sans); }
+  </style>
+  <div class="wrap">
+    <div class="spec">
+      <div class="top">
+        <div class="aa serif" style="font-style:italic;font-weight:300">Aa</div>
+        <div class="set serif" style="font-weight:400">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      </div>
+      <div class="weights serif">
+        <div class="wrow"><span style="font-style:italic;font-weight:300;font-size:20px">Built for shared velocity</span><span class="wmeta">300 italic · hero display, Est. dates</span></div>
+        <div class="wrow"><span style="font-weight:400;font-size:18px">Incremental syntax trees</span><span class="wmeta">400 · section &amp; feature headings</span></div>
+      </div>
+      <div class="foot"><span><strong>IBM Plex Serif</strong> · exact source match</span><span>Google Fonts · 300, 400, italic</span></div>
+    </div>
+
+    <div class="spec">
+      <div class="top">
+        <div class="aa mono" style="font-weight:400">Aa</div>
+        <div class="set mono" style="letter-spacing:-0.025em">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      </div>
+      <div class="weights mono">
+        <div class="wrow"><span style="font-weight:400;letter-spacing:-0.025em;font-size:15px">Ship reliable code with clarity.</span><span class="wmeta">400 · body, nav, buttons (-0.025em)</span></div>
+        <div class="wrow"><span style="font-weight:400;font-size:13px;color:#6eb4bf">crates/rope/src/chunk_map.rs</span><span class="wmeta">400 · code buffers, paths, keycaps</span></div>
+      </div>
+      <div class="foot"><span><strong>IBM Plex Mono</strong> ← iA Writer Quattro S &amp; Lilex</span><span>same upstream foundry shapes</span></div>
+    </div>
+
+    <div class="spec">
+      <div class="top">
+        <div class="aa sans" style="font-weight:400;font-size:54px">Aa</div>
+        <div class="set sans">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      </div>
+      <div class="weights sans">
+        <div class="wrow"><span style="font-weight:400;font-size:13px">Repeated seeks over an unedited span stay O(log n)</span><span class="wmeta">400 · dense 11px workbench prose</span></div>
+        <div class="wrow"><span style="font-weight:500;font-size:13px">Workspace threads &amp; LSP hover cards</span><span class="wmeta">500 · compact panel titles</span></div>
+      </div>
+      <div class="foot"><span><strong>IBM Plex Sans</strong> · exact source match</span><span>Google Fonts · 400, 500, 600</span></div>
+    </div>
+  </div>
+</template>
+
+<!-- 4. TYPE SCALE: every style in use, largest first at real size -->
+<template id="type-scale" data-name="Type scale · italic serif hero to 11px workbench chrome" data-w="720">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-mono);
+    }
+    .wrap {
+      padding: 12px 28px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 248px;
+      align-items: baseline;
+      gap: 16px;
+      padding: 16px 0;
+      border-top: 1px solid var(--taste-line);
+    }
+    .row:first-child { border-top: 0; padding-top: 18px; }
+    .row:last-child { padding-bottom: 18px; }
+    .label {
+      font-family: var(--taste-mono);
+      font-size: 11px;
+      line-height: 16px;
+      color: #878e98;
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+  <div class="wrap">
+    <div class="row">
+      <span style="font: italic 300 44px/50px var(--taste-serif); letter-spacing: -0.02em; color: #f4f5f7">Built for shared craft</span>
+      <span class="label">hero · 300 italic · 44/50 · −0.02em</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 26px/32px var(--taste-serif); letter-spacing: -0.01em; color: #ededf0">Fast enough to feel invisible</span>
+      <span class="label">section h2 · 400 · 26/32 · −0.01em</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 18px/24px var(--taste-serif); color: var(--taste-ink)">Collaborative causal history</span>
+      <span class="label">feature h3 · 400 · 18/24 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 16px/24px var(--taste-mono); letter-spacing: -0.025em; color: var(--taste-ink-soft)">Keep code, threads, and benchmarks inside one fast workbench.</span>
+      <span class="label">lead body · 400 · 16/24 · −0.025em</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 14px/20px var(--taste-mono); letter-spacing: -0.025em; color: var(--taste-ink)">Packages · Documentation · Pricing</span>
+      <span class="label">nav &amp; action · 400 · 14/20 · −0.025em</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 12px/20px var(--taste-mono); color: #6eb4bf">crates/rope/src/chunk_map.rs</span>
+      <span class="label">code &amp; path · 400 · 12/20 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 11px/18px var(--taste-sans); color: #dee0e2">Cursor::advance caches internal span totals along the spine.</span>
+      <span class="label">ui chrome · 400 · 11/18 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 400 11px/16px var(--taste-mono); letter-spacing: 0.08em; text-transform: uppercase; color: #878e98">SYSTEM RUNTIME · EST 2026</span>
+      <span class="label">eyebrow · 400 · 11/16 · +0.08em</span>
+    </div>
+  </div>
+</template>
+
+<!-- 5. SIGNATURE: drafting-grid hero with twin high-craft product workbenches -->
+<template id="signature" data-name="Signature · drafting-grid hero with twin product workbenches" data-w="960">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-mono);
+      overflow: hidden;
+    }
+    .blueprint {
+      position: relative;
+      padding: 0 36px;
+      background-color: var(--taste-ground);
+      background-image:
+        linear-gradient(to right, rgba(92, 96, 109, 0.075) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(92, 96, 109, 0.075) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    /* Outer drafting ruler ticks along left & right gutters */
+    .ticks {
+      position: absolute;
+      top: 40px;
+      bottom: 32px;
+      width: 24px;
+      pointer-events: none;
+    }
+    .ticks-l { left: 10px; }
+    .ticks-r { right: 10px; transform: scaleX(-1); }
+    .frame {
+      position: relative;
+      border-left: 1px solid var(--taste-line);
+      border-right: 1px solid var(--taste-line);
+    }
+    .hero-band {
+      position: relative;
+      padding: 46px 32px 38px;
+      text-align: center;
+      border-bottom: 1px solid var(--taste-line);
+    }
+    .hero-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+    }
+    .hero-rule {
+      flex: 1;
+      height: 1px;
+      max-width: 140px;
+      background: linear-gradient(90deg, transparent, rgba(92, 96, 109, 0.28));
+    }
+    .hero-rule.right {
+      background: linear-gradient(90deg, rgba(92, 96, 109, 0.28), transparent);
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--taste-serif);
+      font-style: italic;
+      font-weight: 300;
+      font-size: 44px;
+      line-height: 50px;
+      letter-spacing: -0.02em;
+      color: #f4f5f7;
+    }
+    .node {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #090a0d;
+      border: 1px solid #30333d;
+      transform: rotate(45deg);
+      z-index: 3;
+    }
+    .n-bl { left: -4px; bottom: -4px; }
+    .n-br { right: -4px; bottom: -4px; }
+    .n-bc { left: calc(50% - 3px); bottom: -4px; }
+    .n-tl { left: -4px; top: -4px; }
+    .n-tr { right: -4px; top: -4px; }
+
+    /* Twin showcase split */
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      border-bottom: 1px solid var(--taste-line);
+    }
+    .cell {
+      padding: 24px 22px 26px;
+      position: relative;
+    }
+    .cell + .cell {
+      border-left: 1px solid var(--taste-line);
+    }
+
+    /* Workbench Card Shell */
+    .card {
+      border-radius: 6px;
+      border: 1px solid #262a33;
+      background: #131519;
+      overflow: hidden;
+      box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.6);
+    }
+    .card-cool .card-foot {
+      background:
+        radial-gradient(at 115% 80%, rgba(30, 105, 246, 0.14) 0%, rgba(30, 105, 246, 0.03) 50%, transparent 78%),
+        #131519;
+    }
+    .card-warm .card-foot {
+      background:
+        radial-gradient(at 115% 80%, rgba(186, 56, 34, 0.16) 0%, rgba(186, 56, 34, 0.04) 50%, transparent 78%),
+        #131519;
+    }
+
+    /* Native Editor Window (Left) */
+    .win {
+      height: 294px;
+      display: flex;
+      flex-direction: column;
+      background: #282c33;
+      border-bottom: 1px solid #23262e;
+      font-family: var(--taste-mono);
+    }
+    .titlebar {
+      height: 24px;
+      background: #1f2329;
+      border-bottom: 1px solid #181b20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-family: var(--taste-sans);
+      font-size: 10px;
+      color: #878e98;
+    }
+    .dots { display: flex; gap: 5px; align-items: center; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; }
+    .d-r { background: #e06c75; }
+    .d-y { background: #e5c07b; }
+    .d-g { background: #98c379; }
+    .tabbar {
+      height: 24px;
+      background: #21252b;
+      border-bottom: 1px solid #1a1d23;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      gap: 8px;
+      font-family: var(--taste-sans);
+      font-size: 10px;
+      color: #878e98;
+    }
+    .tab-active {
+      background: #282c33;
+      color: #dee0e2;
+      padding: 4px 10px;
+      border-radius: 3px 3px 0 0;
+      border-top: 1px solid #353b45;
+      border-left: 1px solid #353b45;
+      border-right: 1px solid #353b45;
+      margin-bottom: -1px;
+    }
+    .editor-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 112px;
+      min-height: 0;
+    }
+    .code-pane {
+      padding: 7px 8px 6px 6px;
+      font-size: 9.5px;
+      line-height: 14px;
+      overflow: hidden;
+      border-right: 1px solid #1c1f25;
+    }
+    .crumb {
+      font-size: 9.5px;
+      color: #878e98;
+      padding: 0 6px 6px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .cl { display: grid; grid-template-columns: 18px 1fr; gap: 6px; white-space: pre; }
+    .cl.hl { background: #2f343e; border-radius: 2px; }
+    .ln { color: #525965; text-align: right; user-select: none; }
+    .kw { color: #c678dd; }
+    .ty { color: #6eb4bf; }
+    .fn { color: #61afef; }
+    .cm { color: #636b78; }
+    .pr { color: #e06c75; }
+    .tx { color: #cfd5df; }
+    .side-pane {
+      background: #21252b;
+      padding: 7px 8px;
+      font-family: var(--taste-sans);
+      font-size: 9.5px;
+      line-height: 15px;
+      color: #9ba3b0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .side-hd {
+      display: flex;
+      justify-content: space-between;
+      color: #cfd5df;
+      padding-bottom: 5px;
+      margin-bottom: 5px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .f-row { display: flex; align-items: center; gap: 5px; padding: 1.5px 4px; border-radius: 2px; }
+    .f-row.sel { background: #2f343e; color: #e1e2e6; }
+    .f-m { color: #e5c07b; font-family: var(--taste-mono); font-size: 9px; }
+    .f-a { color: #98c379; font-family: var(--taste-mono); font-size: 9px; }
+    .commit-box {
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 6px;
+    }
+    .commit-in {
+      background: #1a1d23;
+      border: 1px solid #303540;
+      border-radius: 3px;
+      padding: 4px 6px;
+      color: #6c7380;
+      font-size: 9px;
+      margin-bottom: 5px;
+    }
+    .commit-btn {
+      display: inline-block;
+      background: #2b303a;
+      border: 1px solid #3d4352;
+      color: #cfd5df;
+      border-radius: 3px;
+      padding: 2px 7px;
+      font-size: 9px;
+    }
+    .statusbar {
+      height: 20px;
+      background: #1d2026;
+      border-top: 1px solid #16181d;
+      padding: 0 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--taste-sans);
+      font-size: 9.5px;
+      color: #878e98;
+    }
+
+    /* Causal Agent Forge Window (Right) */
+    .forge {
+      height: 294px;
+      display: flex;
+      flex-direction: column;
+      background: #121418;
+      border-bottom: 1px solid #23262e;
+      font-family: var(--taste-sans);
+    }
+    .forge-top {
+      height: 26px;
+      background: #16181d;
+      border-bottom: 1px solid #22252d;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #a8abb5;
+    }
+    .forge-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      min-height: 0;
+    }
+    .f-nav {
+      background: #14161b;
+      border-right: 1px solid #20232b;
+      padding: 8px 7px;
+      font-size: 9.5px;
+      line-height: 16px;
+      color: #7c8390;
+    }
+    .f-grp { font-size: 9px; color: #5b616d; margin: 6px 4px 2px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .f-item { padding: 2px 5px; border-radius: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .f-item.on { background: #222630; color: #e1e2e6; }
+    .f-stream {
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 10px;
+      line-height: 14.5px;
+      color: #c8ccd4;
+      overflow: hidden;
+    }
+    .f-msg { display: grid; grid-template-columns: 14px 1fr; gap: 7px; align-items: start; }
+    .av {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      margin-top: 1px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .av-a { background: radial-gradient(circle at 35% 35%, #e8a87c, #9b482e); }
+    .av-b { background: radial-gradient(circle at 35% 35%, #7ab0f5, #27539e); }
+    .av-bot {
+      border-radius: 3px;
+      background: #1f232c;
+      border: 1px solid #353a46;
+      color: #a8abb5;
+      font-family: var(--taste-mono);
+      font-size: 8px;
+      display: grid;
+      place-items: center;
+    }
+    .cmd-chip {
+      margin: 4px 0;
+      background: #191c22;
+      border: 1px solid #272b34;
+      border-radius: 3px;
+      padding: 3px 7px;
+      font-family: var(--taste-mono);
+      font-size: 9.5px;
+      color: #8db7eb;
+    }
+    .note-box {
+      background: #17191f;
+      border: 1px solid #2a2e38;
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 10px;
+      color: #d6dae2;
+    }
+    .note-link {
+      color: #8db7eb;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      font-family: var(--taste-mono);
+      font-size: 9.5px;
+    }
+
+    /* Card Footer */
+    .card-foot {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .squircle {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border: 1px solid #2b2f39;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+    .sq-cool { background: linear-gradient(155deg, #1d222c, #111318); }
+    .sq-warm { background: linear-gradient(155deg, #4b2d29, #291817); border-color: #613a35; }
+    .prod-title {
+      font-size: 14px;
+      line-height: 18px;
+      color: #eceef2;
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+    }
+    .est {
+      font-family: var(--taste-serif);
+      font-style: italic;
+      font-size: 13px;
+      color: #747b87;
+    }
+    .prod-sub {
+      font-size: 11px;
+      line-height: 16px;
+      letter-spacing: -0.025em;
+      color: var(--taste-ink-soft);
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px 6px 12px;
+      border-radius: 4px;
+      font: 400 13px/18px var(--taste-mono);
+      letter-spacing: -0.025em;
+      cursor: pointer;
+      flex: none;
+      transition: background-color 150ms var(--taste-ease), border-color 150ms var(--taste-ease);
+    }
+    .cta-cool {
+      background: #1e2838;
+      border: 1px solid #2e4260;
+      color: #dce8f8;
+      box-shadow: inset 0 -2px 0 rgba(110, 165, 255, 0.14);
+    }
+    .cta-cool:hover { background: #243248; border-color: #3d5882; }
+    .cta-warm {
+      background: #312324;
+      border: 1px solid #523432;
+      color: #f0dcd9;
+      box-shadow: inset 0 -2px 0 rgba(255, 164, 145, 0.12);
+    }
+    .cta-warm:hover { background: #3d2b2c; border-color: #6b4340; }
+    .cta:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+    .key {
+      display: inline-grid;
+      place-items: center;
+      width: 19px;
+      height: 19px;
+      border-radius: 3px;
+      font-size: 11px;
+      line-height: 1;
+    }
+    .key-cool { background: #23344d; border: 1px solid #3a557c; color: #c8ddf8; }
+    .key-warm { background: #442b2a; border: 1px solid #69413e; color: #f0d0cb; }
+    .hatch-foot {
+      height: 18px;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(92, 96, 109, 0.1) 0px,
+        rgba(92, 96, 109, 0.1) 1px,
+        transparent 1px,
+        transparent 6px
+      );
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cta { transition: none; }
+    }
+  </style>
+  <div class="blueprint">
+    <svg class="ticks ticks-l" viewBox="0 0 24 440" preserveAspectRatio="none" aria-hidden="true">
+      <g stroke="rgba(92,96,109,0.32)" stroke-width="1">
+        <line x1="14" y1="12" x2="24" y2="12"/><line x1="18" y1="24" x2="24" y2="24"/><line x1="10" y1="36" x2="24" y2="36"/>
+        <line x1="16" y1="48" x2="24" y2="48"/><line x1="6" y1="60" x2="24" y2="60"/><line x1="14" y1="72" x2="24" y2="72"/>
+        <line x1="18" y1="84" x2="24" y2="84"/><line x1="8" y1="96" x2="24" y2="96"/><line x1="15" y1="108" x2="24" y2="108"/>
+        <line x1="19" y1="120" x2="24" y2="120"/><line x1="12" y1="132" x2="24" y2="132"/><line x1="17" y1="144" x2="24" y2="144"/>
+        <line x1="9" y1="156" x2="24" y2="156"/><line x1="16" y1="168" x2="24" y2="168"/><line x1="19" y1="180" x2="24" y2="180"/>
+        <line x1="11" y1="192" x2="24" y2="192"/><line x1="15" y1="204" x2="24" y2="204"/><line x1="7" y1="216" x2="24" y2="216"/>
+        <line x1="14" y1="228" x2="24" y2="228"/><line x1="18" y1="240" x2="24" y2="240"/><line x1="10" y1="252" x2="24" y2="252"/>
+        <line x1="16" y1="264" x2="24" y2="264"/><line x1="19" y1="276" x2="24" y2="276"/><line x1="12" y1="288" x2="24" y2="288"/>
+        <line x1="15" y1="300" x2="24" y2="300"/><line x1="8" y1="312" x2="24" y2="312"/><line x1="16" y1="324" x2="24" y2="324"/>
+        <line x1="19" y1="336" x2="24" y2="336"/><line x1="11" y1="348" x2="24" y2="348"/><line x1="15" y1="360" x2="24" y2="360"/>
+        <line x1="9" y1="372" x2="24" y2="372"/><line x1="17" y1="384" x2="24" y2="384"/><line x1="13" y1="396" x2="24" y2="396"/>
+        <line x1="18" y1="408" x2="24" y2="408"/><line x1="10" y1="420" x2="24" y2="420"/>
+      </g>
+    </svg>
+    <svg class="ticks ticks-r" viewBox="0 0 24 440" preserveAspectRatio="none" aria-hidden="true">
+      <g stroke="rgba(92,96,109,0.32)" stroke-width="1">
+        <line x1="14" y1="12" x2="24" y2="12"/><line x1="18" y1="24" x2="24" y2="24"/><line x1="10" y1="36" x2="24" y2="36"/>
+        <line x1="16" y1="48" x2="24" y2="48"/><line x1="6" y1="60" x2="24" y2="60"/><line x1="14" y1="72" x2="24" y2="72"/>
+        <line x1="18" y1="84" x2="24" y2="84"/><line x1="8" y1="96" x2="24" y2="96"/><line x1="15" y1="108" x2="24" y2="108"/>
+        <line x1="19" y1="120" x2="24" y2="120"/><line x1="12" y1="132" x2="24" y2="132"/><line x1="17" y1="144" x2="24" y2="144"/>
+        <line x1="9" y1="156" x2="24" y2="156"/><line x1="16" y1="168" x2="24" y2="168"/><line x1="19" y1="180" x2="24" y2="180"/>
+        <line x1="11" y1="192" x2="24" y2="192"/><line x1="15" y1="204" x2="24" y2="204"/><line x1="7" y1="216" x2="24" y2="216"/>
+        <line x1="14" y1="228" x2="24" y2="228"/><line x1="18" y1="240" x2="24" y2="240"/><line x1="10" y1="252" x2="24" y2="252"/>
+        <line x1="16" y1="264" x2="24" y2="264"/><line x1="19" y1="276" x2="24" y2="276"/><line x1="12" y1="288" x2="24" y2="288"/>
+        <line x1="15" y1="300" x2="24" y2="300"/><line x1="8" y1="312" x2="24" y2="312"/><line x1="16" y1="324" x2="24" y2="324"/>
+        <line x1="19" y1="336" x2="24" y2="336"/><line x1="11" y1="348" x2="24" y2="348"/><line x1="15" y1="360" x2="24" y2="360"/>
+        <line x1="9" y1="372" x2="24" y2="372"/><line x1="17" y1="384" x2="24" y2="384"/><line x1="13" y1="396" x2="24" y2="396"/>
+        <line x1="18" y1="408" x2="24" y2="408"/><line x1="10" y1="420" x2="24" y2="420"/>
+      </g>
+    </svg>
+
+    <div class="frame">
+      <div class="hero-band">
+        <div class="hero-row">
+          <span class="hero-rule"></span>
+          <h1>Crafted tools for shared code</h1>
+          <span class="hero-rule right"></span>
+        </div>
+        <span class="node n-bl"></span>
+        <span class="node n-br"></span>
+      </div>
+
+      <div class="split">
+        <span class="node n-bc"></span>
+        <span class="node n-bl"></span>
+        <span class="node n-br"></span>
+
+        <!-- Left Product Workbench: Kestrel -->
+        <div class="cell">
+          <div class="card card-cool">
+            <div class="win">
+              <div class="titlebar">
+                <div class="dots"><span class="dot d-r"></span><span class="dot d-y"></span><span class="dot d-g"></span><span style="margin-left:6px">kestrel · main</span></div>
+                <span>0 err · 2 warn</span>
+              </div>
+              <div class="tabbar">
+                <span class="tab-active">chunk_map.rs</span>
+                <span>metrics.rs</span>
+              </div>
+              <div class="editor-body">
+                <div class="code-pane">
+                  <div class="crumb">crates/rope/src/chunk_map.rs</div>
+                  <div class="cl"><span class="ln">1</span><span><span class="kw">use</span> <span class="tx">std::sync::</span><span class="ty">Arc</span><span class="tx">;</span></span></div>
+                  <div class="cl"><span class="ln">2</span><span><span class="kw">use</span> <span class="tx">crate::cursor::</span><span class="ty">SeekCursor</span><span class="tx">;</span></span></div>
+                  <div class="cl"><span class="ln">3</span><span></span></div>
+                  <div class="cl"><span class="ln">4</span><span class="cm">/// B+ rope leaf &amp; cached span sum</span></div>
+                  <div class="cl"><span class="ln">5</span><span><span class="kw">pub struct</span> <span class="ty">ChunkMap</span><span class="tx">&lt;T&gt;(</span><span class="ty">Arc</span><span class="tx">&lt;</span><span class="ty">Node</span><span class="tx">&lt;T&gt;&gt;);</span></span></div>
+                  <div class="cl"><span class="ln">6</span><span></span></div>
+                  <div class="cl"><span class="ln">7</span><span><span class="kw">pub trait</span> <span class="ty">Span</span><span class="tx">:</span> <span class="ty">Clone</span> <span class="tx">{</span></span></div>
+                  <div class="cl"><span class="ln">8</span><span>  <span class="kw">type</span> <span class="ty">Metric</span><span class="tx">:</span> <span class="ty">Default</span><span class="tx">;</span></span></div>
+                  <div class="cl"><span class="ln">9</span><span>  <span class="kw">fn</span> <span class="fn">measure</span><span class="tx">(&amp;self) -&gt; Self::</span><span class="ty">Metric</span><span class="tx">;</span></span></div>
+                  <div class="cl"><span class="ln">10</span><span class="tx">}</span></div>
+                  <div class="cl"><span class="ln">11</span><span></span></div>
+                  <div class="cl"><span class="ln">12</span><span><span class="kw">enum</span> <span class="ty">Node</span><span class="tx">&lt;T:</span> <span class="ty">Span</span><span class="tx">&gt; {</span></span></div>
+                  <div class="cl hl"><span class="ln">13</span><span>  <span class="ty">Branch</span> <span class="tx">{</span> <span class="pr">depth</span><span class="tx">:</span> <span class="ty">u8</span><span class="tx">,</span> <span class="pr">sum</span><span class="tx">:</span> <span class="ty">Metric</span> <span class="tx">},</span></span></div>
+                  <div class="cl"><span class="ln">14</span><span>  <span class="ty">Leaf</span> <span class="tx">{</span> <span class="pr">items</span><span class="tx">:</span> <span class="ty">Vec</span><span class="tx">&lt;T&gt; },</span></span></div>
+                  <div class="cl"><span class="ln">15</span><span class="tx">}</span></div>
+                </div>
+                <div class="side-pane">
+                  <div>
+                    <div class="side-hd"><span>4 Changes</span><span>Stage</span></div>
+                    <div class="f-row sel"><span class="f-m">M</span><span>layout.rs</span></div>
+                    <div class="f-row"><span class="f-m">M</span><span>buffer.rs</span></div>
+                    <div class="f-row"><span class="f-a">A</span><span>seek_bench.rs</span></div>
+                    <div class="f-row"><span class="f-a">A</span><span>span_cache.rs</span></div>
+                  </div>
+                  <div class="commit-box">
+                    <div class="commit-in">Commit message…</div>
+                    <span class="commit-btn">Commit Staged</span>
+                  </div>
+                </div>
+              </div>
+              <div class="statusbar">
+                <span>13:28 · UTF-8</span>
+                <span>Rust · LSP ready</span>
+              </div>
+            </div>
+            <div class="card-foot">
+              <div class="brand-row">
+                <div class="squircle sq-cool" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="3" width="18" height="18" rx="3" stroke="#cfd5df" stroke-width="1.6"/>
+                    <path d="M8 7v10M8 12l6.5-5M10.5 10.2L16 17" stroke="#7cb0f8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="prod-title">Kestrel <span class="est">— Est 2022</span></div>
+                  <div class="prod-sub">Fast native IDE. Open source.</div>
+                </div>
+              </div>
+              <button type="button" class="cta cta-cool">Download <span class="key key-cool">K</span></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Product Workbench: Anvil -->
+        <div class="cell">
+          <div class="card card-warm">
+            <div class="forge">
+              <div class="forge-top">
+                <div class="dots"><span class="dot d-r"></span><span class="dot d-y"></span><span class="dot d-g"></span><span style="margin-left:6px;color:#dee0e2">Cache rope span metrics</span></div>
+                <span>Merge · Share</span>
+              </div>
+              <div class="forge-body">
+                <div class="f-nav">
+                  <div class="f-item" style="color:#cfd5df">Overview</div>
+                  <div class="f-grp">Pinned</div>
+                  <div class="f-item">Trace dropped frames</div>
+                  <div class="f-item">Audit cache invalidation</div>
+                  <div class="f-grp">Active</div>
+                  <div class="f-item on">Cache span metrics</div>
+                  <div class="f-item">Retain glyph atlas</div>
+                  <div class="f-item">Zero-copy UTF-8 slice</div>
+                </div>
+                <div class="f-stream">
+                  <div class="f-msg">
+                    <span class="av av-a"></span>
+                    <div>Run a 1M-node criterion benchmark before merge — share random seek and post-edit latency.</div>
+                  </div>
+                  <div class="f-msg">
+                    <span class="av av-bot">AI</span>
+                    <div>
+                      <div style="color:#7c8390;font-size:9.5px">Ran 1 benchmark, read 2 files</div>
+                      <div class="cmd-chip">cargo bench -p rope -- advance</div>
+                      <div>Random seeks dropped from 38.4µs to 2.9µs (13×). Spine invalidation touches one node per level.</div>
+                    </div>
+                  </div>
+                  <div class="f-msg">
+                    <span class="av av-b"></span>
+                    <div>Clean numbers. Extract SpanCache to its own module and link the raw CSV in the trace.</div>
+                  </div>
+                  <div class="note-box">
+                    <div class="note-link">~4.6 MB footprint per 10M spans</div>
+                    <div style="margin-top:3px;color:#9ea5b2">Verified on 64-bit targets with Option&lt;NonZeroU32&gt; niche packing.</div>
+                  </div>
+                </div>
+              </div>
+              <div class="statusbar" style="background:#15171c;border-top-color:#20232b">
+                <span>elena · anvil/main</span>
+                <span>3 peers · 14ms</span>
+              </div>
+            </div>
+            <div class="card-foot">
+              <div class="brand-row">
+                <div class="squircle sq-warm" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 4L20 19H4L12 4Z" stroke="#f0d0cb" stroke-width="1.6" stroke-linejoin="round"/>
+                    <path d="M12 9.5L16.2 17H7.8L12 9.5Z" stroke="#d96b57" stroke-width="1.5" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="prod-title">Anvil <span class="est">— Est 2026</span></div>
+                  <div class="prod-sub">A causal forge for agents.</div>
+                </div>
+              </div>
+              <button type="button" class="cta cta-warm">Download <span class="key key-warm">A</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hatch-foot"></div>
+    </div>
+  </div>
+</template>
+
+<!-- 6. BUTTONS: tactile keycap controls & inline cobalt links across every state -->
+<template id="buttons" data-name="Button · keycap actions and inline links, every state" data-w="660">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-mono);
+    }
+    .wrap {
+      padding: 28px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 90px repeat(4, auto);
+      justify-content: start;
+      align-items: center;
+      gap: 14px 16px;
+    }
+    .col-hd {
+      font-size: 11px;
+      line-height: 16px;
+      color: #878e98;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .row-hd {
+      font-size: 11px;
+      line-height: 16px;
+      color: #878e98;
+    }
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px 6px 12px;
+      border-radius: 4px;
+      font: 400 13px/18px var(--taste-mono);
+      letter-spacing: -0.025em;
+      cursor: pointer;
+      transition: background-color 150ms var(--taste-ease), border-color 150ms var(--taste-ease), transform 120ms var(--taste-ease);
+    }
+    .key {
+      display: inline-grid;
+      place-items: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 4px;
+      border-radius: 3px;
+      font-size: 11px;
+      line-height: 1;
+    }
+    /* Neutral slate */
+    .b-neutral {
+      background: #17191d;
+      border: 1px solid #2b2e36;
+      color: #e1e2e6;
+      box-shadow: inset 0 -2px 0 rgba(169, 176, 188, 0.08);
+    }
+    .b-neutral .key { background: #1e2127; border: 1px solid #323640; color: #a8abb5; }
+    .b-neutral:hover, .b-neutral.is-hover { background: #1f2229; border-color: #3c404c; }
+    .b-neutral:active, .b-neutral.is-press { background: #14161a; transform: translateY(1px); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45); }
+
+    /* Cobalt action */
+    .b-cobalt {
+      background: #1e2838;
+      border: 1px solid #2e4260;
+      color: #dce8f8;
+      box-shadow: inset 0 -2px 0 rgba(110, 165, 255, 0.14);
+    }
+    .b-cobalt .key { background: #23344d; border: 1px solid #3a557c; color: #c8ddf8; }
+    .b-cobalt:hover, .b-cobalt.is-hover { background: #253349; border-color: #3f5c87; }
+    .b-cobalt:active, .b-cobalt.is-press { background: #192230; transform: translateY(1px); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5); }
+
+    /* Terracotta action */
+    .b-warm {
+      background: #312324;
+      border: 1px solid #523432;
+      color: #f0dcd9;
+      box-shadow: inset 0 -2px 0 rgba(255, 164, 145, 0.12);
+    }
+    .b-warm .key { background: #442b2a; border: 1px solid #69413e; color: #f0d0cb; }
+    .b-warm:hover, .b-warm.is-hover { background: #3e2b2c; border-color: #6d4441; }
+    .b-warm:active, .b-warm.is-press { background: #291d1e; transform: translateY(1px); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5); }
+
+    button:focus-visible, button.is-focus {
+      outline: 2px solid var(--taste-accent);
+      outline-offset: 2px;
+    }
+
+    /* Inline cobalt links & command trigger */
+    .links-band {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--taste-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .link-group {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .inline-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font: 400 13px/20px var(--taste-mono);
+      letter-spacing: -0.02em;
+      color: #8db7eb;
+      text-decoration: none;
+      transition: color 150ms var(--taste-ease);
+    }
+    .inline-link span:first-child {
+      border-bottom: 1px solid rgba(141, 183, 235, 0.34);
+      padding-bottom: 1px;
+    }
+    .inline-link .chev { color: #4d90e8; transition: transform 150ms var(--taste-ease); }
+    .inline-link:hover, .inline-link.is-hover { color: #b7d3f7; }
+    .inline-link:hover span:first-child, .inline-link.is-hover span:first-child { border-bottom-color: #8db7eb; }
+    .inline-link:hover .chev, .inline-link.is-hover .chev { transform: translateX(2px); }
+    .inline-link:focus-visible, .inline-link.is-focus {
+      outline: 2px solid var(--taste-accent);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+    .cmd-btn {
+      padding: 5px 8px;
+      background: #131519;
+      border: 1px solid #262932;
+      color: #a8abb5;
+      font-size: 12px;
+      box-shadow: none;
+    }
+    .cmd-btn:hover { background: #1a1d24; border-color: #353946; color: #e1e2e6; }
+    @media (prefers-reduced-motion: reduce) {
+      button, .inline-link, .inline-link .chev { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="grid">
+      <span></span>
+      <span class="col-hd">rest</span>
+      <span class="col-hd">hover</span>
+      <span class="col-hd">press</span>
+      <span class="col-hd">focus</span>
+
+      <span class="row-hd">neutral</span>
+      <button type="button" class="b-neutral">Sign up <span class="key">S</span></button>
+      <button type="button" class="b-neutral is-hover">Sign up <span class="key">S</span></button>
+      <button type="button" class="b-neutral is-press">Sign up <span class="key">S</span></button>
+      <button type="button" class="b-neutral is-focus">Sign up <span class="key">S</span></button>
+
+      <span class="row-hd">cobalt</span>
+      <button type="button" class="b-cobalt">Install <span class="key">K</span></button>
+      <button type="button" class="b-cobalt is-hover">Install <span class="key">K</span></button>
+      <button type="button" class="b-cobalt is-press">Install <span class="key">K</span></button>
+      <button type="button" class="b-cobalt is-focus">Install <span class="key">K</span></button>
+
+      <span class="row-hd">terracotta</span>
+      <button type="button" class="b-warm">Launch <span class="key">A</span></button>
+      <button type="button" class="b-warm is-hover">Launch <span class="key">A</span></button>
+      <button type="button" class="b-warm is-press">Launch <span class="key">A</span></button>
+      <button type="button" class="b-warm is-focus">Launch <span class="key">A</span></button>
+    </div>
+
+    <div class="links-band">
+      <div class="link-group">
+        <a href="#guide" class="inline-link"><span>Read Guide</span><span class="chev">›</span></a>
+        <a href="#guide-hover" class="inline-link is-hover"><span>Read Guide</span><span class="chev">›</span></a>
+        <a href="#guide-focus" class="inline-link is-focus"><span>Read Guide</span><span class="chev">›</span></a>
+      </div>
+      <button type="button" class="cmd-btn" aria-label="Open command palette">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <span style="letter-spacing:0.04em">⌘ ⇧ P</span>
+      </button>
+    </div>
+  </div>
+</template>
+
+<!-- 7. NAVIGATION: sticky blueprint top bar + open hover popover panel -->
+<template id="navigation" data-name="Navigation · sticky rail bar and hover popover menu" data-w="720">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-mono);
+    }
+    .wrap {
+      padding: 24px 28px 28px;
+      background-image:
+        linear-gradient(to right, rgba(92, 96, 109, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(92, 96, 109, 0.07) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .rail-shell {
+      position: relative;
+      border-left: 1px solid var(--taste-line);
+      border-right: 1px solid var(--taste-line);
+      border-top: 1px solid var(--taste-line);
+      background: rgba(16, 17, 21, 0.94);
+    }
+    .bar {
+      position: relative;
+      height: 54px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--taste-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      backdrop-filter: blur(8px);
+    }
+    .node {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #090a0d;
+      border: 1px solid #30333d;
+      transform: rotate(45deg);
+    }
+    .nl { left: -4px; bottom: -4px; }
+    .nr { right: -4px; bottom: -4px; }
+    .left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-right: 8px;
+      color: #f4f5f7;
+      text-decoration: none;
+      font-family: var(--taste-serif);
+      font-size: 16px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex: none;
+    }
+    .nav-btn, .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 8px;
+      border-radius: 4px;
+      border: 0;
+      background: transparent;
+      color: var(--taste-ink-soft);
+      text-decoration: none;
+      font: 400 12.5px/18px var(--taste-mono);
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+      flex: none;
+      cursor: pointer;
+      transition: background-color 150ms var(--taste-ease), color 150ms var(--taste-ease);
+    }
+    .nav-btn:hover, .nav-link:hover, .nav-btn.is-open {
+      background: #1b1e25;
+      color: #f0f1f4;
+    }
+    .nav-btn .chev {
+      transition: transform 150ms var(--taste-ease);
+    }
+    .nav-btn.is-open .chev {
+      transform: rotate(180deg);
+    }
+    .right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+    }
+    .kbd-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: 4px;
+      border: 1px solid #262932;
+      background: #14161b;
+      color: #878e98;
+      font: 400 11px/14px var(--taste-mono);
+      white-space: nowrap;
+      flex: none;
+      cursor: pointer;
+      transition: border-color 150ms var(--taste-ease), color 150ms var(--taste-ease);
+    }
+    .kbd-pill:hover { border-color: #3a3f4d; color: #e1e2e6; }
+    .signup {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 7px 5px 10px;
+      border-radius: 4px;
+      border: 1px solid #2b2e36;
+      background: #17191d;
+      color: #e1e2e6;
+      font: 400 12.5px/18px var(--taste-mono);
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+      flex: none;
+      box-shadow: inset 0 -2px 0 rgba(169, 176, 188, 0.08);
+      cursor: pointer;
+      transition: background-color 150ms var(--taste-ease), border-color 150ms var(--taste-ease);
+    }
+    .signup:hover { background: #1f2229; border-color: #3c404c; }
+    .signup .k {
+      display: inline-grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 3px;
+      background: #1e2127;
+      border: 1px solid #323640;
+      color: #a8abb5;
+      font-size: 10.5px;
+    }
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--taste-accent);
+      outline-offset: 2px;
+    }
+    /* Popover dropdown panel shown directly below active trigger */
+    .stage {
+      padding: 12px 16px 18px 98px;
+      border-bottom: 1px solid var(--taste-line);
+    }
+    .popover {
+      width: 312px;
+      background: #131519;
+      border: 1px solid #282c36;
+      border-radius: 6px;
+      padding: 12px;
+      box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.65);
+    }
+    .pop-head {
+      font-size: 10.5px;
+      line-height: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #878e98;
+      padding: 2px 8px 8px;
+    }
+    .pop-item {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 8px;
+      border-radius: 4px;
+      text-decoration: none;
+      color: inherit;
+      transition: background-color 150ms var(--taste-ease);
+    }
+    .pop-item:hover { background: #1c1f27; }
+    .pop-ic {
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      border: 1px solid #2b2f3a;
+      background: #191c22;
+      display: grid;
+      place-items: center;
+    }
+    .pop-title {
+      font-family: var(--taste-serif);
+      font-size: 14px;
+      line-height: 18px;
+      color: #eceef2;
+    }
+    .pop-desc {
+      font-size: 11.5px;
+      line-height: 16px;
+      letter-spacing: -0.02em;
+      color: #878e98;
+      margin-top: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .nav-btn, .nav-link, .nav-btn .chev, .kbd-pill, .signup, .pop-item { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="rail-shell">
+      <nav class="bar" aria-label="Primary navigation">
+        <span class="node nl"></span>
+        <span class="node nr"></span>
+        <div class="left">
+          <a href="#home" class="logo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="3" stroke="#5094e8" stroke-width="1.8"/>
+              <path d="M8 7v10M8 12l6.5-5M10.5 10.2L16 17" stroke="#f4f5f7" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span>Kestrel</span>
+          </a>
+          <button type="button" class="nav-btn is-open" data-menu="suite" aria-expanded="true">
+            <span>Suite</span>
+            <svg class="chev" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button type="button" class="nav-btn" data-menu="guides" aria-expanded="false">
+            <span>Guides</span>
+            <svg class="chev" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <a href="#packages" class="nav-link">Packages</a>
+          <a href="#docs" class="nav-link">Docs</a>
+          <a href="#pricing" class="nav-link">Pricing</a>
+        </div>
+        <div class="right">
+          <button type="button" class="kbd-pill" aria-label="Search commands">⌘ ⇧ P</button>
+          <button type="button" class="signup">Sign up <span class="k">S</span></button>
+        </div>
+      </nav>
+      <div class="stage">
+        <div class="popover" data-panel="suite">
+          <div class="pop-head">Core Suite</div>
+          <a href="#kestrel" class="pop-item">
+            <span class="pop-ic">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="3" stroke="#7cb0f8" stroke-width="1.8"/><path d="M8 7v10M8 12l6-5" stroke="#e1e2e6" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <div>
+              <div class="pop-title">Kestrel Editor</div>
+              <div class="pop-desc">GPU-native editing with instant LSP diagnostics.</div>
+            </div>
+          </a>
+          <a href="#anvil" class="pop-item">
+            <span class="pop-ic" style="border-color:#523432;background:#261a1b">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 4L20 19H4L12 4Z" stroke="#e28775" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </span>
+            <div>
+              <div class="pop-title">Anvil Forge</div>
+              <div class="pop-desc">Causal review threads and shared agent runs.</div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('navigation', (root) => {
+    const btns = [...root.querySelectorAll('.nav-btn')]
+    const head = root.querySelector('.pop-head')
+    const items = [...root.querySelectorAll('.pop-item')]
+    const menus = {
+      suite: {
+        label: 'Core Suite',
+        rows: [
+          ['Kestrel Editor', 'GPU-native editing with instant LSP diagnostics.'],
+          ['Anvil Forge', 'Causal review threads and shared agent runs.'],
+        ],
+      },
+      guides: {
+        label: 'Developer Extras',
+        rows: [
+          ['Architecture Notes', 'Sum-tree ropes, glyph atlases, and zero-copy diffs.'],
+          ['Release Channels', 'Nightly builds, stability tracks, and checksums.'],
+        ],
+      },
+    }
+    const setMenu = (key) => {
+      btns.forEach((b) => {
+        const active = b.dataset.menu === key
+        b.classList.toggle('is-open', active)
+        b.setAttribute('aria-expanded', String(active))
+      })
+      const m = menus[key]
+      head.textContent = m.label
+      items.forEach((el, i) => {
+        el.querySelector('.pop-title').textContent = m.rows[i][0]
+        el.querySelector('.pop-desc').textContent = m.rows[i][1]
+      })
+    }
+    const handlers = btns.map((b) => {
+      const fn = () => setMenu(b.dataset.menu)
+      b.addEventListener('click', fn)
+      return [b, fn]
+    })
+    return () => handlers.forEach(([b, fn]) => b.removeEventListener('click', fn))
+  })
+</script>
+
+<!-- 8. CARDS: accordion feature split + LSP hover card + extension registry tiles + matrix cells -->
+<template id="cards" data-name="Card · accordion spec, LSP popover, extension tiles and matrix" data-w="680">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-mono);
+    }
+    .wrap {
+      padding: 26px 28px 28px;
+      display: grid;
+      gap: 20px;
+    }
+    /* Accordion + LSP Diagnostic Split */
+    .acc-split {
+      display: grid;
+      grid-template-columns: 238px 1fr;
+      border: 1px solid var(--taste-line);
+      background: #111318;
+    }
+    .acc-col {
+      border-right: 1px solid var(--taste-line);
+      display: flex;
+      flex-direction: column;
+    }
+    .acc-open {
+      padding: 18px 18px 16px;
+      border-bottom: 1px solid var(--taste-line);
+      flex: 1;
+    }
+    .acc-open h3 {
+      margin: 0 0 8px;
+      font-family: var(--taste-serif);
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 400;
+      color: #f0f1f4;
+    }
+    .acc-open p {
+      margin: 0 0 12px;
+      font-size: 12.5px;
+      line-height: 19px;
+      letter-spacing: -0.02em;
+      color: var(--taste-ink-soft);
+    }
+    .acc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12.5px;
+      color: #8db7eb;
+      text-decoration: none;
+    }
+    .acc-link span:first-child { border-bottom: 1px solid rgba(141, 183, 235, 0.34); }
+    .acc-link:hover { color: #b7d3f7; }
+    .acc-link:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; border-radius: 2px; }
+    .acc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      padding: 11px 18px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--taste-line);
+      color: #878e98;
+      font: 400 12.5px/18px var(--taste-mono);
+      letter-spacing: -0.02em;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 150ms var(--taste-ease), color 150ms var(--taste-ease);
+    }
+    .acc-row:last-child { border-bottom: 0; }
+    .acc-row:hover { background: rgba(92, 96, 109, 0.08); color: var(--taste-ink); }
+    .acc-row:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: -2px; }
+
+    /* LSP Mini Pane */
+    .lsp-stage {
+      padding: 14px;
+      background:
+        radial-gradient(at 110% 10%, rgba(30, 105, 246, 0.09), transparent 60%),
+        #0f1116;
+    }
+    .lsp-win {
+      background: #282c33;
+      border: 1px solid #343944;
+      border-radius: 4px;
+      padding: 10px 11px 12px;
+      font-size: 10.5px;
+      line-height: 17px;
+      position: relative;
+    }
+    .lsp-line { white-space: pre; color: #cfd5df; }
+    .lsp-ln { color: #565d6a; display: inline-block; width: 16px; }
+    .warn-sq { text-decoration: wavy underline #e5c07b; text-underline-offset: 2px; }
+    .warn-pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 0 5px;
+      border-radius: 2px;
+      background: rgba(229, 192, 123, 0.14);
+      color: #d8ba84;
+      font-size: 9.5px;
+    }
+    .lsp-pop {
+      margin-top: 6px;
+      margin-left: 24px;
+      background: #1f232a;
+      border: 1px solid #3b414d;
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+      font-size: 10px;
+      line-height: 16px;
+    }
+    .lsp-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 3px 8px;
+      color: #a8abb5;
+    }
+    .lsp-item.sel { background: #343b49; color: #f0f2f6; }
+    .lsp-sig { color: #7c8596; font-size: 9.5px; }
+    .lsp-item.sel .lsp-sig { color: #b7c3d6; }
+
+    /* Extension Registry Cards (2-col) */
+    .ext-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .ext-card {
+      display: block;
+      text-decoration: none;
+      background: var(--taste-surface);
+      border: 1px solid var(--taste-line);
+      border-radius: 4px;
+      padding: 13px 15px;
+      transition: border-color 150ms var(--taste-ease), background-color 150ms var(--taste-ease);
+    }
+    .ext-card:hover { border-color: #3a3f4d; background: #171a20; }
+    .ext-card:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+    .ext-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .ext-name { font-size: 13.5px; line-height: 18px; color: #e1e2e6; }
+    .ext-dl { font-size: 11px; color: #878e98; font-variant-numeric: tabular-nums; }
+    .ext-desc { font-size: 11.5px; line-height: 17px; color: #878e98; margin: 5px 0 9px; }
+    .ext-auth { font-size: 10.5px; line-height: 14px; color: #676e7a; }
+
+    /* Blueprint Capability Matrix (hairline grid, zero card radius) */
+    .matrix {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--taste-line);
+      background: #101115;
+    }
+    .m-cell {
+      padding: 15px 16px;
+      border-right: 1px solid var(--taste-line);
+    }
+    .m-cell:last-child { border-right: 0; }
+    .m-title {
+      font-family: var(--taste-serif);
+      font-size: 14.5px;
+      line-height: 20px;
+      color: #e6e8ec;
+      margin-bottom: 5px;
+    }
+    .m-copy {
+      font-size: 11.5px;
+      line-height: 17px;
+      letter-spacing: -0.02em;
+      color: #878e98;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .acc-row, .ext-card { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="acc-split">
+      <div class="acc-col">
+        <div class="acc-open">
+          <h3>Language Diagnostics</h3>
+          <p>Inline symbol hints, hover docs, and type completions without leaving the keystroke path.</p>
+          <a href="#diagnostics" class="acc-link"><span>Learn More</span><span>›</span></a>
+        </div>
+        <button type="button" class="acc-row"><span>Integrated Git Blame</span><span>+</span></button>
+        <button type="button" class="acc-row"><span>Native Debugger</span><span>+</span></button>
+      </div>
+      <div class="lsp-stage">
+        <div class="lsp-win">
+          <div class="lsp-line"><span class="lsp-ln">1</span><span style="color:#c678dd">use</span> rope::{Bias, <span class="warn-sq">SpanSet</span>};<span class="warn-pill">unused import</span></div>
+          <div class="lsp-line"><span class="lsp-ln">2</span><span style="color:#c678dd">pub fn</span> <span style="color:#61afef">next_token</span>(cur: &amp;<span style="color:#c678dd">mut</span> <span style="color:#6eb4bf">Cursor</span>) {</div>
+          <div class="lsp-line" style="background:#2f343e"><span class="lsp-ln">3</span>  cur.<span style="color:#e1e2e6">adv</span><span style="display:inline-block;width:1.5px;height:12px;background:#5094e8;vertical-align:-2px"></span></div>
+          <div class="lsp-pop">
+            <div class="lsp-item sel"><span>advance</span><span class="lsp-sig">fn(&amp;mut self, Bias) → bool</span></div>
+            <div class="lsp-item"><span>advance_by</span><span class="lsp-sig">fn(&amp;mut self, usize) → Span</span></div>
+            <div class="lsp-item"><span>advance_line</span><span class="lsp-sig">fn(&amp;mut self) → Point</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ext-grid">
+      <a href="#ext-rust" class="ext-card">
+        <div class="ext-top"><span class="ext-name">Rust Analyzer</span><span class="ext-dl">↓ 6.4M</span></div>
+        <div class="ext-desc">Incremental macro expansion and borrow hints.</div>
+        <div class="ext-auth">◦ Elena Park, Tarik Okafor</div>
+      </a>
+      <a href="#ext-slate" class="ext-card">
+        <div class="ext-top"><span class="ext-name">Nordic Slate</span><span class="ext-dl">↓ 1.2M</span></div>
+        <div class="ext-desc">Low-glare cool obsidian syntax palette.</div>
+        <div class="ext-auth">◦ Marcus Lind</div>
+      </a>
+    </div>
+
+    <div class="matrix">
+      <div class="m-cell">
+        <div class="m-title">Remote Tunnels</div>
+        <div class="m-copy">UI runs locally while builds run on a host.</div>
+      </div>
+      <div class="m-cell">
+        <div class="m-title">Multibuffer Diffs</div>
+        <div class="m-copy">Edit related spans across files in one buffer.</div>
+      </div>
+      <div class="m-cell">
+        <div class="m-title">Modal Editing</div>
+        <div class="m-copy">First-class text objects and key chords.</div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- 9. MOTION: the three live keyframes measured on zed.dev (marquee-scroll, blink, ping) -->
+<template id="motion" data-name="Motion · marquee ticker, caret blink and live presence ping" data-w="580">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-mono);
+    }
+    .wrap {
+      padding: 26px 28px 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+    .block {
+      min-width: 0;
+      overflow: hidden;
+      background: var(--taste-surface);
+      border: 1px solid var(--taste-line);
+      border-radius: 4px;
+      padding: 14px 16px;
+    }
+    .b-hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 11px;
+      line-height: 16px;
+      color: #878e98;
+    }
+    .b-hd strong { font-weight: 500; color: var(--taste-ink); }
+
+    /* 1. Marquee tile strip (SVG badges only — zero text clipping against host) */
+    .marquee-box {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      height: 36px;
+      border-top: 1px solid rgba(92, 96, 109, 0.14);
+      border-bottom: 1px solid rgba(92, 96, 109, 0.14);
+      display: flex;
+      align-items: center;
+      mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    }
+    .track {
+      display: flex;
+      width: max-content;
+      animation: marquee-scroll 48s linear infinite;
+    }
+    .group {
+      display: flex;
+      gap: 10px;
+      padding-right: 10px;
+    }
+    .tile {
+      width: 24px;
+      height: 24px;
+      border-radius: 3px;
+      border: 1px solid #262a33;
+      background: #171a20;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    @keyframes marquee-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* 2. Caret blink & 3. Presence ping side by side */
+    .pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+      min-width: 0;
+    }
+    .code-strip {
+      background: #282c33;
+      border: 1px solid #353b46;
+      border-radius: 3px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 18px;
+      color: #cfd5df;
+      display: flex;
+      align-items: center;
+    }
+    .caret {
+      display: inline-block;
+      width: 2px;
+      height: 15px;
+      background: #5094e8;
+      margin: 0 1px;
+      animation: blink 1s step-end infinite;
+    }
+    .ghost { color: #636b78; }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .ping-strip {
+      background: #15181e;
+      border: 1px solid #262b35;
+      border-radius: 3px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      line-height: 18px;
+      color: #d6dae2;
+    }
+    .dot-wrap {
+      position: relative;
+      width: 8px;
+      height: 8px;
+      display: inline-grid;
+      place-items: center;
+    }
+    .dot-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: #5094e8;
+      animation: ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    .dot-core {
+      position: relative;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #7cb0f8;
+    }
+    @keyframes ping {
+      75%, 100% { opacity: 0; transform: scale(2.2); }
+    }
+
+    .paused .track, .paused .caret, .paused .dot-ring {
+      animation-play-state: paused;
+    }
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #878e98;
+    }
+    .pause {
+      padding: 5px 10px;
+      border-radius: 4px;
+      border: 1px solid #2b2e36;
+      background: #17191d;
+      color: var(--taste-ink);
+      font: 400 11.5px/16px var(--taste-mono);
+      box-shadow: inset 0 -2px 0 rgba(169, 176, 188, 0.08);
+      cursor: pointer;
+      transition: background-color 150ms var(--taste-ease);
+    }
+    .pause:hover { background: #1f2229; }
+    .pause:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      .track, .caret, .dot-ring { animation: none; }
+      .dot-ring { opacity: 0.25; transform: scale(1.4); }
+      .pause { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="block">
+      <div class="b-hd"><strong>marquee-scroll</strong><span>48s linear infinite · grayscale tile strip</span></div>
+      <div class="marquee-box" role="img" aria-label="Continuous horizontal ticker of geometric contributor tiles">
+        <div class="track">
+          <div class="group">
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1.5" fill="none" stroke="#6eb4bf" stroke-width="1.2"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="3.5" fill="none" stroke="#878e98" stroke-width="1.2"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 2L10 9.5H2Z" fill="none" stroke="#d96b57" stroke-width="1.2"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6H9.5M6 2.5V9.5" stroke="#a8abb5" stroke-width="1.2"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="3" y="3" width="6" height="6" transform="rotate(45 6 6)" fill="none" stroke="#7cb0f8" stroke-width="1.2"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="4.5" cy="6" r="2" fill="#878e98"/><circle cx="7.8" cy="6" r="2" fill="none" stroke="#a8abb5" stroke-width="1.1"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 9L6 3L9.5 9" fill="none" stroke="#98c379" stroke-width="1.2"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="3" height="3" fill="#e5c07b"/><rect x="6.5" y="6.5" width="3" height="3" fill="#636b78"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4L6 7L9 4M3 8H9" fill="none" stroke="#c678dd" stroke-width="1.2"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="3" fill="none" stroke="#6eb4bf" stroke-width="1.2" stroke-dasharray="2 1.5"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 3H9V9H3Z" fill="none" stroke="#878e98" stroke-width="1.2"/><line x1="3" y1="9" x2="9" y2="3" stroke="#878e98" stroke-width="1.1"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6L6 2.5L9.5 6L6 9.5Z" fill="none" stroke="#a8abb5" stroke-width="1.2"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.5" y="4" width="7" height="4" rx="1" fill="none" stroke="#7cb0f8" stroke-width="1.2"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="2.2" fill="#d96b57"/></svg></span>
+          </div>
+          <div class="group" aria-hidden="true">
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1.5" fill="none" stroke="#6eb4bf" stroke-width="1.2"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="3.5" fill="none" stroke="#878e98" stroke-width="1.2"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 2L10 9.5H2Z" fill="none" stroke="#d96b57" stroke-width="1.2"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6H9.5M6 2.5V9.5" stroke="#a8abb5" stroke-width="1.2"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="3" y="3" width="6" height="6" transform="rotate(45 6 6)" fill="none" stroke="#7cb0f8" stroke-width="1.2"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="4.5" cy="6" r="2" fill="#878e98"/><circle cx="7.8" cy="6" r="2" fill="none" stroke="#a8abb5" stroke-width="1.1"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 9L6 3L9.5 9" fill="none" stroke="#98c379" stroke-width="1.2"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="3" height="3" fill="#e5c07b"/><rect x="6.5" y="6.5" width="3" height="3" fill="#636b78"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 4L6 7L9 4M3 8H9" fill="none" stroke="#c678dd" stroke-width="1.2"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="3" fill="none" stroke="#6eb4bf" stroke-width="1.2" stroke-dasharray="2 1.5"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 3H9V9H3Z" fill="none" stroke="#878e98" stroke-width="1.2"/><line x1="3" y1="9" x2="9" y2="3" stroke="#878e98" stroke-width="1.1"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6L6 2.5L9.5 6L6 9.5Z" fill="none" stroke="#a8abb5" stroke-width="1.2"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.5" y="4" width="7" height="4" rx="1" fill="none" stroke="#7cb0f8" stroke-width="1.2"/></svg></span>
+            <span class="tile"><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="2.2" fill="#d96b57"/></svg></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pair">
+      <div class="block">
+        <div class="b-hd"><strong>blink</strong><span>1s step-end · editor caret</span></div>
+        <div class="code-strip"><span>rope.seek(</span><span class="caret"></span><span class="ghost">target)</span></div>
+      </div>
+      <div class="block">
+        <div class="b-hd"><strong>ping</strong><span>1.6s ease-out · active peer</span></div>
+        <div class="ping-strip">
+          <span class="dot-wrap"><span class="dot-ring"></span><span class="dot-core"></span></span>
+          <span>3 peers synced · main</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span>Only keyframes active on rendered DOM elements</span>
+      <button type="button" class="pause">Pause</button>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('motion', (root) => {
+    const wrap = root.querySelector('.wrap')
+    const btn = root.querySelector('.pause')
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      btn.hidden = true
+      return
+    }
+    let paused = false
+    const onClick = () => {
+      paused = !paused
+      wrap.classList.toggle('paused', paused)
+      btn.textContent = paused ? 'Play' : 'Pause'
+    }
+    btn.addEventListener('click', onClick)
+    return () => btn.removeEventListener('click', onClick)
+  })
+</script>
+
+<!-- 10. APPLICATION: original Cloud Build Runner & Cache Settings Panel built strictly from the taste -->
+<template id="application" data-name="Application · remote build runner and cache policy panel" data-w="600">
+  <style>
+    :host {
+      display: block;
+      background: var(--taste-ground);
+      color: var(--taste-ink);
+      font-family: var(--taste-mono);
+    }
+    .outer {
+      padding: 26px 28px;
+      background-image:
+        linear-gradient(to right, rgba(92, 96, 109, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(92, 96, 109, 0.07) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .panel {
+      position: relative;
+      background: var(--taste-surface);
+      border: 1px solid var(--taste-line);
+      border-radius: 4px;
+    }
+    .node {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #090a0d;
+      border: 1px solid #30333d;
+      transform: rotate(45deg);
+    }
+    .tl { top: -4px; left: -4px; }
+    .tr { top: -4px; right: -4px; }
+    .bl { bottom: -4px; left: -4px; }
+    .br { bottom: -4px; right: -4px; }
+
+    .head {
+      padding: 18px 20px 16px;
+      border-bottom: 1px solid var(--taste-line);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      background: radial-gradient(at 105% 15%, rgba(30, 105, 246, 0.09), transparent 55%);
+    }
+    .eyebrow {
+      font-size: 10.5px;
+      line-height: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #878e98;
+      margin-bottom: 6px;
+    }
+    h2 {
+      margin: 0;
+      font-family: var(--taste-serif);
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: #f0f1f4;
+    }
+    .sub {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      line-height: 18px;
+      letter-spacing: -0.02em;
+      color: var(--taste-ink-soft);
+    }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 9px;
+      border-radius: 4px;
+      background: #1a2332;
+      border: 1px solid #2b3f5e;
+      font-size: 11px;
+      line-height: 15px;
+      color: #bcd6f7;
+      white-space: nowrap;
+    }
+    .s-dot { width: 6px; height: 6px; border-radius: 50%; background: #5094e8; }
+
+    /* Compute tier selector */
+    .section {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--taste-line);
+    }
+    .sec-label {
+      font-size: 11px;
+      line-height: 16px;
+      color: #878e98;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .tiers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .tier {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 4px;
+      border: 1px solid #262932;
+      background: #101115;
+      color: var(--taste-ink-soft);
+      font-family: var(--taste-mono);
+      cursor: pointer;
+      transition: background-color 150ms var(--taste-ease), border-color 150ms var(--taste-ease);
+    }
+    .tier:hover { background: #171a21; border-color: #363b47; }
+    .tier.active {
+      background: #1a2434;
+      border-color: #334c72;
+      color: #e6effc;
+      box-shadow: inset 0 -2px 0 rgba(110, 165, 255, 0.14);
+    }
+    .tier:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+    .t-name { font-family: var(--taste-serif); font-size: 14px; line-height: 18px; color: #f0f1f4; }
+    .t-spec { font-size: 11px; line-height: 16px; color: #878e98; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .tier.active .t-spec { color: #a9c6ec; }
+
+    /* Policy switch rows */
+    .rows {
+      border-bottom: 1px solid var(--taste-line);
+    }
+    .row {
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      border-top: 1px solid rgba(92, 96, 109, 0.14);
+    }
+    .row:first-child { border-top: 0; }
+    .r-title { font-size: 13px; line-height: 18px; letter-spacing: -0.02em; color: var(--taste-ink); }
+    .r-desc { font-family: var(--taste-sans); font-size: 11px; line-height: 16px; color: #878e98; margin-top: 2px; }
+    .switch {
+      width: 34px;
+      height: 19px;
+      border-radius: 4px;
+      border: 1px solid #2e323d;
+      background: #101115;
+      padding: 2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      flex: none;
+      transition: background-color 150ms var(--taste-ease), border-color 150ms var(--taste-ease);
+    }
+    .switch .knob {
+      width: 13px;
+      height: 13px;
+      border-radius: 2px;
+      background: #6c7382;
+      transition: transform 150ms var(--taste-ease), background-color 150ms var(--taste-ease);
+    }
+    .switch[aria-checked="true"] {
+      background: #1e2c44;
+      border-color: #385582;
+    }
+    .switch[aria-checked="true"] .knob {
+      transform: translateX(15px);
+      background: #7cb0f8;
+    }
+    .switch:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+
+    /* Hairline Telemetry Strip */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--taste-line);
+      background: #101115;
+    }
+    .m {
+      padding: 12px 14px;
+      border-right: 1px solid var(--taste-line);
+    }
+    .m:last-child { border-right: 0; }
+    .m-val {
+      font-family: var(--taste-serif);
+      font-size: 17px;
+      line-height: 22px;
+      color: #eceef2;
+      font-variant-numeric: tabular-nums;
+    }
+    .m-lbl {
+      font-size: 10.5px;
+      line-height: 15px;
+      color: #878e98;
+      margin-top: 2px;
+    }
+
+    /* Footer Actions */
+    .foot {
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .foot-note {
+      font-size: 11px;
+      color: #878e98;
+    }
+    .actions { display: flex; gap: 10px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 8px 6px 11px;
+      border-radius: 4px;
+      font: 400 12.5px/18px var(--taste-mono);
+      letter-spacing: -0.025em;
+      cursor: pointer;
+      transition: background-color 150ms var(--taste-ease), border-color 150ms var(--taste-ease);
+    }
+    .btn-ghost {
+      background: #17191d;
+      border: 1px solid #2b2e36;
+      color: var(--taste-ink);
+      box-shadow: inset 0 -2px 0 rgba(169, 176, 188, 0.08);
+    }
+    .btn-ghost:hover { background: #1f2229; border-color: #3c404c; }
+    .btn-primary {
+      background: #1e2838;
+      border: 1px solid #2e4260;
+      color: #dce8f8;
+      box-shadow: inset 0 -2px 0 rgba(110, 165, 255, 0.14);
+    }
+    .btn-primary:hover { background: #253349; border-color: #3f5c87; }
+    .btn:focus-visible { outline: 2px solid var(--taste-accent); outline-offset: 2px; }
+    .k {
+      display: inline-grid;
+      place-items: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 3px;
+      border-radius: 3px;
+      font-size: 10.5px;
+      line-height: 1;
+    }
+    .btn-ghost .k { background: #1e2127; border: 1px solid #323640; color: #a8abb5; }
+    .btn-primary .k { background: #23344d; border: 1px solid #3a557c; color: #c8ddf8; }
+    @media (prefers-reduced-motion: reduce) {
+      .tier, .switch, .switch .knob, .btn { transition: none; }
+    }
+  </style>
+  <div class="outer">
+    <div class="panel">
+      <span class="node tl"></span>
+      <span class="node tr"></span>
+      <span class="node bl"></span>
+      <span class="node br"></span>
+
+      <div class="head">
+        <div>
+          <div class="eyebrow">Runner Policy · us-east-1</div>
+          <h2>Build pool &amp; cache routing</h2>
+          <p class="sub">Route remote workspace builds to pre-warmed Linux workers.</p>
+        </div>
+        <span class="status"><span class="s-dot"></span><span>4 nodes warm</span></span>
+      </div>
+
+      <div class="section">
+        <div class="sec-label"><span>Compute profile</span><span data-cost>$0.08 / build-min</span></div>
+        <div class="tiers" role="radiogroup" aria-label="Runner compute profile">
+          <button type="button" class="tier" data-tier="small" data-cost="$0.04 / build-min" data-boot="2.4s">
+            <div class="t-name">Small</div>
+            <div class="t-spec">4 vCPU · 8 GB</div>
+          </button>
+          <button type="button" class="tier active" data-tier="medium" data-cost="$0.08 / build-min" data-boot="1.8s">
+            <div class="t-name">Medium</div>
+            <div class="t-spec">8 vCPU · 16 GB</div>
+          </button>
+          <button type="button" class="tier" data-tier="large" data-cost="$0.15 / build-min" data-boot="1.1s">
+            <div class="t-name">Large</div>
+            <div class="t-spec">16 vCPU · 32 GB</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="rows">
+        <div class="row">
+          <div>
+            <div class="r-title">Incremental artifact cache</div>
+            <div class="r-desc">Mount content-addressed Rust target directories across agent runs.</div>
+          </div>
+          <button type="button" class="switch" role="switch" aria-checked="true" aria-label="Incremental artifact cache"><span class="knob"></span></button>
+        </div>
+        <div class="row">
+          <div>
+            <div class="r-title">Deterministic sandbox isolation</div>
+            <div class="r-desc">Pin kernel namespace and block outbound traffic during test passes.</div>
+          </div>
+          <button type="button" class="switch" role="switch" aria-checked="true" aria-label="Deterministic sandbox isolation"><span class="knob"></span></button>
+        </div>
+        <div class="row">
+          <div>
+            <div class="r-title">Keep warm standby on idle branch</div>
+            <div class="r-desc">Hold snapshot in RAM for 15 minutes after the last commit push.</div>
+          </div>
+          <button type="button" class="switch" role="switch" aria-checked="false" aria-label="Keep warm standby on idle branch"><span class="knob"></span></button>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div class="m"><div class="m-val">98.4%</div><div class="m-lbl">cache hit</div></div>
+        <div class="m"><div class="m-val" data-boot-val>1.8s</div><div class="m-lbl">cold boot</div></div>
+        <div class="m"><div class="m-val">412 MB</div><div class="m-lbl">delta layer</div></div>
+        <div class="m"><div class="m-val">14 ms</div><div class="m-lbl">sync rtt</div></div>
+      </div>
+
+      <div class="foot">
+        <span class="foot-note" data-state>Policy synced · rev 418</span>
+        <div class="actions">
+          <button type="button" class="btn btn-ghost" data-reset>Reset <span class="k">R</span></button>
+          <button type="button" class="btn btn-primary" data-apply>Apply <span class="k">↵</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('application', (root) => {
+    const tiers = [...root.querySelectorAll('.tier')]
+    const switches = [...root.querySelectorAll('.switch')]
+    const cost = root.querySelector('[data-cost]')
+    const boot = root.querySelector('[data-boot-val]')
+    const state = root.querySelector('[data-state]')
+    const reset = root.querySelector('[data-reset]')
+    const apply = root.querySelector('[data-apply]')
+
+    const cleanups = []
+    tiers.forEach((btn) => {
+      const fn = () => {
+        tiers.forEach((b) => b.classList.toggle('active', b === btn))
+        cost.textContent = btn.dataset.cost
+        boot.textContent = btn.dataset.boot
+        state.textContent = 'Unsaved draft · rev 418'
+      }
+      btn.addEventListener('click', fn)
+      cleanups.push(() => btn.removeEventListener('click', fn))
+    })
+    switches.forEach((sw) => {
+      const fn = () => {
+        const next = sw.getAttribute('aria-checked') !== 'true'
+        sw.setAttribute('aria-checked', String(next))
+        state.textContent = 'Unsaved draft · rev 418'
+      }
+      sw.addEventListener('click', fn)
+      cleanups.push(() => sw.removeEventListener('click', fn))
+    })
+    const onReset = () => {
+      tiers.forEach((b) => b.classList.toggle('active', b.dataset.tier === 'medium'))
+      cost.textContent = '$0.08 / build-min'
+      boot.textContent = '1.8s'
+      switches[0].setAttribute('aria-checked', 'true')
+      switches[1].setAttribute('aria-checked', 'true')
+      switches[2].setAttribute('aria-checked', 'false')
+      state.textContent = 'Policy synced · rev 418'
+    }
+    const onApply = () => {
+      state.textContent = 'Applied cleanly · rev 419'
+    }
+    reset.addEventListener('click', onReset)
+    apply.addEventListener('click', onApply)
+    cleanups.push(() => reset.removeEventListener('click', onReset))
+    cleanups.push(() => apply.removeEventListener('click', onApply))
+    return () => cleanups.forEach((fn) => fn())
+  })
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Teenage Engineering</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100;300&display=swap">
+<style>
+  /* Dark gallery canvas around the pieces. */
+  :root {
+    --canvas: #141414;
+    --canvas-ink: #8a8a8a;
+    --canvas-ink-strong: #ededed;
+    --canvas-panel: rgba(28, 28, 28, .92);
+    --canvas-line: rgba(255, 255, 255, .1);
+  }
+  /* Taste values, named by role so a builder can lift them in one block. */
+  :root {
+    --taste-ground: #000000;
+    --taste-surface: #dbdbdd;
+    --taste-ink: #f1f2f2;
+    --taste-ink-soft: #e5e5e5;
+    --taste-ink-dark: #272727;
+    --taste-line: #bdbdbf;
+    --taste-accent: #006837;
+    --taste-sans: 'Inter', sans-serif;
+    --taste-radius: 9px;
+    --taste-ease: ease-in;
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · Teenage Engineering
+Source:   https://teenage.engineering/ · captured 2026-12-05 (source.png is the reference: not committed, remove it before sharing)
+Feels:    monochrome Swedish hardware minimalism; pure black framing molded alabaster reliefs, hairline type and 1px wireframes
+Rules:
+          - Pure #000000 ground frames molded #dbdbdd tiles with 1px seams and 9px radii; #006837 accent only on active cart
+          - One neo-grotesque sans in weights 100 and 300 only, tracking 0: lowercase 100 nav, uppercase 19/22 300 banners
+          - Molded tiles form a 4-column matrix lit top-left (#eeeef1 specular, #828385 shadow) with 16px top-right numerals
+          - Header pairs 1px #f1f2f2 wireframe icons with 28px weight-100 headings and 13px sub-links across 8% page height
+          - Interaction stays crisp: 200ms ease-in transform on tiles, filter grayscale(1) brightness(0.6) on locked states
+Swaps:    te-20 / Univers TE (100 Thin, 300 Light) → Inter (100, 300): te-20 is proprietary
+Avoid:    weights 400 or heavier, colored UI gradients, drop shadows on black, filled icons, wide tracking, pill buttons
+-->
+
+<!-- 1. SOURCE REFERENCE -->
+<template id="source" data-name="Source · teenage.engineering desktop capture" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink-soft); font-family: var(--taste-sans); }
+    .wrap { padding: 24px 28px 22px; }
+    .shot { display: block; width: 100%; height: auto; border-radius: 2px; outline: 1px solid rgba(255,255,255,.12); }
+    .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 14px; font-size: 13px; line-height: 18px; font-weight: 100; color: var(--taste-ink-soft); }
+    .dim { font-weight: 300; font-variant-numeric: tabular-nums; color: #a1a7af; }
+  </style>
+  <div class="wrap">
+    <img class="shot" src="source.png" alt="Captured desktop homepage reference of teenage.engineering">
+    <div class="meta">
+      <span>teenage.engineering · desktop first screen</span>
+      <span class="dim">1440×900 px · reference only</span>
+    </div>
+  </div>
+</template>
+
+<!-- 2. PALETTE -->
+<template id="palette" data-name="Palette · black chassis, molded alabaster and signal green" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px 32px 30px; }
+    .strip { display: flex; height: 112px; border-radius: var(--taste-radius); overflow: hidden; outline: 1px solid rgba(255,255,255,.14); }
+    .strip > div { height: 100%; }
+    .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 16px; margin-top: 22px; }
+    .swatch { display: block; width: 18px; height: 18px; border-radius: 3px; margin-bottom: 8px; outline: 1px solid rgba(255,255,255,.2); }
+    .hex { font-size: 14px; line-height: 18px; font-weight: 300; color: var(--taste-ink); font-variant-numeric: tabular-nums; }
+    .role { margin-top: 2px; font-size: 12px; line-height: 16px; font-weight: 100; color: #b2b2b2; }
+    .system { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.12); display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .sys-label { font-size: 12px; line-height: 16px; font-weight: 100; color: #b2b2b2; }
+    .tokens { display: flex; gap: 14px; align-items: center; }
+    .tok { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; font-weight: 300; color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; }
+    .tok i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+  </style>
+  <div class="wrap">
+    <div class="strip" role="img" aria-label="Proportional palette strip dominated by molded alabaster grey and pure black">
+      <div style="flex:56;background:#dbdbdd"></div>
+      <div style="flex:22;background:#000000"></div>
+      <div style="flex:6;background:#bdbdbf"></div>
+      <div style="flex:5;background:#a5a6a8"></div>
+      <div style="flex:4;background:#eeeef1"></div>
+      <div style="flex:3;background:#f1f2f2"></div>
+      <div style="flex:3;background:#272727"></div>
+      <div style="flex:1;background:#006837"></div>
+    </div>
+    <div class="keys">
+      <div><i class="swatch" style="background:#dbdbdd"></i><div class="hex">#dbdbdd</div><div class="role">molded tile · 56%</div></div>
+      <div><i class="swatch" style="background:#000000"></i><div class="hex">#000000</div><div class="role">ground &amp; seams · 22%</div></div>
+      <div><i class="swatch" style="background:#bdbdbf"></i><div class="hex">#bdbdbf</div><div class="role">relief bevel · 6%</div></div>
+      <div><i class="swatch" style="background:#a5a6a8"></i><div class="hex">#a5a6a8</div><div class="role">cast shadow · 5%</div></div>
+      <div><i class="swatch" style="background:#eeeef1"></i><div class="hex">#eeeef1</div><div class="role">specular edge · 4%</div></div>
+      <div><i class="swatch" style="background:#f1f2f2"></i><div class="hex">#f1f2f2</div><div class="role">ink on black · 3%</div></div>
+      <div><i class="swatch" style="background:#272727"></i><div class="hex">#272727</div><div class="role">ink on tile · 3%</div></div>
+      <div><i class="swatch" style="background:#006837"></i><div class="hex">#006837</div><div class="role">active cart · 1%</div></div>
+    </div>
+    <div class="system">
+      <span class="sys-label">dormant hardware tokens in :root (off-page)</span>
+      <div class="tokens">
+        <span class="tok"><i style="background:#f05a24"></i>#f05a24</span>
+        <span class="tok"><i style="background:#0071bb"></i>#0071bb</span>
+        <span class="tok"><i style="background:#fab413"></i>#fab413</span>
+        <span class="tok"><i style="background:#b81d13"></i>#b81d13</span>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- 3. FONTS -->
+<template id="fonts" data-name="Fonts · one neo-grotesque sans, thin and light only" data-w="600">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .card { padding: 30px 32px 28px; display: grid; grid-template-columns: auto 1fr; gap: 10px 30px; align-items: end; }
+    .aa { font-size: 124px; line-height: .82; letter-spacing: 0; font-weight: 100; color: var(--taste-ink); }
+    .set { font-size: 14px; line-height: 21px; letter-spacing: 0; font-weight: 100; color: var(--taste-ink-soft); word-break: break-word; }
+    .digits { margin-top: 8px; font-size: 14px; line-height: 20px; font-weight: 300; color: #b2b2b2; font-variant-numeric: tabular-nums; }
+    .weights { grid-column: 1 / -1; margin-top: 24px; border-top: 1px solid rgba(255,255,255,.14); }
+    .wrow { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.14); }
+    .sample { font-size: 22px; line-height: 26px; letter-spacing: 0; color: var(--taste-ink); }
+    .wmeta { font-size: 12px; line-height: 16px; font-weight: 100; color: #a1a7af; text-align: right; }
+    .swap { grid-column: 1 / -1; margin-top: 16px; display: flex; justify-content: space-between; gap: 16px; font-size: 12px; line-height: 18px; font-weight: 100; color: #a1a7af; }
+    .swap strong { font-weight: 300; color: var(--taste-ink-soft); }
+  </style>
+  <div class="card">
+    <div class="aa">Aa</div>
+    <div>
+      <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz</div>
+      <div class="digits">0123456789 · : / − . , ( )</div>
+    </div>
+    <div class="weights">
+      <div class="wrow">
+        <span class="sample" style="font-weight:100">precision instruments</span>
+        <span class="wmeta">100 Thin · wordmark, nav, links, footer</span>
+      </div>
+      <div class="wrow">
+        <span class="sample" style="font-weight:300;text-transform:uppercase;font-size:19px">FIELD SERIES 2026</span>
+        <span class="wmeta">300 Light · banners, timers, tile numerals</span>
+      </div>
+    </div>
+    <div class="swap">
+      <span><strong>Inter (100, 300)</strong> ← swap for te-20 / Univers TE</span>
+      <span>no weights ≥ 400</span>
+    </div>
+  </div>
+</template>
+
+<!-- 4. TYPE SCALE -->
+<template id="type-scale" data-name="Type scale · wireframe display to micro-colophon" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 10px 0 12px; }
+    .row { display: grid; grid-template-columns: 1fr 224px; align-items: baseline; gap: 24px; padding: 15px 32px; border-top: 1px solid rgba(255,255,255,.11); }
+    .row:first-child { border-top: 0; padding-top: 22px; }
+    .row:last-child { padding-bottom: 22px; }
+    .row.on-tile { background: var(--taste-surface); color: var(--taste-ink-dark); margin: 2px 24px; padding: 15px 18px; border-radius: var(--taste-radius); border-top: 0; }
+    .row.on-tile .label { color: #3c3c40; font-weight: 300; }
+    .label { font-size: 12px; line-height: 16px; font-weight: 100; color: #a1a7af; font-variant-numeric: tabular-nums; text-align: right; }
+    .mono-num { font-variant-numeric: tabular-nums; }
+  </style>
+  <div class="wrap">
+    <div class="row">
+      <span style="font: 100 28px/32px var(--taste-sans); letter-spacing: 0; color: var(--taste-ink);">acoustic modules</span>
+      <span class="label">nav heading · 100 · 28/32 · 0</span>
+    </div>
+    <div class="row on-tile">
+      <span style="font: 300 19px/22px var(--taste-sans); letter-spacing: 0; text-transform: uppercase;">NEW FIELD MODULE RELEASES EVERY FRIDAY AT NOON.</span>
+      <span class="label">slab banner · 300 · 19/22 · 0</span>
+    </div>
+    <div class="row">
+      <span class="mono-num" style="font: 300 19px/22px var(--taste-sans); letter-spacing: 0; text-transform: uppercase; color: #d7d8db;">NEXT BATCH OPENS IN: 14:22:08</span>
+      <span class="label">countdown · 300 · 19/22 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 100 19px/22px var(--taste-sans); letter-spacing: 0; text-transform: lowercase; color: var(--taste-ink-soft);">dispatch · stockists · terms · press</span>
+      <span class="label">footer link · 100 · 19/22 · 0</span>
+    </div>
+    <div class="row on-tile">
+      <span class="mono-num" style="font: 300 16px/24px var(--taste-sans); letter-spacing: 0;">04</span>
+      <span class="label">tile index · 300 · 16/24 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 100 13px/17px var(--taste-sans); letter-spacing: 0; text-transform: lowercase; color: var(--taste-ink-soft);">synthesizers / field mixers / cases</span>
+      <span class="label">sub-nav · 100 · 13/17 · 0</span>
+    </div>
+    <div class="row">
+      <span style="font: 100 9px/12px var(--taste-sans); letter-spacing: 0; color: var(--taste-ink-soft);">PRECISION ACOUSTIC INSTRUMENTS BUILT IN STOCKHOLM · FIELD SPEC REV 04</span>
+      <span class="label">colophon · 100 · 9/12 · 0</span>
+    </div>
+  </div>
+</template>
+
+<!-- 5. SIGNATURE: MOLDED ALABASTER RELIEF TILE MATRIX -->
+<template id="signature" data-name="Signature · molded alabaster relief tile matrix on black" data-w="960">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink-dark); font-family: var(--taste-sans); }
+    .chassis { padding: 10px 10px 12px; background: var(--taste-ground); }
+    .slab {
+      background: linear-gradient(155deg, #e1e1e3 0%, #dbdbdd 55%, #d5d5d8 100%);
+      border-radius: var(--taste-radius);
+      padding: 40px 64px;
+      text-align: center;
+      margin-bottom: 1px;
+      box-shadow: inset 1px 1px 0 rgba(255,255,255,.72), inset -1px -1px 0 rgba(120,120,124,.28);
+    }
+    .slab p {
+      margin: 0;
+      font-size: 19px;
+      line-height: 22px;
+      font-weight: 300;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      color: var(--taste-ink-dark);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--taste-ground);
+    }
+    .tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      padding: 0;
+      border: 0;
+      border-radius: var(--taste-radius);
+      background: linear-gradient(142deg, #e2e2e5 0%, #dbdbdd 48%, #d2d2d5 100%);
+      box-shadow: inset 1.5px 1.5px 0 rgba(255,255,255,.78), inset -1.5px -1.5px 0 rgba(118,118,122,.32);
+      overflow: hidden;
+      cursor: pointer;
+      display: block;
+      transition: transform 200ms var(--taste-ease), filter 200ms var(--taste-ease);
+    }
+    .tile:hover { filter: brightness(1.03); }
+    .tile:active, .tile.is-pressed { transform: scale(.985); filter: brightness(.97); }
+    .tile:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: -3px; z-index: 2; }
+    .tile svg { display: block; width: 100%; height: 100%; }
+    .num {
+      position: absolute;
+      top: 12px;
+      right: 15px;
+      font-size: 15px;
+      line-height: 1;
+      font-weight: 300;
+      color: var(--taste-ink-dark);
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tile { transition: none; }
+    }
+  </style>
+  <div class="chassis">
+    <div class="slab">
+      <p>WELCOME TO THE KILO ACOUSTICS HARDWARE ARCHIVE.<br>OPEN EACH MOLDED MODULE TO INSPECT MATERIAL, FORM, AND SPEC<br>FROM PROTOTYPE 01 THROUGH SERIES 08.</p>
+    </div>
+    <div class="grid">
+      <!-- Tile 1: Recessed acoustic dish with tri-spoke waveguide -->
+      <button class="tile" type="button" aria-label="Module 1: recessed waveguide dish">
+        <svg viewBox="0 0 240 240" aria-hidden="true">
+          <defs>
+            <linearGradient id="s1-dish" x1="14%" y1="10%" x2="88%" y2="90%">
+              <stop offset="0%" stop-color="#c3c3c7"/>
+              <stop offset="44%" stop-color="#d8d8dc"/>
+              <stop offset="82%" stop-color="#e7e7ea"/>
+              <stop offset="100%" stop-color="#f0f0f3"/>
+            </linearGradient>
+            <linearGradient id="s1-rib" x1="15%" y1="10%" x2="85%" y2="90%">
+              <stop offset="0%" stop-color="#f8f8fa"/>
+              <stop offset="50%" stop-color="#e0e0e3"/>
+              <stop offset="100%" stop-color="#b6b6bb"/>
+            </linearGradient>
+            <filter id="s1-sh" x="-25%" y="-25%" width="160%" height="160%">
+              <feDropShadow dx="2" dy="3" stdDeviation="2.4" flood-color="#58595c" flood-opacity=".28"/>
+              <feDropShadow dx="6" dy="8" stdDeviation="5.5" flood-color="#6f7074" flood-opacity=".25"/>
+            </filter>
+          </defs>
+          <circle cx="120" cy="120" r="102" fill="url(#s1-dish)"/>
+          <g filter="url(#s1-sh)" fill="url(#s1-rib)">
+            <path d="M117 18 Q120 16 123 18 L125.5 110 L177 194 Q173 199 167 198 L123.5 131 L123.5 221 Q120 223 116.5 221 L116.5 131 L73 198 Q67 199 63 194 L114.5 110 Z"/>
+          </g>
+        </svg>
+        <span class="num">1</span>
+      </button>
+
+      <!-- Tile 2: Molded 3.5mm TRS audio plug + sculpted numeral 2 -->
+      <button class="tile" type="button" aria-label="Module 2: molded audio jack and embossed two">
+        <svg viewBox="0 0 240 240" aria-hidden="true">
+          <defs>
+            <linearGradient id="s2-cyl" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#f8f8fa"/>
+              <stop offset="28%" stop-color="#ececef"/>
+              <stop offset="68%" stop-color="#d2d2d6"/>
+              <stop offset="92%" stop-color="#b4b4b9"/>
+              <stop offset="100%" stop-color="#c4c4c8"/>
+            </linearGradient>
+            <linearGradient id="s2-num" x1="15%" y1="10%" x2="85%" y2="90%">
+              <stop offset="0%" stop-color="#f6f6f8"/>
+              <stop offset="55%" stop-color="#dfdfe2"/>
+              <stop offset="100%" stop-color="#bcbcc0"/>
+            </linearGradient>
+            <filter id="s2-sh" x="-30%" y="-20%" width="175%" height="150%">
+              <feDropShadow dx="2" dy="3" stdDeviation="2.5" flood-color="#555659" flood-opacity=".30"/>
+              <feDropShadow dx="9" dy="10" stdDeviation="7" flood-color="#6a6b6f" flood-opacity=".30"/>
+            </filter>
+          </defs>
+          <!-- 3.5mm TRS plug -->
+          <g filter="url(#s2-sh)">
+            <rect x="26" y="20" width="60" height="12" rx="3" fill="url(#s2-cyl)"/>
+            <rect x="36" y="32" width="40" height="62" rx="2" fill="url(#s2-cyl)"/>
+            <rect x="36" y="96" width="40" height="22" rx="1" fill="url(#s2-cyl)"/>
+            <rect x="36" y="120" width="40" height="20" rx="1" fill="url(#s2-cyl)"/>
+            <rect x="36" y="142" width="40" height="12" rx="2" fill="url(#s2-cyl)"/>
+            <rect x="44" y="154" width="24" height="12" fill="url(#s2-cyl)"/>
+            <path d="M40 166 L72 166 L76 200 L65 218 L47 218 L36 200 Z" fill="url(#s2-cyl)"/>
+            <line x1="36" y1="95" x2="76" y2="95" stroke="#9e9ea3" stroke-width="1.5"/>
+            <line x1="36" y1="119" x2="76" y2="119" stroke="#9e9ea3" stroke-width="1.5"/>
+            <line x1="36" y1="141" x2="76" y2="141" stroke="#9e9ea3" stroke-width="1.5"/>
+          </g>
+          <!-- Sculpted architectural numeral 2 -->
+          <g filter="url(#s2-sh)">
+            <path d="M126 66 C126 42 144 30 166 30 C189 30 203 44 203 63 C203 82 190 93 166 107 L142 121 L204 121 L204 134 L124 134 L124 120 L158 98 C178 86 189 77 189 63 C189 51 180 42 165 42 C150 42 140 52 140 66 Z" fill="url(#s2-num)"/>
+          </g>
+        </svg>
+      </button>
+
+      <!-- Tile 3: Open acoustic triangle rod -->
+      <button class="tile" type="button" aria-label="Module 3: molded geometric triangle rod">
+        <svg viewBox="0 0 240 240" aria-hidden="true">
+          <defs>
+            <linearGradient id="s3-rod" x1="18%" y1="12%" x2="84%" y2="88%">
+              <stop offset="0%" stop-color="#f9f9fb"/>
+              <stop offset="48%" stop-color="#e3e3e6"/>
+              <stop offset="100%" stop-color="#b9b9bd"/>
+            </linearGradient>
+            <filter id="s3-sh" x="-25%" y="-25%" width="160%" height="160%">
+              <feDropShadow dx="2" dy="3" stdDeviation="2.5" flood-color="#58595c" flood-opacity=".30"/>
+              <feDropShadow dx="8" dy="9" stdDeviation="6.5" flood-color="#6c6d71" flood-opacity=".28"/>
+            </filter>
+          </defs>
+          <g filter="url(#s3-sh)">
+            <path d="M196 196 L36 196 Q24 196 30 185 L114 38 Q120 27 126 38 L206 176"
+                  fill="none" stroke="url(#s3-rod)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M195 193.5 L38 193.5 Q29 193.5 33.5 185 L115.5 41 Q120 33 124.5 41 L203 175"
+                  fill="none" stroke="#ffffff" stroke-width="2.2" stroke-opacity=".65" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </svg>
+        <span class="num">3</span>
+      </button>
+
+      <!-- Tile 4: Matte ceramic hemisphere / acoustic dome -->
+      <button class="tile" type="button" aria-label="Module 4: matte ceramic dome">
+        <svg viewBox="0 0 240 240" aria-hidden="true">
+          <defs>
+            <radialGradient id="s4-dome" cx="38%" cy="34%" r="68%" fx="30%" fy="26%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="22%" stop-color="#f4f4f6"/>
+              <stop offset="55%" stop-color="#dfdfe3"/>
+              <stop offset="82%" stop-color="#c3c3c8"/>
+              <stop offset="100%" stop-color="#b3b3b8"/>
+            </radialGradient>
+            <filter id="s4-sh" x="-25%" y="-25%" width="165%" height="165%">
+              <feDropShadow dx="3" dy="4" stdDeviation="3" flood-color="#56575a" flood-opacity=".26"/>
+              <feDropShadow dx="12" dy="14" stdDeviation="10" flood-color="#6a6b6f" flood-opacity=".34"/>
+            </filter>
+          </defs>
+          <circle cx="118" cy="120" r="88" fill="url(#s4-dome)" filter="url(#s4-sh)"/>
+        </svg>
+        <span class="num">4</span>
+      </button>
+
+      <!-- Tile 5: Helical knurled worm-gear barrel -->
+      <button class="tile" type="button" aria-label="Module 5: knurled helical gear barrel">
+        <svg viewBox="0 0 240 240" aria-hidden="true">
+          <defs>
+            <linearGradient id="s5-rib" x1="0%" y1="12%" x2="100%" y2="88%">
+              <stop offset="0%" stop-color="#a8a8ae"/>
+              <stop offset="24%" stop-color="#f8f8fa"/>
+              <stop offset="50%" stop-color="#e3e3e7"/>
+              <stop offset="80%" stop-color="#b5b5bb"/>
+              <stop offset="100%" stop-color="#96969c"/>
+            </linearGradient>
+            <linearGradient id="s5-cyl" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#9a9aa0" stop-opacity=".26"/>
+              <stop offset="28%" stop-color="#ffffff" stop-opacity=".22"/>
+              <stop offset="68%" stop-color="#000000" stop-opacity="0"/>
+              <stop offset="100%" stop-color="#6e6e74" stop-opacity=".34"/>
+            </linearGradient>
+            <clipPath id="s5-clip">
+              <polygon points="18,64 34,50 48,64 60,188 44,174 30,188"/>
+              <polygon points="46,64 62,50 76,64 88,188 72,174 58,188"/>
+              <polygon points="74,64 90,50 104,64 116,188 100,174 86,188"/>
+              <polygon points="102,64 118,50 132,64 144,188 128,174 114,188"/>
+              <polygon points="130,64 146,50 160,64 172,188 156,174 142,188"/>
+              <polygon points="158,64 174,50 188,64 200,188 184,174 170,188"/>
+              <polygon points="186,64 202,50 216,64 224,176 212,188 198,174"/>
+            </clipPath>
+            <filter id="s5-sh" x="-20%" y="-20%" width="150%" height="150%">
+              <feDropShadow dx="2" dy="4" stdDeviation="2.5" flood-color="#55565a" flood-opacity=".34"/>
+              <feDropShadow dx="8" dy="12" stdDeviation="7.5" flood-color="#6a6b70" flood-opacity=".32"/>
+            </filter>
+          </defs>
+          <g filter="url(#s5-sh)">
+            <polygon points="18,64 34,50 48,64 60,188 44,174 30,188" fill="url(#s5-rib)"/>
+            <polygon points="46,64 62,50 76,64 88,188 72,174 58,188" fill="url(#s5-rib)"/>
+            <polygon points="74,64 90,50 104,64 116,188 100,174 86,188" fill="url(#s5-rib)"/>
+            <polygon points="102,64 118,50 132,64 144,188 128,174 114,188" fill="url(#s5-rib)"/>
+            <polygon points="130,64 146,50 160,64 172,188 156,174 142,188" fill="url(#s5-rib)"/>
+            <polygon points="158,64 174,50 188,64 200,188 184,174 170,188" fill="url(#s5-rib)"/>
+            <polygon points="186,64 202,50 216,64 224,176 212,188 198,174" fill="url(#s5-rib)"/>
+          </g>
+          <rect x="14" y="48" width="214" height="144" fill="url(#s5-cyl)" clip-path="url(#s5-clip)"/>
+        </svg>
+        <span class="num">5</span>
+      </button>
+
+      <!-- Tile 6: Tactile mini-synthesizer keybed -->
+      <button class="tile" type="button" aria-label="Module 6: molded synthesizer keybed">
+        <svg viewBox="0 0 240 240" aria-hidden="true">
+          <defs>
+            <linearGradient id="s6-wkey" x1="15%" y1="0%" x2="88%" y2="100%">
+              <stop offset="0%" stop-color="#f3f3f6"/>
+              <stop offset="65%" stop-color="#dfdfE3"/>
+              <stop offset="100%" stop-color="#c4c4c8"/>
+            </linearGradient>
+            <linearGradient id="s6-bkey" x1="15%" y1="0%" x2="85%" y2="100%">
+              <stop offset="0%" stop-color="#fafafa"/>
+              <stop offset="52%" stop-color="#e5e5e8"/>
+              <stop offset="100%" stop-color="#b7b7bc"/>
+            </linearGradient>
+            <filter id="s6-sh" x="-20%" y="-15%" width="150%" height="140%">
+              <feDropShadow dx="1.8" dy="2.8" stdDeviation="2" flood-color="#58595c" flood-opacity=".30"/>
+              <feDropShadow dx="5" dy="7" stdDeviation="4.5" flood-color="#6d6e72" flood-opacity=".26"/>
+            </filter>
+          </defs>
+          <!-- White keys row -->
+          <g filter="url(#s6-sh)">
+            <rect x="16" y="76" width="38" height="142" rx="3" fill="url(#s6-wkey)"/>
+            <rect x="58" y="76" width="38" height="142" rx="3" fill="url(#s6-wkey)"/>
+            <rect x="100" y="76" width="38" height="142" rx="3" fill="url(#s6-wkey)"/>
+            <rect x="142" y="76" width="38" height="142" rx="3" fill="url(#s6-wkey)"/>
+            <rect x="184" y="76" width="38" height="142" rx="3" fill="url(#s6-wkey)"/>
+          </g>
+          <!-- Raised accidental keys -->
+          <g filter="url(#s6-sh)">
+            <rect x="42" y="76" width="24" height="86" rx="2.5" fill="url(#s6-bkey)"/>
+            <rect x="86" y="76" width="24" height="86" rx="2.5" fill="url(#s6-bkey)"/>
+            <rect x="168" y="76" width="24" height="86" rx="2.5" fill="url(#s6-bkey)"/>
+          </g>
+        </svg>
+        <span class="num">6</span>
+      </button>
+
+      <!-- Tile 7: Micro open-reel tape spool -->
+      <button class="tile" type="button" aria-label="Module 7: molded tape reel spool">
+        <svg viewBox="0 0 240 240" aria-hidden="true">
+          <defs>
+            <linearGradient id="s7-flange" x1="18%" y1="14%" x2="86%" y2="86%">
+              <stop offset="0%" stop-color="#f6f6f8"/>
+              <stop offset="48%" stop-color="#e0e0e4"/>
+              <stop offset="100%" stop-color="#bdbdc2"/>
+            </linearGradient>
+            <linearGradient id="s7-slot" x1="15%" y1="12%" x2="85%" y2="88%">
+              <stop offset="0%" stop-color="#b5b5ba"/>
+              <stop offset="55%" stop-color="#d2d2d6"/>
+              <stop offset="100%" stop-color="#ececef"/>
+            </linearGradient>
+            <filter id="s7-sh" x="-25%" y="-25%" width="160%" height="160%">
+              <feDropShadow dx="2" dy="3" stdDeviation="2.5" flood-color="#58595c" flood-opacity=".28"/>
+              <feDropShadow dx="9" dy="11" stdDeviation="7.5" flood-color="#6c6d71" flood-opacity=".30"/>
+            </filter>
+          </defs>
+          <g filter="url(#s7-sh)">
+            <circle cx="118" cy="122" r="88" fill="url(#s7-flange)"/>
+          </g>
+          <!-- Two recessed tape windows -->
+          <rect x="148" y="64" width="20" height="34" rx="4" transform="rotate(42 158 81)" fill="url(#s7-slot)"/>
+          <rect x="68" y="146" width="20" height="34" rx="4" transform="rotate(42 78 163)" fill="url(#s7-slot)"/>
+          <!-- Center hub -->
+          <circle cx="118" cy="122" r="34" fill="url(#s7-slot)"/>
+          <circle cx="118" cy="122" r="24" fill="url(#s7-flange)" filter="url(#s7-sh)"/>
+          <circle cx="118" cy="122" r="13" fill="url(#s7-slot)"/>
+          <!-- Hub drive teeth -->
+          <g fill="#f0f0f3">
+            <rect x="116" y="109" width="4" height="5" rx="1"/>
+            <rect x="116" y="130" width="4" height="5" rx="1"/>
+            <rect x="105" y="120" width="5" height="4" rx="1"/>
+            <rect x="126" y="120" width="5" height="4" rx="1"/>
+          </g>
+        </svg>
+        <span class="num">7</span>
+      </button>
+
+      <!-- Tile 8: Machined hexagonal precision nut -->
+      <button class="tile" type="button" aria-label="Module 8: machined hex nut relief">
+        <svg viewBox="0 0 240 240" aria-hidden="true">
+          <defs>
+            <linearGradient id="s8-hex" x1="14%" y1="10%" x2="86%" y2="90%">
+              <stop offset="0%" stop-color="#f8f8fa"/>
+              <stop offset="48%" stop-color="#e3e3e6"/>
+              <stop offset="100%" stop-color="#babac0"/>
+            </linearGradient>
+            <linearGradient id="s8-bore" x1="15%" y1="12%" x2="85%" y2="88%">
+              <stop offset="0%" stop-color="#9e9ea3"/>
+              <stop offset="48%" stop-color="#cdCDD1"/>
+              <stop offset="100%" stop-color="#f2f2f5"/>
+            </linearGradient>
+            <filter id="s8-sh" x="-25%" y="-25%" width="160%" height="160%">
+              <feDropShadow dx="2" dy="3" stdDeviation="2.5" flood-color="#55565a" flood-opacity=".30"/>
+              <feDropShadow dx="9" dy="11" stdDeviation="7.5" flood-color="#6b6c70" flood-opacity=".32"/>
+            </filter>
+          </defs>
+          <g filter="url(#s8-sh)">
+            <polygon points="118,26 200,74 200,170 118,218 36,170 36,74" fill="url(#s8-hex)"/>
+          </g>
+          <!-- Chamfer ring + recessed bore -->
+          <circle cx="118" cy="122" r="56" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity=".55"/>
+          <circle cx="118" cy="122" r="46" fill="url(#s8-bore)"/>
+          <circle cx="118" cy="122" r="39" fill="#d8d8dc"/>
+          <circle cx="118" cy="122" r="39" fill="none" stroke="#ececef" stroke-width="1.4" stroke-opacity=".65"/>
+        </svg>
+        <span class="num">8</span>
+      </button>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('signature', (root) => {
+    const tiles = [...root.querySelectorAll('.tile')]
+    const onClick = (e) => {
+      const btn = e.currentTarget
+      btn.classList.toggle('is-pressed')
+    }
+    tiles.forEach((b) => b.addEventListener('click', onClick))
+    return () => tiles.forEach((b) => b.removeEventListener('click', onClick))
+  })
+</script>
+
+<!-- 6. NAVIGATION: MONOLINE WIREFRAME HEADER -->
+<template id="navigation" data-name="Navigation · monoline wireframe header on pure black" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .bar {
+      padding: 26px 26px 28px;
+      display: grid;
+      grid-template-columns: 78px 104px 100px 92px 94px 86px 48px;
+      gap: 11px;
+      align-items: start;
+    }
+    .brand {
+      display: block;
+      text-decoration: none;
+      color: var(--taste-ink);
+      font-size: 15px;
+      line-height: 17px;
+      font-weight: 100;
+      letter-spacing: 0;
+      transition: opacity 200ms var(--taste-ease);
+    }
+    .brand:hover { opacity: .72; }
+    .brand:focus-visible, .group-head:focus-visible, .sub a:focus-visible { outline: 1px solid var(--taste-ink); outline-offset: 3px; }
+    .group { display: grid; grid-template-columns: 24px 1fr; gap: 0 7px; align-items: start; }
+    .ico { width: 24px; height: 44px; color: var(--taste-ink); overflow: visible; }
+    .group-head {
+      display: block;
+      text-decoration: none;
+      color: var(--taste-ink);
+      font-size: 15px;
+      line-height: 17px;
+      font-weight: 100;
+      letter-spacing: 0;
+      margin-bottom: 8px;
+      white-space: nowrap;
+      transition: opacity 200ms var(--taste-ease);
+    }
+    .group-head:hover { opacity: .7; }
+    .sub { display: grid; gap: 2px; }
+    .sub a {
+      text-decoration: none;
+      color: var(--taste-ink-soft);
+      font-size: 9.5px;
+      line-height: 12px;
+      font-weight: 100;
+      white-space: nowrap;
+      transition: color 200ms var(--taste-ease);
+    }
+    .sub a:hover { color: #ffffff; }
+    .colophon {
+      font-size: 6.5px;
+      line-height: 9px;
+      font-weight: 100;
+      color: #c8c8cc;
+      letter-spacing: 0;
+    }
+    .mark { width: 48px; height: 42px; color: var(--taste-ink); justify-self: end; }
+    @media (prefers-reduced-motion: reduce) {
+      .brand, .group-head, .sub a { transition: none; }
+    }
+  </style>
+  <nav class="bar" aria-label="Primary studio navigation">
+    <a class="brand" href="#home">kilo<br>acoustics</a>
+
+    <div class="group">
+      <svg class="ico" viewBox="0 0 32 50" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true">
+        <circle cx="16" cy="14" r="11"/>
+        <circle cx="16" cy="14" r="3"/>
+        <line x1="16" y1="3" x2="16" y2="8"/>
+        <line x1="16" y1="25" x2="16" y2="48"/>
+      </svg>
+      <div>
+        <a class="group-head" href="#modules">modules</a>
+        <div class="sub">
+          <a href="#synths">synths</a>
+          <a href="#mixers">mixers</a>
+          <a href="#cases">cases</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="group">
+      <svg class="ico" viewBox="0 0 32 50" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true">
+        <polygon points="5,10 10,4 22,4 27,10"/>
+        <rect x="5" y="10" width="22" height="36"/>
+        <line x1="5" y1="18" x2="27" y2="18"/>
+      </svg>
+      <div>
+        <a class="group-head" href="#shop">shop</a>
+        <div class="sub">
+          <a href="#direct">direct</a>
+          <a href="#bag">bag &amp; order</a>
+          <a href="#refurb">refurb</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="group">
+      <svg class="ico" viewBox="0 0 32 50" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true">
+        <rect x="2" y="6" width="28" height="28"/>
+        <rect x="5" y="9" width="22" height="22"/>
+      </svg>
+      <div>
+        <a class="group-head" href="#log">log</a>
+        <div class="sub">
+          <a href="#dispatch">dispatch</a>
+          <a href="#journal">journal</a>
+          <a href="#now">now</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="group">
+      <svg class="ico" viewBox="0 0 32 50" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true">
+        <line x1="3" y1="5" x2="14" y2="16"/>
+        <polyline points="14,7 14,16 5,16"/>
+        <rect x="17" y="4" width="12" height="13"/>
+        <polygon points="24,17 29,17 29,11" fill="currentColor"/>
+        <circle cx="9" cy="29" r="5"/>
+        <line x1="5.5" y1="32.5" x2="2" y2="36" stroke-width="2.2"/>
+        <circle cx="23" cy="29" r="6"/>
+        <circle cx="23" cy="29" r="2"/>
+      </svg>
+      <div>
+        <a class="group-head" href="#index">index</a>
+        <div class="sub">
+          <a href="#manuals">manuals</a>
+          <a href="#support">support</a>
+          <a href="#search">search</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="colophon">KILO ACOUSTICS BUILDS COMPACT FIELD INSTRUMENTS AND MODULAR AUDIO TOOLS. PRECISION FORM FOR DAILY SOUND WORK.</div>
+
+    <svg class="mark" viewBox="0 0 54 48" fill="none" stroke="currentColor" stroke-width="1.15" aria-label="Geometric studio monogram">
+      <polygon points="37,6 50,14 50,30 37,38 24,30 24,14"/>
+      <circle cx="37" cy="22" r="5"/>
+      <path d="M4,12 L12,6 L22,20 L15,24 L21,34 L13,39 L4,25 L9,21 Z"/>
+    </svg>
+  </nav>
+</template>
+
+<!-- 7. BUTTONS & INTERACTIVE CONTROLS ACROSS STATES -->
+<template id="buttons" data-name="Button · molded tiles, hairline actions and signal badge" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px 32px 32px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 92px repeat(4, 1fr);
+      gap: 16px 14px;
+      align-items: center;
+    }
+    .col-h { font-size: 11px; line-height: 14px; font-weight: 100; color: #8c8c90; text-transform: lowercase; }
+    .row-h { font-size: 12px; line-height: 16px; font-weight: 100; color: #b2b2b2; text-transform: lowercase; }
+
+    button {
+      font-family: var(--taste-sans);
+      cursor: pointer;
+      min-height: 44px;
+      width: 100%;
+      transition: transform 200ms var(--taste-ease), filter 200ms var(--taste-ease), background-color 200ms var(--taste-ease), color 200ms var(--taste-ease);
+    }
+    button:focus-visible, button.is-focus { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+
+    /* Molded alabaster hardware key */
+    .molded {
+      border: 0;
+      border-radius: var(--taste-radius);
+      padding: 12px 14px;
+      background: linear-gradient(155deg, #e2e2e5 0%, #dbdbdd 55%, #d1d1d5 100%);
+      color: var(--taste-ink-dark);
+      font-size: 13px;
+      line-height: 16px;
+      font-weight: 300;
+      text-transform: uppercase;
+      box-shadow: inset 1px 1px 0 rgba(255,255,255,.78), inset -1px -1px 0 rgba(120,120,124,.35);
+    }
+    .molded:hover, .molded.is-hover { filter: brightness(1.04); }
+    .molded:active, .molded.is-press {
+      transform: scale(.97);
+      box-shadow: inset 1.5px 1.5px 3px rgba(105,105,110,.45), inset -1px -1px 0 rgba(255,255,255,.55);
+    }
+
+    /* Hairline wireframe link-button */
+    .wire {
+      border: 1px solid rgba(241,242,242,.55);
+      border-radius: 0;
+      padding: 12px 14px;
+      background: transparent;
+      color: var(--taste-ink);
+      font-size: 14px;
+      line-height: 16px;
+      font-weight: 100;
+      text-transform: lowercase;
+    }
+    .wire:hover, .wire.is-hover { background: var(--taste-ink); color: var(--taste-ground); border-color: var(--taste-ink); }
+    .wire:active, .wire.is-press { transform: scale(.97); background: var(--taste-surface); color: var(--taste-ground); }
+
+    /* Signal green floating cart action */
+    .signal {
+      border: 0;
+      border-radius: var(--taste-radius);
+      padding: 11px 14px;
+      background: var(--taste-accent);
+      color: var(--taste-ink);
+      font-size: 13px;
+      line-height: 16px;
+      font-weight: 300;
+      text-transform: lowercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .signal:hover, .signal.is-hover { filter: brightness(1.16); }
+    .signal:active, .signal.is-press { transform: scale(.97); filter: brightness(.92); }
+    .bag { width: 13px; height: 15px; flex: 0 0 auto; }
+
+    @media (prefers-reduced-motion: reduce) {
+      button { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="grid">
+      <span></span>
+      <span class="col-h">rest</span>
+      <span class="col-h">hover</span>
+      <span class="col-h">press</span>
+      <span class="col-h">focus</span>
+
+      <span class="row-h">molded key</span>
+      <button class="molded" type="button">OPEN UNIT</button>
+      <button class="molded is-hover" type="button">OPEN UNIT</button>
+      <button class="molded is-press" type="button">OPEN UNIT</button>
+      <button class="molded is-focus" type="button">OPEN UNIT</button>
+
+      <span class="row-h">wireframe</span>
+      <button class="wire" type="button">spec sheet</button>
+      <button class="wire is-hover" type="button">spec sheet</button>
+      <button class="wire is-press" type="button">spec sheet</button>
+      <button class="wire is-focus" type="button">spec sheet</button>
+
+      <span class="row-h">cart signal</span>
+      <button class="signal" type="button">
+        <svg class="bag" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M4 5V3.5a3 3 0 0 1 6 0V5"/><rect x="1.5" y="5" width="11" height="9.5"/></svg>
+        2 in bag
+      </button>
+      <button class="signal is-hover" type="button">
+        <svg class="bag" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M4 5V3.5a3 3 0 0 1 6 0V5"/><rect x="1.5" y="5" width="11" height="9.5"/></svg>
+        2 in bag
+      </button>
+      <button class="signal is-press" type="button">
+        <svg class="bag" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M4 5V3.5a3 3 0 0 1 6 0V5"/><rect x="1.5" y="5" width="11" height="9.5"/></svg>
+        2 in bag
+      </button>
+      <button class="signal is-focus" type="button">
+        <svg class="bag" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M4 5V3.5a3 3 0 0 1 6 0V5"/><rect x="1.5" y="5" width="11" height="9.5"/></svg>
+        2 in bag
+      </button>
+    </div>
+  </div>
+</template>
+
+<!-- 8. CARD: MOLDED RELIEF STATES & LOCKED DIMMING -->
+<template id="materials" data-name="Card · molded relief states and locked dimming" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 26px 28px 28px; }
+    .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--taste-ground); }
+    .tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: var(--taste-radius);
+      background: linear-gradient(142deg, #e2e2e5 0%, #dbdbdd 50%, #d2d2d5 100%);
+      box-shadow: inset 1.5px 1.5px 0 rgba(255,255,255,.78), inset -1.5px -1.5px 0 rgba(118,118,122,.32);
+      overflow: hidden;
+    }
+    .tile.is-active {
+      background: linear-gradient(142deg, #d5d5d8 0%, #dcdcdf 55%, #e3e3e6 100%);
+      box-shadow: inset 2px 2px 6px rgba(100,100,106,.35), inset -1.5px -1.5px 0 rgba(255,255,255,.72);
+    }
+    .tile.is-locked {
+      filter: grayscale(1) brightness(0.6);
+    }
+    .tile svg { display: block; width: 100%; height: 100%; }
+    .idx {
+      position: absolute;
+      top: 11px;
+      right: 14px;
+      font-size: 14px;
+      line-height: 1;
+      font-weight: 300;
+      color: var(--taste-ink-dark);
+      font-variant-numeric: tabular-nums;
+    }
+    .caps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      margin-top: 14px;
+    }
+    .cap {
+      padding: 0 6px;
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 100;
+      color: var(--taste-ink-soft);
+      text-align: center;
+    }
+    .cap small { display: block; margin-top: 2px; font-size: 11px; color: #8f9094; }
+  </style>
+  <div class="wrap">
+    <div class="row">
+      <!-- Embossed ready state -->
+      <div class="tile" role="img" aria-label="Embossed alabaster rotary knob relief in ready state">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <radialGradient id="m1-cap" cx="35%" cy="32%" r="65%">
+              <stop offset="0%" stop-color="#fbfbfd"/>
+              <stop offset="55%" stop-color="#e1e1e5"/>
+              <stop offset="100%" stop-color="#b8b8be"/>
+            </radialGradient>
+            <filter id="m1-sh" x="-25%" y="-25%" width="160%" height="160%">
+              <feDropShadow dx="2" dy="3" stdDeviation="2.5" flood-color="#58595c" flood-opacity=".30"/>
+              <feDropShadow dx="8" dy="10" stdDeviation="7" flood-color="#6c6d71" flood-opacity=".30"/>
+            </filter>
+          </defs>
+          <circle cx="98" cy="102" r="56" fill="url(#m1-cap)" filter="url(#m1-sh)"/>
+          <circle cx="98" cy="102" r="38" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-opacity=".55"/>
+          <rect x="95.5" y="54" width="5" height="20" rx="2.5" fill="#b4b4b9"/>
+        </svg>
+        <span class="idx">01</span>
+      </div>
+
+      <!-- Depressed / engaged state with signal LED -->
+      <div class="tile is-active" role="img" aria-label="Depressed alabaster encoder well with recessed green signal indicator">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <linearGradient id="m2-well" x1="15%" y1="15%" x2="85%" y2="85%">
+              <stop offset="0%" stop-color="#b3b3b8"/>
+              <stop offset="52%" stop-color="#d4d4d8"/>
+              <stop offset="100%" stop-color="#f2f2f5"/>
+            </linearGradient>
+            <radialGradient id="m2-btn" cx="36%" cy="34%" r="66%">
+              <stop offset="0%" stop-color="#f4f4f7"/>
+              <stop offset="60%" stop-color="#dadade"/>
+              <stop offset="100%" stop-color="#babac0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="102" r="60" fill="url(#m2-well)"/>
+          <circle cx="100" cy="102" r="46" fill="url(#m2-btn)"/>
+          <circle cx="100" cy="70" r="4.5" fill="#006837"/>
+        </svg>
+        <span class="idx">02</span>
+      </div>
+
+      <!-- Locked / dimmed state -->
+      <div class="tile is-locked" role="img" aria-label="Locked dimmed alabaster toggle relief">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <linearGradient id="m3-bar" x1="15%" y1="12%" x2="85%" y2="88%">
+              <stop offset="0%" stop-color="#f6f6f8"/>
+              <stop offset="55%" stop-color="#dfdfe3"/>
+              <stop offset="100%" stop-color="#b8b8be"/>
+            </linearGradient>
+            <filter id="m3-sh" x="-25%" y="-25%" width="160%" height="160%">
+              <feDropShadow dx="2" dy="3" stdDeviation="2.5" flood-color="#58595c" flood-opacity=".30"/>
+              <feDropShadow dx="8" dy="10" stdDeviation="7" flood-color="#6c6d71" flood-opacity=".30"/>
+            </filter>
+          </defs>
+          <rect x="44" y="76" width="112" height="52" rx="26" fill="url(#m3-bar)" filter="url(#m3-sh)"/>
+          <circle cx="72" cy="102" r="18" fill="#d0d0d4"/>
+        </svg>
+        <span class="idx">03</span>
+      </div>
+    </div>
+    <div class="caps">
+      <div class="cap">embossed ready<small>raised top-left lit</small></div>
+      <div class="cap">engaged recess<small>concave + signal dot</small></div>
+      <div class="cap">locked door<small>dimmed unavailable</small></div>
+    </div>
+  </div>
+</template>
+
+<!-- 9. FOOTER: COUNTDOWN READOUT & UTILITY BAR -->
+<template id="footer-bar" data-name="Navigation · countdown timer and utility footer" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink-soft); font-family: var(--taste-sans); }
+    .wrap { padding: 48px 32px 28px; }
+    .timer {
+      text-align: center;
+      font-size: 19px;
+      line-height: 22px;
+      font-weight: 300;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      color: #d7d8db;
+      font-variant-numeric: tabular-nums;
+    }
+    .bottom {
+      margin-top: 64px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 18px;
+    }
+    .region {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: 0;
+      padding: 6px 0;
+      color: var(--taste-ink-soft);
+      font: 300 14px/18px var(--taste-sans);
+      text-transform: lowercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 200ms var(--taste-ease);
+    }
+    .region:hover { color: #ffffff; }
+    .region:focus-visible, .links a:focus-visible { outline: 1px solid var(--taste-ink); outline-offset: 4px; }
+    .links { display: flex; justify-content: center; flex-wrap: nowrap; gap: 14px; }
+    .links a {
+      text-decoration: none;
+      color: var(--taste-ink-soft);
+      font: 100 14px/18px var(--taste-sans);
+      text-transform: lowercase;
+      white-space: nowrap;
+      transition: color 200ms var(--taste-ease);
+    }
+    .links a:hover { color: #ffffff; }
+    .copy { font: 100 14px/18px var(--taste-sans); color: var(--taste-ink-soft); white-space: nowrap; }
+    @media (prefers-reduced-motion: reduce) {
+      .region, .links a { transition: none; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="timer">NEXT EDITION UNLOCKS IN:<br>09:42:18</div>
+    <footer class="bottom">
+      <button class="region" type="button" aria-label="Choose country or region">
+        <span>sweden</span>
+        <svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><polyline points="1,1 5,5 9,1"/></svg>
+      </button>
+      <div class="links">
+        <a href="#dispatch">dispatch</a>
+        <a href="#stockists">stockists</a>
+        <a href="#shop">shop</a>
+        <a href="#terms">terms</a>
+        <a href="#press">press</a>
+        <a href="#contact">contact</a>
+        <a href="#returns">returns</a>
+      </div>
+      <span class="copy">©2026 kilo acoustics</span>
+    </footer>
+  </div>
+</template>
+
+<!-- 10. APPLICATION: FIELD SYNTHESIZER FIRMWARE UPDATER -->
+<template id="application" data-name="Application · field synthesizer firmware updater" data-w="600">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .shell { padding: 24px; background: var(--taste-ground); }
+    .slab {
+      background: linear-gradient(155deg, #e1e1e4 0%, #dbdbdd 55%, #d4d4d8 100%);
+      border-radius: var(--taste-radius);
+      padding: 26px 32px;
+      text-align: center;
+      margin-bottom: 1px;
+      box-shadow: inset 1px 1px 0 rgba(255,255,255,.76), inset -1px -1px 0 rgba(120,120,124,.30);
+    }
+    .slab h3 {
+      margin: 0;
+      font-size: 19px;
+      line-height: 22px;
+      font-weight: 300;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      color: var(--taste-ink-dark);
+    }
+    .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--taste-ground); }
+    .tile {
+      position: relative;
+      background: linear-gradient(145deg, #e1e1e4 0%, #dbdbdd 52%, #d2d2d6 100%);
+      border-radius: var(--taste-radius);
+      padding: 22px 22px 20px;
+      color: var(--taste-ink-dark);
+      box-shadow: inset 1.5px 1.5px 0 rgba(255,255,255,.76), inset -1.5px -1.5px 0 rgba(118,118,122,.30);
+    }
+    .tnum {
+      position: absolute;
+      top: 12px;
+      right: 15px;
+      font-size: 14px;
+      line-height: 1;
+      font-weight: 300;
+      color: var(--taste-ink-dark);
+      font-variant-numeric: tabular-nums;
+    }
+    .diagram { display: block; width: 100%; height: 144px; }
+    .specs {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(39,39,39,.14);
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 300;
+      font-variant-numeric: tabular-nums;
+      color: var(--taste-ink-dark);
+    }
+    .opts-title {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 300;
+      text-transform: uppercase;
+      color: #555558;
+      margin-bottom: 14px;
+    }
+    .opt-list { display: grid; gap: 11px; }
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 18px;
+      font-weight: 300;
+      text-transform: lowercase;
+      color: var(--taste-ink-dark);
+      cursor: pointer;
+    }
+    .opt input {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      border: 1px solid var(--taste-ink-dark);
+      border-radius: 0;
+      background: transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+    .opt input:checked { background: var(--taste-ink-dark); }
+    .opt input:checked::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      background: var(--taste-surface);
+    }
+    .opt input:focus-visible { outline: 2px solid var(--taste-ink-dark); outline-offset: 2px; }
+    .note {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(39,39,39,.14);
+      font-size: 12px;
+      line-height: 17px;
+      font-weight: 300;
+      color: #4d4d50;
+    }
+    .bar {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+    .status { font-size: 13px; line-height: 18px; font-weight: 100; color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; }
+    .track { margin-top: 8px; height: 2px; background: #272727; overflow: hidden; }
+    .fill { height: 100%; width: 64%; background: var(--taste-accent); transition: width 200ms var(--taste-ease); }
+    .actions { display: flex; gap: 10px; align-items: center; }
+    .btn-wire {
+      border: 1px solid rgba(241,242,242,.48);
+      border-radius: 0;
+      padding: 11px 16px;
+      background: transparent;
+      color: var(--taste-ink);
+      font: 100 14px/16px var(--taste-sans);
+      text-transform: lowercase;
+      cursor: pointer;
+      transition: background-color 200ms var(--taste-ease), color 200ms var(--taste-ease);
+    }
+    .btn-wire:hover { background: var(--taste-ink); color: var(--taste-ground); }
+    .btn-go {
+      border: 0;
+      border-radius: var(--taste-radius);
+      padding: 11px 20px;
+      background: var(--taste-accent);
+      color: var(--taste-ink);
+      font: 300 14px/16px var(--taste-sans);
+      text-transform: lowercase;
+      cursor: pointer;
+      transition: transform 200ms var(--taste-ease), filter 200ms var(--taste-ease);
+    }
+    .btn-go:hover { filter: brightness(1.15); }
+    .btn-go:active { transform: scale(.97); }
+    .btn-wire:focus-visible, .btn-go:focus-visible { outline: 2px solid var(--taste-ink); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      .fill, .btn-wire, .btn-go { transition: none; }
+    }
+  </style>
+  <div class="shell">
+    <div class="slab">
+      <h3>UNIT KA-04 CONNECTED OVER USB-C.<br>FIRMWARE 2.4.0 READY FOR FIELD TRANSFER.</h3>
+    </div>
+    <div class="panels">
+      <div class="tile">
+        <span class="tnum">1</span>
+        <svg class="diagram" viewBox="0 0 220 144" aria-label="Molded front panel schematic of unit KA-04">
+          <defs>
+            <linearGradient id="a1-body" x1="12%" y1="10%" x2="88%" y2="90%">
+              <stop offset="0%" stop-color="#f7f7f9"/>
+              <stop offset="52%" stop-color="#e1e1e5"/>
+              <stop offset="100%" stop-color="#bdbdc2"/>
+            </linearGradient>
+            <radialGradient id="a1-knob" cx="35%" cy="32%" r="66%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="55%" stop-color="#e2e2e5"/>
+              <stop offset="100%" stop-color="#b6b6bc"/>
+            </radialGradient>
+            <filter id="a1-sh" x="-20%" y="-20%" width="150%" height="150%">
+              <feDropShadow dx="1.8" dy="2.6" stdDeviation="2" flood-color="#58595c" flood-opacity=".28"/>
+              <feDropShadow dx="6" dy="8" stdDeviation="5.5" flood-color="#6c6d71" flood-opacity=".26"/>
+            </filter>
+          </defs>
+          <!-- Molded compact synth enclosure -->
+          <rect x="14" y="20" width="184" height="104" rx="9" fill="url(#a1-body)" filter="url(#a1-sh)"/>
+          <!-- Recessed OLED window -->
+          <rect x="28" y="34" width="70" height="36" rx="3" fill="#000000"/>
+          <polyline points="35,56 44,56 50,43 58,61 66,47 73,56 91,56" fill="none" stroke="#f1f2f2" stroke-width="1"/>
+          <!-- Active link LED -->
+          <circle cx="112" cy="40" r="3.5" fill="#006837"/>
+          <!-- Three molded encoder dials -->
+          <circle cx="132" cy="52" r="14" fill="url(#a1-knob)" filter="url(#a1-sh)"/>
+          <circle cx="168" cy="52" r="14" fill="url(#a1-knob)" filter="url(#a1-sh)"/>
+          <!-- Row of tactile square step keys -->
+          <g fill="url(#a1-body)" filter="url(#a1-sh)">
+            <rect x="28" y="84" width="22" height="24" rx="4"/>
+            <rect x="56" y="84" width="22" height="24" rx="4"/>
+            <rect x="84" y="84" width="22" height="24" rx="4"/>
+            <rect x="112" y="84" width="22" height="24" rx="4"/>
+            <rect x="140" y="84" width="22" height="24" rx="4"/>
+            <rect x="168" y="84" width="16" height="24" rx="4"/>
+          </g>
+        </svg>
+        <div class="specs">
+          <span>rev 2.3.8 → 2.4.0</span>
+          <span>48 khz / 24 bit</span>
+        </div>
+      </div>
+
+      <div class="tile">
+        <span class="tnum">2</span>
+        <div class="opts-title">transfer options</div>
+        <div class="opt-list">
+          <label class="opt"><input type="checkbox" checked><span>preserve four-track tape</span></label>
+          <label class="opt"><input type="checkbox" checked><span>verify sha-256 package</span></label>
+          <label class="opt"><input type="checkbox"><span>recalibrate pitch bend</span></label>
+        </div>
+        <div class="note">keep usb-c cable seated until unit restarts in standby mode.</div>
+      </div>
+    </div>
+
+    <div class="bar">
+      <div>
+        <div class="status" data-status>ready · 18.4 mb verified · battery 92%</div>
+        <div class="track"><div class="fill" data-fill></div></div>
+      </div>
+      <div class="actions">
+        <button class="btn-wire" type="button" data-reset>eject</button>
+        <button class="btn-go" type="button" data-flash>transfer</button>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('application', (root) => {
+    const status = root.querySelector('[data-status]')
+    const fill = root.querySelector('[data-fill]')
+    const flash = root.querySelector('[data-flash]')
+    const reset = root.querySelector('[data-reset]')
+    const onFlash = () => {
+      fill.style.width = '100%'
+      status.textContent = 'firmware 2.4.0 installed · unit restarting'
+      flash.textContent = 'verified'
+    }
+    const onReset = () => {
+      fill.style.width = '64%'
+      status.textContent = 'ready · 18.4 mb verified · battery 92%'
+      flash.textContent = 'transfer'
+    }
+    flash.addEventListener('click', onFlash)
+    reset.addEventListener('click', onReset)
+    return () => {
+      flash.removeEventListener('click', onFlash)
+      reset.removeEventListener('click', onReset)
+    }
+  })
+</script>
+</body>
+</html>

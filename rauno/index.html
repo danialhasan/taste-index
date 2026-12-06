@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Rauno Freiberg</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..500&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+  /* The canvas around the pieces, never the pieces themselves. */
+  :root {
+    --canvas: #dfdfe2;
+    --canvas-ink: #66666b;
+    --canvas-ink-strong: #171717;
+    --canvas-panel: rgba(245, 245, 247, .92);
+    --canvas-line: rgba(0, 0, 0, .09);
+  }
+  /* The taste's values, named by role. Pieces use these, so they can be lifted in one go. */
+  :root {
+    --taste-ground: #ededed;
+    --taste-surface: #ffffff;
+    --taste-ink: #171717;
+    --taste-ink-soft: #6f6f6f;
+    --taste-line: #8f8f8f;
+    --taste-accent: #ffff02;
+    --taste-accent-alt: #ff6100;
+    --taste-sans: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+    --taste-mono: 'JetBrains Mono', Menlo, monospace;
+    --taste-ease: cubic-bezier(.2, .8, .2, 1);
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · Rauno Freiberg
+Source:   https://rauno.me/ · captured 2026-12-05 (source.png is the reference: not committed, remove it before sharing)
+Feels:    architectural Swiss poster gallery; flat white sheets on concrete grey, acid-yellow geometry, spring physics
+Rules:
+  - Concrete ground #ededed holds flat 0px-radius #ffffff sheets (5:3 ratio, 40px gap) with zero shadows or borders
+  - Display type at 85px (400/500 Medium, ls 0) in #171717 alternates flush-left and +64px step indents; labels 14px #6f6f6f
+  - Acid yellow #ffff02 fills 100%-height right-anchored circles (9999px radius), manifesto sheets, and selection highlights
+  - Top scrubber uses 20 vertical 1px×18px #8f8f8f ticks (9px gap) and a 30px framed tracker; focus rings are 4px #8f8f8f
+  - Motion pairs 100ms-staggered clip-mask rises and spring circles with 350ms ease-in-out sheet fades and 200ms tracker swaps
+Swaps:    PP Neue Montreal Medium (loaded as X / dd.woff2) → Inter Tight (400–500): PP Neue Montreal is licensed; JetBrains Mono (400) exact
+Avoid:    drop shadows, rounded card chrome, gradients, soft pastel tints, bold weights above 600, decorative UI icons
+-->
+
+<!-- 1. Source: whole desktop reference, kept for comparison only -->
+<template id="source" data-name="Source · rauno.me desktop (1440×900)" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .shot { display: block; width: 100%; height: auto; outline: 1px solid rgba(0, 0, 0, .08); }
+    .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 14px; font-size: 13px; line-height: 18px; color: var(--taste-ink-soft); }
+    .mono { font-family: var(--taste-mono); font-size: 12px; }
+  </style>
+  <div class="wrap">
+    <img class="shot" src="source.png" alt="Captured desktop screen of rauno.me at 1440 by 900 pixels">
+    <div class="meta">
+      <span>rauno.me · horizontal sheet exhibition at scroll 0</span>
+      <span class="mono">1440 × 900 px · 2026-12-05</span>
+    </div>
+  </div>
+</template>
+
+<!-- 2. Palette: proportional strip and colour roles -->
+<template id="palette" data-name="Palette · gallery concrete, paper, acid yellow and signal orange" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 400 13px/18px var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .strip { display: flex; height: 112px; background: var(--taste-surface); outline: 1px solid rgba(0, 0, 0, .1); }
+    .keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 14px; margin-top: 22px; }
+    .swatch { display: block; width: 18px; height: 18px; margin-bottom: 8px; outline: 1px solid rgba(0, 0, 0, .14); }
+    .hex { font-family: var(--taste-mono); font-size: 12px; color: var(--taste-ink); }
+    .role { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--taste-ink-soft); }
+    .blend-note { margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(0, 0, 0, .1); display: flex; align-items: center; gap: 12px; font-size: 12px; line-height: 17px; color: var(--taste-ink-soft); }
+    .cross-chip { width: 28px; height: 28px; flex: none; background: var(--taste-accent); display: grid; place-items: center; outline: 1px solid rgba(0, 0, 0, .1); }
+    .cross-chip svg { mix-blend-mode: difference; }
+  </style>
+  <div class="wrap">
+    <div class="strip">
+      <div style="flex:41;background:#ededed" title="#ededed · 41%"></div>
+      <div style="flex:27;background:#ffffff" title="#ffffff · 27%"></div>
+      <div style="flex:22;background:#ffff02" title="#ffff02 · 22%"></div>
+      <div style="flex:5;background:#171717" title="#171717 · 5%"></div>
+      <div style="flex:2;background:#6f6f6f" title="#6f6f6f · 2%"></div>
+      <div style="flex:1.5;background:#8f8f8f" title="#8f8f8f · 1.5%"></div>
+      <div style="flex:1.5;background:#ff6100" title="#ff6100 · 1.5%"></div>
+    </div>
+    <div class="keys">
+      <div><i class="swatch" style="background:#ededed"></i><div class="hex">#ededed</div><div class="role">ground · 41%<br>gallery wall</div></div>
+      <div><i class="swatch" style="background:#ffffff"></i><div class="hex">#ffffff</div><div class="role">surface · 27%<br>flat paper sheets</div></div>
+      <div><i class="swatch" style="background:#ffff02"></i><div class="hex">#ffff02</div><div class="role">accent · 22%<br>orb, sheet, selection</div></div>
+      <div><i class="swatch" style="background:#171717"></i><div class="hex">#171717</div><div class="role">ink · 5%<br>display &amp; links</div></div>
+      <div><i class="swatch" style="background:#6f6f6f"></i><div class="hex">#6f6f6f</div><div class="role">ink soft · 2%<br>14px sheet labels</div></div>
+      <div><i class="swatch" style="background:#8f8f8f"></i><div class="hex">#8f8f8f</div><div class="role">line · 1.5%<br>1px ticks &amp; focus</div></div>
+      <div><i class="swatch" style="background:#ff6100"></i><div class="hex">#ff6100</div><div class="role">accent alt · 1.5%<br>P3 orange orb</div></div>
+      <div><i class="swatch" style="background:#000000"></i><div class="hex">#000000</div><div class="role">glyph ink<br>720px poster marks</div></div>
+    </div>
+    <div class="blend-note">
+      <div class="cross-chip" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 30 30" fill="none"><line x1="15" y1="0" x2="15" y2="30" stroke="#ffffff" stroke-width="2.2"/><line x1="0" y1="15" x2="30" y2="15" stroke="#ffffff" stroke-width="2.2"/></svg>
+      </div>
+      <span>Center crosshair is pure <span class="hex">#ffffff</span> with <span class="hex">mix-blend-mode: difference</span>, inverting to cobalt <span class="hex">#0000fd</span> over <span class="hex">#ffff02</span> and black over white.</span>
+    </div>
+  </div>
+</template>
+
+<!-- 3. Fonts: grotesque primary (swapped) and monospace secondary -->
+<template id="fonts" data-name="Fonts · Inter Tight (PP Neue Montreal swap) and JetBrains Mono" data-w="600">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; display: grid; gap: 24px; }
+    .sheet { background: var(--taste-surface); padding: 28px; }
+    .top { display: grid; grid-template-columns: auto 1fr; gap: 6px 26px; align-items: end; }
+    .aa { font-size: 112px; line-height: .82; letter-spacing: -0.02em; font-weight: 450; }
+    .aa.mono { font-family: var(--taste-mono); font-size: 72px; font-weight: 400; letter-spacing: -0.03em; }
+    .set { font-size: 14px; line-height: 21px; color: var(--taste-ink-soft); word-break: break-word; }
+    .set.mono { font-family: var(--taste-mono); font-size: 12.5px; line-height: 20px; }
+    .weights { margin-top: 20px; border-top: 1px solid rgba(0, 0, 0, .12); }
+    .row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid rgba(0, 0, 0, .12); font-size: 21px; line-height: 26px; }
+    .row.mono { font-family: var(--taste-mono); font-size: 15px; line-height: 22px; }
+    .tag { font-family: var(--taste-mono); font-size: 11.5px; font-weight: 400; color: var(--taste-ink-soft); white-space: nowrap; }
+    .swap { margin-top: 12px; font-size: 12.5px; line-height: 18px; color: var(--taste-ink-soft); }
+  </style>
+  <div class="wrap">
+    <div class="sheet">
+      <div class="top">
+        <div class="aa">Aa</div>
+        <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 · — + / :</div>
+      </div>
+      <div class="weights">
+        <div class="row" style="font-weight:500"><span>Exhibition planes</span><span class="tag">500 · display, links, sub-notes</span></div>
+        <div class="row" style="font-weight:450"><span>Balanced grotesque</span><span class="tag">450 · matches dd.woff2 Medium</span></div>
+        <div class="row" style="font-weight:400"><span>Architectural calm</span><span class="tag">400 · body, UI labels</span></div>
+      </div>
+      <div class="swap">Inter Tight · swap for licensed PP Neue Montreal Medium (served as X / dd.woff2 for weights 400 &amp; 500)</div>
+    </div>
+    <div class="sheet">
+      <div class="top">
+        <div class="aa mono">Aa</div>
+        <div class="set mono">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      </div>
+      <div class="weights">
+        <div class="row mono" style="font-weight:400"><span>stiffness: 320 · damping: 60</span><span class="tag">400 · specs &amp; readouts</span></div>
+      </div>
+      <div class="swap">JetBrains Mono · exact match to @font-face JetBrainsMono-Regular.woff2 (no swap)</div>
+    </div>
+  </div>
+</template>
+
+<!-- 4. Type scale: largest first, real sizes with 720px poster mark shown at quarter scale -->
+<template id="type-scale" data-name="Type scale · poster mark to sheet caption" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-surface); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 16px 24px; padding: 18px 28px; border-top: 1px solid rgba(0, 0, 0, .09); }
+    .row:first-child { border-top: 0; padding-top: 26px; }
+    .row:last-child { padding-bottom: 26px; }
+    .row.stack { grid-template-columns: 1fr; gap: 8px; }
+    .sample { color: var(--taste-ink); }
+    .label { font-family: var(--taste-mono); font-size: 11.5px; line-height: 16px; color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .poster { font-size: 180px; line-height: .82; font-weight: 450; letter-spacing: -0.02em; color: #000000; }
+    .d85 { font-size: 85px; line-height: 96px; font-weight: 450; letter-spacing: 0; }
+    .d75 { font-size: 75px; line-height: 86px; font-weight: 450; letter-spacing: 0; }
+    .d24 { font-size: 24px; line-height: 28px; font-weight: 500; letter-spacing: 0; color: var(--taste-ink-soft); }
+    .d16 { font-size: 16px; line-height: 24px; font-weight: 400; letter-spacing: 0; }
+    .d14 { font-size: 14px; line-height: 18px; font-weight: 450; letter-spacing: 0; color: var(--taste-ink-soft); }
+    .d13m { font-family: var(--taste-mono); font-size: 13px; line-height: 18px; font-weight: 400; color: var(--taste-ink-soft); }
+  </style>
+  <div class="row">
+    <span class="sample poster">01</span>
+    <span class="label">poster mark · 450 · 720/720 (¼×) · 0</span>
+  </div>
+  <div class="row stack">
+    <span class="label">sheet display &amp; links · 450 · 85/96 · 0</span>
+    <span class="sample d85">Kinetic form</span>
+  </div>
+  <div class="row stack">
+    <span class="label">manifesto · 450 · 75/86 · 0</span>
+    <span class="sample d75">Build it crisp.</span>
+  </div>
+  <div class="row">
+    <span class="sample d24">Spring physics and spatial restraint</span>
+    <span class="label">sub-note · 500 · 24/28 · 0</span>
+  </div>
+  <div class="row">
+    <span class="sample d16">Flat paper planes floating on cool concrete grey.</span>
+    <span class="label">body · 400 · 16/24 · 0</span>
+  </div>
+  <div class="row">
+    <span class="sample d14">Archive Index · Sheet 02</span>
+    <span class="label">sheet label · 450 · 14/18 · 0</span>
+  </div>
+  <div class="row">
+    <span class="sample d13m">frame: 1200×720 · gap: 40px · scale: 1.00</span>
+    <span class="label">mono spec · 400 · 13/18 · 0</span>
+  </div>
+</template>
+
+<!-- 5. Signature: proportional 2/3-scale architectural hero sheet with yellow orb, peeking slide, minimap & live wireframe crosshair -->
+<template id="signature" data-name="Signature · architectural hero sheet, yellow orb and difference crosshair" data-w="960">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .stage { position: relative; width: 960px; height: 600px; overflow: hidden; background: var(--taste-ground); }
+    /* Top-center 20-tick minimap (matches desktop-1.png top=64px -> 43px at 2/3 scale) */
+    .minimap { position: absolute; top: 43px; left: 50%; transform: translateX(-50%); display: flex; align-items: flex-end; gap: 6px; z-index: 3; }
+    .tick { width: 1px; height: 12px; background: var(--taste-line); }
+    .tick.hidden { opacity: 0; }
+    .tracker { position: absolute; left: 0; top: 0; width: 20px; height: 12px; box-sizing: border-box; border: 1px solid var(--taste-line); background: transparent; }
+
+    /* Horizontal exhibition rail matching desktop-1.png exact 0.882x viewport scale mapped to 960x600:
+       main sheet 704x422 centered at left=128px, top=89px; gap=23px; next sheet peeking 105px on the right */
+    .rail { position: absolute; top: 89px; left: 128px; display: flex; gap: 23px; align-items: flex-start; }
+    .sheet-wrap { position: relative; flex: none; width: 704px; height: 422px; }
+    .sheet { position: relative; width: 100%; height: 100%; background: var(--taste-surface); overflow: hidden; box-sizing: border-box; }
+    .sheet-main { padding: 38px; display: flex; align-items: center; }
+    .orb { position: absolute; right: 0; top: 0; height: 100%; aspect-ratio: 1 / 1; border-radius: 9999px; background: var(--taste-accent); }
+    .headline { position: relative; z-index: 1; margin: 0; font-size: 50px; line-height: 1.17; font-weight: 450; letter-spacing: 0; color: var(--taste-ink); }
+    .line { display: block; }
+    .line.offset { margin-left: 38px; }
+
+    /* Peeking next sheet on the right edge (label fits cleanly inside 105px with >24px margin) */
+    .sheet-next-label { position: absolute; top: -18px; left: 0; font-size: 10.5px; line-height: 13px; font-weight: 450; color: var(--taste-ink-soft); white-space: nowrap; }
+    .sheet-next { display: flex; align-items: center; padding-left: 26px; }
+    .peek-glyph { display: block; height: 292px; width: auto; flex: none; }
+
+    /* Center difference-blend crosshair (clicks toggle wireframe debug mode) */
+    .cross { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 28px; height: 28px; padding: 0; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; mix-blend-mode: difference; z-index: 5; border-radius: 4px; }
+    .cross:focus-visible { mix-blend-mode: normal; outline: 4px solid var(--taste-line); outline-offset: 2px; background: rgba(23, 23, 23, .12); }
+
+    /* Wireframe debug mode (exact mirror of data-debug="true") */
+    .stage[data-debug="true"] .sheet { background: transparent; border: 1px solid #000000; }
+    .stage[data-debug="true"] .orb { background: transparent; border: 1px solid #000000; }
+    .stage[data-debug="true"] .headline { color: transparent; -webkit-text-stroke: 1px #000000; }
+    .stage[data-debug="true"] .peek-glyph path { fill: transparent; stroke: #000000; stroke-width: 1.5; }
+  </style>
+  <div class="stage" data-debug="false">
+    <div class="minimap" aria-hidden="true">
+      <div class="tracker"></div>
+      <div class="tick hidden"></div><div class="tick hidden"></div><div class="tick hidden"></div><div class="tick hidden"></div>
+      <div class="tick"></div><div class="tick"></div><div class="tick"></div><div class="tick"></div>
+      <div class="tick"></div><div class="tick"></div><div class="tick"></div><div class="tick"></div>
+      <div class="tick"></div><div class="tick"></div><div class="tick"></div><div class="tick"></div>
+      <div class="tick"></div><div class="tick"></div><div class="tick"></div><div class="tick"></div>
+    </div>
+    <div class="rail">
+      <div class="sheet-wrap">
+        <div class="sheet sheet-main">
+          <div class="orb" aria-hidden="true"></div>
+          <h1 class="headline">
+            <span class="line">Soren Lindholm</span>
+            <span class="line offset">is a Nordic</span>
+            <span class="line">systems</span>
+            <span class="line offset">craftsman</span>
+            <span class="line">shaping interfaces</span>
+            <span class="line offset">and kinetic tools</span>
+          </h1>
+        </div>
+      </div>
+      <div class="sheet-wrap">
+        <div class="sheet-next-label">Kinetic Studies</div>
+        <div class="sheet sheet-next">
+          <svg class="peek-glyph" viewBox="0 0 180 280" fill="none" aria-hidden="true">
+            <path d="M0 0H42V118L136 0H180L88 118L180 280H134L60 152L42 174V280H0V0Z" fill="#000000"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <button class="cross" type="button" aria-label="Toggle wireframe inspection mode" aria-pressed="false" title="Toggle wireframe mode">
+      <svg width="16" height="16" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+        <line x1="14.75" y1="0" x2="14.75" y2="30" stroke="#ffffff" stroke-width="1.6"/>
+        <line x1="0" y1="14.25" x2="30" y2="14.25" stroke="#ffffff" stroke-width="1.6"/>
+      </svg>
+    </button>
+  </div>
+</template>
+<script>
+  taste.setup('signature', (root) => {
+    const stage = root.querySelector('.stage')
+    const btn = root.querySelector('.cross')
+    const toggle = () => {
+      const next = stage.dataset.debug !== 'true'
+      stage.dataset.debug = String(next)
+      btn.setAttribute('aria-pressed', String(next))
+    }
+    btn.addEventListener('click', toggle)
+    return () => btn.removeEventListener('click', toggle)
+  })
+</script>
+
+<!-- 6. Navigation: 20-tick architectural minimap scrubber and active yellow tracker -->
+<template id="minimap" data-name="Navigation · 20-tick exhibition minimap and yellow tracker" data-w="560">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; display: grid; gap: 14px; }
+    .row { display: grid; grid-template-columns: 148px 1fr auto; align-items: center; gap: 16px; padding: 14px 18px; background: var(--taste-surface); }
+    .state { font-family: var(--taste-mono); font-size: 11.5px; line-height: 16px; color: var(--taste-ink-soft); }
+    .track { position: relative; display: flex; align-items: flex-end; gap: 9px; width: fit-content; }
+    .tick { width: 1px; height: 18px; background: var(--taste-line); transition: opacity 150ms ease-in-out; }
+    .tick.hide { opacity: 0; }
+    .tick.dim { opacity: .28; }
+    .box { position: absolute; top: 0; left: 0; width: 30px; height: 18px; box-sizing: border-box; border: 1px solid var(--taste-line); background: transparent;
+           transition: transform 240ms var(--taste-ease), background-color 200ms ease-in-out, border-color 200ms ease-in-out; }
+    .box.active { background: var(--taste-accent); border-color: var(--taste-accent); }
+    .box.focus { outline: 2px solid var(--taste-line); outline-offset: 2px; }
+    .stops { display: flex; gap: 6px; }
+    .stop { font: 500 11.5px/1 var(--taste-mono); color: var(--taste-ink-soft); background: var(--taste-ground); border: 0; padding: 6px 8px; cursor: pointer;
+            transition: background-color 180ms ease-in-out, color 180ms ease-in-out; }
+    .stop:hover { color: var(--taste-ink); }
+    .stop[aria-pressed="true"] { background: var(--taste-accent); color: var(--taste-ink); }
+    .stop:focus-visible { outline: 2px solid var(--taste-line); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .tick, .box, .stop { transition: none; } }
+  </style>
+  <div class="wrap">
+    <div class="row">
+      <div class="state">rest · sheet 01</div>
+      <div class="track" aria-hidden="true">
+        <div class="box" style="transform:translateX(0px)"></div>
+        <div class="tick hide"></div><div class="tick hide"></div><div class="tick hide"></div><div class="tick hide"></div>
+        <div class="tick"></div><div class="tick"></div><div class="tick"></div><div class="tick"></div>
+        <div class="tick"></div><div class="tick"></div><div class="tick"></div><div class="tick"></div>
+        <div class="tick"></div><div class="tick"></div><div class="tick"></div><div class="tick"></div>
+        <div class="tick"></div><div class="tick"></div><div class="tick"></div><div class="tick"></div>
+      </div>
+      <span></span>
+    </div>
+    <div class="row">
+      <div class="state">scrubbed · mid</div>
+      <div class="track" aria-hidden="true">
+        <div class="box" style="transform:translateX(80px)"></div>
+        <div class="tick"></div><div class="tick"></div><div class="tick"></div><div class="tick"></div>
+        <div class="tick"></div><div class="tick"></div><div class="tick"></div><div class="tick"></div>
+        <div class="tick hide"></div><div class="tick hide"></div><div class="tick hide"></div><div class="tick hide"></div>
+        <div class="tick"></div><div class="tick"></div><div class="tick"></div><div class="tick"></div>
+        <div class="tick"></div><div class="tick"></div><div class="tick"></div><div class="tick"></div>
+      </div>
+      <span></span>
+    </div>
+    <div class="row">
+      <div class="state">active · focus</div>
+      <div class="track" aria-hidden="true">
+        <div class="box active focus" style="transform:translateX(120px)"></div>
+        <div class="tick dim"></div><div class="tick dim"></div><div class="tick dim"></div><div class="tick dim"></div>
+        <div class="tick"></div><div class="tick"></div><div class="tick"></div><div class="tick"></div>
+        <div class="tick dim"></div><div class="tick dim"></div><div class="tick dim"></div><div class="tick dim"></div>
+        <div class="tick hide"></div><div class="tick hide"></div><div class="tick hide"></div><div class="tick hide"></div>
+        <div class="tick dim"></div><div class="tick dim"></div><div class="tick dim"></div><div class="tick dim"></div>
+      </div>
+      <span></span>
+    </div>
+    <div class="row">
+      <div class="state">interactive</div>
+      <div class="track" id="live-track">
+        <div class="box active" id="live-box" style="transform:translateX(0px)"></div>
+        <div class="tick"></div><div class="tick"></div><div class="tick"></div><div class="tick"></div>
+        <div class="tick"></div><div class="tick"></div><div class="tick"></div><div class="tick"></div>
+        <div class="tick"></div><div class="tick"></div><div class="tick"></div><div class="tick"></div>
+        <div class="tick"></div><div class="tick"></div><div class="tick"></div><div class="tick"></div>
+        <div class="tick"></div><div class="tick"></div><div class="tick"></div><div class="tick"></div>
+      </div>
+      <div class="stops">
+        <button class="stop" type="button" data-x="0" aria-pressed="true">01</button>
+        <button class="stop" type="button" data-x="80" aria-pressed="false">04</button>
+        <button class="stop" type="button" data-x="160" aria-pressed="false">07</button>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('minimap', (root) => {
+    const box = root.querySelector('#live-box')
+    const ticks = [...root.querySelectorAll('#live-track .tick')]
+    const stops = [...root.querySelectorAll('.stop')]
+    const setPos = (x) => {
+      box.style.transform = `translateX(${x}px)`
+      ticks.forEach((t, i) => {
+        const left = i * 10
+        t.classList.toggle('hide', left >= x - 2 && left <= x + 31)
+      })
+      stops.forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.x === x)))
+    }
+    setPos(0)
+    const onClick = (e) => setPos(+e.currentTarget.dataset.x)
+    stops.forEach((b) => b.addEventListener('click', onClick))
+    return () => stops.forEach((b) => b.removeEventListener('click', onClick))
+  })
+</script>
+
+<!-- 7. Button & Links: typographic sheet actions, vertical-slot copy control and selection -->
+<template id="corner-actions" data-name="Button · typographic sheet links and copy-slot control" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-surface); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 32px; display: grid; gap: 26px; }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 18px; align-items: center; }
+    .cap { font-family: var(--taste-mono); font-size: 11.5px; color: var(--taste-ink-soft); }
+    .link { display: inline-block; width: fit-content; font: 450 40px/1.05 var(--taste-sans); color: var(--taste-ink); text-decoration: none; border-radius: 12px; padding: 2px 4px;
+            transition: opacity 160ms var(--taste-ease), transform 160ms var(--taste-ease); }
+    .link:hover, .link.is-hover { opacity: .68; }
+    .link:active, .link.is-press { transform: scale(.97); opacity: .55; }
+    .link:focus-visible, .link.is-focus { outline: 4px solid var(--taste-line); outline-offset: 4px; }
+
+    .divider { height: 1px; background: rgba(0, 0, 0, .09); }
+
+    .copy-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .copy-meta { display: grid; gap: 2px; }
+    .copy-k { font-size: 14px; font-weight: 500; color: var(--taste-ink); }
+    .copy-v { font-family: var(--taste-mono); font-size: 12px; color: var(--taste-ink-soft); }
+    .copy-btn { position: relative; border: 0; background: transparent; padding: 4px 8px; border-radius: 12px; cursor: copy; font-family: var(--taste-sans); color: var(--taste-ink); }
+    .copy-btn:focus-visible { outline: 4px solid var(--taste-line); outline-offset: 4px; }
+    .slot { display: grid; place-items: center; overflow: hidden; height: 52px; }
+    .slot span { grid-area: 1 / 1; font-size: 44px; line-height: 52px; font-weight: 450; transition: transform 320ms var(--taste-ease); }
+    .slot .a { transform: translateY(0); }
+    .slot .b { transform: translateY(56px); }
+    .copy-btn[data-copied="true"] .slot .a { transform: translateY(-56px); }
+    .copy-btn[data-copied="true"] .slot .b { transform: translateY(0); }
+
+    .sel-bar { padding: 14px 18px; background: var(--taste-ground); font-size: 14.5px; line-height: 20px; color: var(--taste-ink); display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .sel-mark { background: var(--taste-accent); color: #000000; padding: 1px 4px; }
+    @media (prefers-reduced-motion: reduce) { .link, .slot span { transition: none; } }
+  </style>
+  <div class="wrap">
+    <div class="grid">
+      <span class="cap">rest</span><span class="cap">hover</span><span class="cap">press</span><span class="cap">focus</span>
+      <a class="link" href="#rest">Journal</a>
+      <a class="link is-hover" href="#hover">Journal</a>
+      <a class="link is-press" href="#press">Journal</a>
+      <a class="link is-focus" href="#focus">Journal</a>
+    </div>
+    <div class="divider"></div>
+    <div class="copy-row">
+      <div class="copy-meta">
+        <span class="copy-k">Direct studio mail</span>
+        <span class="copy-v">hello@soren.studio · click to copy</span>
+      </div>
+      <button class="copy-btn" type="button" data-copied="false" aria-label="Copy contact address">
+        <div class="slot" aria-hidden="true">
+          <span class="a">Address</span>
+          <span class="b">Copied</span>
+        </div>
+      </button>
+    </div>
+    <div class="sel-bar">
+      <span>Details compound when <span class="sel-mark">every transition settles</span> cleanly.</span>
+      <span class="cap">selection</span>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('corner-actions', (root) => {
+    const btn = root.querySelector('.copy-btn')
+    let timer = null
+    const onClick = () => {
+      clearTimeout(timer)
+      const next = btn.dataset.copied !== 'true'
+      btn.dataset.copied = String(next)
+      if (next) timer = setTimeout(() => { btn.dataset.copied = 'false' }, 1400)
+    }
+    const links = [...root.querySelectorAll('.link')]
+    const stopNav = (e) => e.preventDefault()
+    links.forEach((a) => a.addEventListener('click', stopNav))
+    btn.addEventListener('click', onClick)
+    return () => {
+      clearTimeout(timer)
+      btn.removeEventListener('click', onClick)
+      links.forEach((a) => a.removeEventListener('click', stopNav))
+    }
+  })
+</script>
+
+<!-- 8. Cards / Sheets: four exhibition sheet archetypes on concrete grey -->
+<template id="sheets" data-name="Card · poster sheet archetypes, signal orb and wireframe mode" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .grid { padding: 36px 28px 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 36px 24px; }
+    .card { position: relative; }
+    .ext { position: absolute; top: -20px; left: 0; font-size: 12.5px; line-height: 16px; font-weight: 450; color: var(--taste-ink-soft); }
+    .sheet { position: relative; width: 100%; aspect-ratio: 5 / 3; background: var(--taste-surface); overflow: hidden; box-sizing: border-box; }
+
+    /* Archetype 1: monumental black glyph + adjacent signal orange orb (flex siblings, exact slide 2 composition) */
+    .s-glyph { display: flex; align-items: center; padding-left: 10px; gap: 10px; }
+    .big-num { font-size: 146px; line-height: .82; font-weight: 450; color: #000000; letter-spacing: -0.02em; flex: none; }
+    .orange-orb { flex: none; height: 100%; aspect-ratio: 1 / 1; border-radius: 9999px; background: var(--taste-accent-alt); }
+
+    /* Archetype 2: full-bleed acid yellow manifesto */
+    .s-yellow { background: var(--taste-accent); padding: 18px 20px; display: flex; align-items: center; }
+    .manifesto { font-size: 22px; line-height: 1.18; font-weight: 450; color: var(--taste-ink); }
+
+    /* Archetype 3: 4-corner directory + centered action */
+    .s-corners { padding: 16px 18px; display: grid; place-items: center; }
+    .c-item { position: absolute; font-size: 22px; line-height: 1; font-weight: 450; color: var(--taste-ink); }
+    .tl { top: 16px; left: 18px; } .tr { top: 16px; right: 18px; }
+    .bl { bottom: 16px; left: 18px; } .br { bottom: 16px; right: 18px; }
+    .center-act { font-size: 22px; font-weight: 450; color: var(--taste-ink); }
+
+    /* Archetype 4: debug wireframe mode */
+    .s-wire { background: transparent; border: 1px solid #000000; padding: 18px; display: flex; align-items: center; }
+    .wire-orb { position: absolute; right: 0; top: 0; height: 100%; aspect-ratio: 1 / 1; border-radius: 9999px; border: 1px solid #000000; }
+    .wire-type { position: relative; font-size: 120px; line-height: .82; font-weight: 450; color: transparent; -webkit-text-stroke: 1px #000000; }
+    .wire-cross { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+  </style>
+  <div class="grid">
+    <div class="card">
+      <div class="ext">Monograph 04</div>
+      <div class="sheet s-glyph">
+        <div class="big-num">M4</div>
+        <div class="orange-orb" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ext">Principles</div>
+      <div class="sheet s-yellow">
+        <div class="manifesto">Keep it fast.<br>Keep it lucid.<br>Keep it quiet.<br>Keep it exact.<br>Keep it human.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ext">Directory Sheet</div>
+      <div class="sheet s-corners">
+        <span class="c-item tl">Index</span>
+        <span class="c-item tr">2025</span>
+        <span class="c-item bl">2024</span>
+        <span class="c-item br">Code</span>
+        <span class="center-act">Mail</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ext">Wireframe Debug</div>
+      <div class="sheet s-wire">
+        <div class="wire-orb" aria-hidden="true"></div>
+        <div class="wire-type">N1</div>
+        <svg class="wire-cross" width="12" height="12" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+          <line x1="15" y1="0" x2="15" y2="30" stroke="#000000" stroke-width="2"/>
+          <line x1="0" y1="15" x2="30" y2="15" stroke="#000000" stroke-width="2"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- 9. Motion: measured entrance choreography (clip-mask stagger + spring orb + 350ms neighbor fade) -->
+<template id="motion" data-name="Motion · staggered clip-mask reveal and spring orb entrance" data-w="560">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; position: relative; }
+    .rail { display: flex; gap: 16px; overflow: hidden; }
+    .sheet { position: relative; flex: none; width: 394px; height: 236px; background: var(--taste-surface); overflow: hidden; padding: 26px; box-sizing: border-box;
+             display: flex; align-items: center; transform: scale(.92); opacity: 0;
+             transition: transform 420ms var(--taste-ease), opacity 280ms ease-out; }
+    .orb { position: absolute; right: 0; top: 0; height: 100%; aspect-ratio: 1 / 1; border-radius: 9999px; background: var(--taste-accent);
+           transform: scale(0); transition: transform 480ms cubic-bezier(.16, 1.08, .3, 1) 360ms; }
+    .lines { position: relative; z-index: 1; display: grid; gap: 4px; }
+    .clip { display: block; overflow: hidden; }
+    .clip.off { margin-left: 32px; }
+    .clip span { display: inline-block; font-size: 32px; line-height: 1.15; font-weight: 450; color: var(--taste-ink);
+                 transform: translateY(44px); transition: transform 420ms cubic-bezier(.18, 1.05, .32, 1); }
+    .clip:nth-child(1) span { transition-delay: 160ms; }
+    .clip:nth-child(2) span { transition-delay: 260ms; }
+    .clip:nth-child(3) span { transition-delay: 360ms; }
+
+    .neighbor { position: relative; flex: none; width: 94px; height: 236px; background: var(--taste-surface); overflow: hidden; display: flex; align-items: center; padding-left: 16px; box-sizing: border-box;
+                opacity: 0; transition: opacity 350ms ease-in-out 720ms; }
+    .neighbor svg { flex: none; height: 158px; width: auto; }
+
+    .on .sheet { transform: scale(1); opacity: 1; }
+    .on .orb { transform: scale(1); }
+    .on .clip span { transform: translateY(0); }
+    .on .neighbor { opacity: 1; }
+
+    .bar { margin-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .phase { font-family: var(--taste-mono); font-size: 11.5px; color: var(--taste-ink-soft); }
+    .pause { font: 500 12px/1 var(--taste-mono); color: var(--taste-ink); background: var(--taste-surface); border: 1px solid var(--taste-line); padding: 6px 12px; cursor: pointer;
+             transition: background-color 180ms ease-in-out; }
+    .pause:hover { background: var(--taste-accent); border-color: var(--taste-ink); }
+    .pause:focus-visible { outline: 2px solid var(--taste-line); outline-offset: 2px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sheet, .orb, .clip span, .neighbor, .pause { transition: none !important; }
+      .sheet { transform: scale(1); opacity: 1; }
+      .orb { transform: scale(1); }
+      .clip span { transform: translateY(0); }
+      .neighbor { opacity: 1; }
+    }
+  </style>
+  <div class="wrap">
+    <div class="rail on" id="stage">
+      <div class="sheet">
+        <div class="orb" aria-hidden="true"></div>
+        <div class="lines">
+          <span class="clip"><span>Nordic craft</span></span>
+          <span class="clip off"><span>in flat planes</span></span>
+          <span class="clip"><span>and spring time</span></span>
+        </div>
+      </div>
+      <div class="neighbor" aria-hidden="true">
+        <svg viewBox="0 0 140 220" fill="none">
+          <path d="M0 0H34V94L106 0H140L70 92L140 220H104L48 120L34 138V220H0V0Z" fill="#000000"/>
+        </svg>
+      </div>
+    </div>
+    <div class="bar">
+      <span class="phase">Sheet entrance · loop</span>
+      <button class="pause" type="button">Pause</button>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('motion', (root) => {
+    const stage = root.querySelector('#stage')
+    const btn = root.querySelector('.pause')
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      stage.classList.add('on')
+      btn.hidden = true
+      return
+    }
+    let on = true
+    let paused = false
+    const id = setInterval(() => {
+      if (paused) return
+      on = !on
+      stage.classList.toggle('on', on)
+    }, 2400)
+    const onClick = () => {
+      paused = !paused
+      btn.textContent = paused ? 'Play' : 'Pause'
+      if (!paused && !on) { on = true; stage.classList.add('on') }
+    }
+    btn.addEventListener('click', onClick)
+    return () => { clearInterval(id); btn.removeEventListener('click', onClick) }
+  })
+</script>
+
+<!-- 10. Application: build release & latency inspector built strictly in Rauno's taste -->
+<template id="application" data-name="Application · build release inspector in this taste" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 26px 28px 28px; }
+    .chrome { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 12px; }
+    .ext-label { font-size: 14px; line-height: 18px; font-weight: 450; color: var(--taste-ink-soft); }
+
+    /* Architectural minimap scrubber on the #ededed gallery wall, clear of the sheet orb */
+    .ticks { position: relative; display: flex; gap: 9px; align-items: flex-end; }
+    .t { width: 1px; height: 14px; background: var(--taste-line); transition: opacity 150ms ease-in-out; }
+    .t.hide { opacity: 0; }
+    .tbox { position: absolute; top: 0; left: 0; width: 20px; height: 14px; box-sizing: border-box; background: var(--taste-accent); border: 1px solid var(--taste-accent);
+            transition: transform 220ms var(--taste-ease), background-color 200ms ease-in-out, border-color 200ms ease-in-out; }
+    .wrap[data-channel="canary"] .tbox { background: var(--taste-accent-alt); border-color: var(--taste-accent-alt); }
+
+    .sheet { position: relative; background: var(--taste-surface); padding: 28px; overflow: hidden; }
+    .orb { position: absolute; right: -44px; top: -32px; width: 216px; height: 216px; border-radius: 9999px; background: var(--taste-accent); pointer-events: none;
+           transition: background-color 200ms ease-in-out; }
+    .wrap[data-channel="canary"] .orb { background: var(--taste-accent-alt); }
+    .cross { position: absolute; right: 58px; top: 68px; mix-blend-mode: difference; pointer-events: none; }
+
+    .head { position: relative; z-index: 1; }
+    .title { margin: 0; font-size: 38px; line-height: 1.1; font-weight: 450; letter-spacing: 0; color: var(--taste-ink); }
+    .title .off { display: block; margin-left: 32px; }
+
+    .tabs { position: relative; z-index: 1; margin-top: 22px; display: flex; gap: 8px; }
+    .tab { border: 1px solid var(--taste-line); background: var(--taste-surface); color: var(--taste-ink); font: 500 12px/1 var(--taste-mono); padding: 7px 12px; cursor: pointer;
+           transition: background-color 200ms ease-in-out, border-color 200ms ease-in-out, color 200ms ease-in-out; }
+    .tab:hover { border-color: var(--taste-ink); }
+    .tab[aria-selected="true"] { background: var(--taste-accent); border-color: var(--taste-accent); }
+    .wrap[data-channel="canary"] .tab[aria-selected="true"] { background: var(--taste-accent-alt); border-color: var(--taste-accent-alt); color: #ffffff; }
+    .tab:focus-visible { outline: 4px solid var(--taste-line); outline-offset: 2px; }
+
+    .rows { position: relative; z-index: 1; margin-top: 24px; border-top: 1px solid var(--taste-line); }
+    .row { display: grid; grid-template-columns: 140px 1fr auto; align-items: baseline; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgba(0, 0, 0, .12); }
+    .k { font-size: 14px; font-weight: 450; color: var(--taste-ink-soft); }
+    .v { font-family: var(--taste-mono); font-size: 13px; color: var(--taste-ink); }
+    .delta { font-family: var(--taste-mono); font-size: 12px; color: var(--taste-ink-soft); }
+
+    .foot { position: relative; z-index: 1; margin-top: 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .sha { font-family: var(--taste-mono); font-size: 12.5px; color: var(--taste-ink-soft); }
+    .copy-sha { border: 0; background: transparent; padding: 4px 6px; border-radius: 12px; cursor: copy; font: 450 20px/26px var(--taste-sans); color: var(--taste-ink); overflow: hidden; }
+    .copy-sha:focus-visible { outline: 4px solid var(--taste-line); outline-offset: 4px; }
+    .sha-slot { display: grid; height: 26px; overflow: hidden; }
+    .sha-slot span { grid-area: 1 / 1; transition: transform 280ms var(--taste-ease); }
+    .sha-slot .s2 { transform: translateY(28px); }
+    .copy-sha[data-done="true"] .s1 { transform: translateY(-28px); }
+    .copy-sha[data-done="true"] .s2 { transform: translateY(0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orb, .tab, .t, .tbox, .sha-slot span { transition: none; }
+    }
+  </style>
+  <div class="wrap" id="panel" data-channel="stable">
+    <div class="chrome">
+      <div class="ext-label">Build Telemetry · 03</div>
+      <div class="ticks" aria-hidden="true">
+        <div class="tbox" id="app-tbox"></div>
+        <div class="t hide"></div><div class="t hide"></div><div class="t hide"></div>
+        <div class="t"></div><div class="t"></div><div class="t"></div><div class="t"></div><div class="t"></div>
+      </div>
+    </div>
+    <div class="sheet">
+      <div class="orb" aria-hidden="true"></div>
+      <svg class="cross" width="16" height="16" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+        <line x1="15" y1="0" x2="15" y2="30" stroke="#ffffff" stroke-width="1.8"/>
+        <line x1="0" y1="15" x2="30" y2="15" stroke="#ffffff" stroke-width="1.8"/>
+      </svg>
+      <div class="head">
+        <h2 class="title">Release 4.12<span class="off">zero-jitter rail</span></h2>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Release channel">
+        <button class="tab" type="button" role="tab" data-ch="stable" data-pos="0" aria-selected="true">4.12 stable</button>
+        <button class="tab" type="button" role="tab" data-ch="canary" data-pos="40" aria-selected="false">4.13 canary</button>
+      </div>
+      <div class="rows">
+        <div class="row"><span class="k">Frame budget</span><span class="v" id="m-frame">6.4 ms · 120 Hz</span><span class="delta">-1.9 ms</span></div>
+        <div class="row"><span class="k">Spring settle</span><span class="v" id="m-spring">320 / 60 / 0.2</span><span class="delta">0 overshoot</span></div>
+        <div class="row"><span class="k">Payload gzip</span><span class="v" id="m-size">18.4 kB</span><span class="delta">-2.1 kB</span></div>
+      </div>
+      <div class="foot">
+        <span class="sha" id="m-sha">commit 9a4f1c2 · edge-eu-north</span>
+        <button class="copy-sha" type="button" data-done="false" aria-label="Copy build digest">
+          <span class="sha-slot" aria-hidden="true"><span class="s1">Copy digest</span><span class="s2">Copied</span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+  taste.setup('application', (root) => {
+    const panel = root.querySelector('#panel')
+    const tabs = [...root.querySelectorAll('.tab')]
+    const tbox = root.querySelector('#app-tbox')
+    const ticks = [...root.querySelectorAll('.t')]
+    const mFrame = root.querySelector('#m-frame')
+    const mSpring = root.querySelector('#m-spring')
+    const mSize = root.querySelector('#m-size')
+    const mSha = root.querySelector('#m-sha')
+    const copyBtn = root.querySelector('.copy-sha')
+    const data = {
+      stable: { frame: '6.4 ms · 120 Hz', spring: '320 / 60 / 0.2', size: '18.4 kB', sha: 'commit 9a4f1c2 · edge-eu-north' },
+      canary: { frame: '5.1 ms · 120 Hz', spring: '500 / 50 / 0.2', size: '17.2 kB', sha: 'commit d8e3b04 · edge-eu-north' },
+    }
+    const select = (btn) => {
+      const ch = btn.dataset.ch
+      const pos = +btn.dataset.pos
+      panel.dataset.channel = ch
+      tbox.style.transform = `translateX(${pos}px)`
+      ticks.forEach((t, i) => t.classList.toggle('hide', i * 10 >= pos - 2 && i * 10 <= pos + 21))
+      tabs.forEach((b) => b.setAttribute('aria-selected', String(b === btn)))
+      mFrame.textContent = data[ch].frame
+      mSpring.textContent = data[ch].spring
+      mSize.textContent = data[ch].size
+      mSha.textContent = data[ch].sha
+    }
+    let timer = null
+    const onCopy = () => {
+      clearTimeout(timer)
+      const next = copyBtn.dataset.done !== 'true'
+      copyBtn.dataset.done = String(next)
+      if (next) timer = setTimeout(() => { copyBtn.dataset.done = 'false' }, 1400)
+    }
+    const onTab = (e) => select(e.currentTarget)
+    tabs.forEach((b) => b.addEventListener('click', onTab))
+    copyBtn.addEventListener('click', onCopy)
+    return () => {
+      clearTimeout(timer)
+      tabs.forEach((b) => b.removeEventListener('click', onTab))
+      copyBtn.removeEventListener('click', onCopy)
+    }
+  })
+</script>
+</body>
+</html>
