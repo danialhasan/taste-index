@@ -1683,7 +1683,7 @@ manifest.forEach((item, idx) => {
   mkdirSync(distSlugDir, { recursive: true })
   let distCanvasHtml = makeAsyncGoogleFonts(pub.cleanedHtml).replace(
     /<script\s+src="canvas\.js"\s*><\/script>/i,
-    `<script src="/canvas.js?v=${sharedCanvasHash}" defer></script>`
+    `<script src="/canvas.js?v=${sharedCanvasHash}"></script>`
   )
   if (CF_BEACON_TAG) {
     distCanvasHtml = distCanvasHtml.replace(/<\/body>/i, `${CF_BEACON_TAG}\n</body>`)
