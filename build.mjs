@@ -6,6 +6,10 @@ import { fileURLToPath } from 'node:url'
 const ROOT = dirname(fileURLToPath(import.meta.url))
 const DIST = join(ROOT, 'dist')
 const DARK_SLUGS = new Set(['linear', 'modal', 'zed', 'paco', 'teenage-engineering'])
+const CF_WEB_ANALYTICS_TOKEN = (process.env.CF_WEB_ANALYTICS_TOKEN || '').replace(/[^a-z0-9]/gi, '')
+const CF_BEACON_TAG = CF_WEB_ANALYTICS_TOKEN
+  ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: CF_WEB_ANALYTICS_TOKEN })}'></script>`
+  : ''
 
 const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.json'), 'utf8'))
 
@@ -989,6 +993,16 @@ function renderIndexHtml(catalog, isPublicDist) {
 <script>
 const CATALOG = ${safeJson};
 const PROMPT_PREFIX = ${JSON.stringify('taste/')};
+const TRACK_EVENTS = ${isPublicDist ? 'true' : 'false'};
+function trackEvent(event, slug) {
+  if (!TRACK_EVENTS) return;
+  if (!/^https?:$/.test(location.protocol) || location.hostname === "127.0.0.1" || location.hostname === "localhost") return;
+  try {
+    const u = "/_ping?e=" + encodeURIComponent(event) + (slug ? "&s=" + encodeURIComponent(slug) : "");
+    if (navigator.sendBeacon) navigator.sendBeacon(u);
+    else fetch(u, { method: "POST", keepalive: true }).catch(() => {});
+  } catch {}
+}
 const BUCKETS = [
   "Research Labs & Scientific Editorial",
   "Precision Hardware & Industrial Design",
@@ -1329,6 +1343,7 @@ const backdrop = document.getElementById("drawer-backdrop");
 function openDrawer(slug, pieceId) {
   const brand = CATALOG.find((b) => b.slug === slug);
   if (!brand) return;
+  trackEvent("canvas", slug);
   state.selectedSlug = slug;
   const preferred = brand.pieces.find((p) => p.id === pieceId)
     || brand.pieces.find((p) => p.id === "signature")
@@ -1392,8 +1407,8 @@ function openDrawer(slug, pieceId) {
       '</div>' +
     '</div>';
 
-  body.querySelector("#copy-prompt-btn").addEventListener("click", (e) => copyText(promptStr, e.currentTarget));
-  body.querySelector("#copy-css-btn").addEventListener("click", (e) => copyText(rootCss, e.currentTarget));
+  body.querySelector("#copy-prompt-btn").addEventListener("click", (e) => { trackEvent("copy_prompt", brand.slug); copyText(promptStr, e.currentTarget); });
+  body.querySelector("#copy-css-btn").addEventListener("click", (e) => { trackEvent("copy_css", brand.slug); copyText(rootCss, e.currentTarget); });
 
   drawer.classList.add("open");
   backdrop.classList.add("open");
@@ -1457,6 +1472,7 @@ document.addEventListener("keydown", (e) => {
 
 render();
 </script>
+${isPublicDist ? CF_BEACON_TAG : ''}
 </body>
 </html>
 `
@@ -1480,7 +1496,10 @@ manifest.forEach((item, idx) => {
 
   const distSlugDir = join(DIST, slug)
   mkdirSync(distSlugDir, { recursive: true })
-  writeFileSync(join(distSlugDir, 'index.html'), pub.cleanedHtml)
+  const distCanvasHtml = CF_BEACON_TAG
+    ? pub.cleanedHtml.replace(/<\/body>/i, `${CF_BEACON_TAG}\n</body>`)
+    : pub.cleanedHtml
+  writeFileSync(join(distSlugDir, 'index.html'), distCanvasHtml)
   cpSync(join(ROOT, slug, 'canvas.js'), join(distSlugDir, 'canvas.js'))
 })
 
