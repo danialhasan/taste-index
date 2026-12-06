@@ -210,6 +210,7 @@ function renderIndexHtml(catalog, isPublicDist) {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    white-space: nowrap;
     transition: background-color 140ms var(--ease), color 140ms var(--ease);
   }
   .seg-btn:hover { color: var(--ink); }
@@ -561,10 +562,10 @@ function renderIndexHtml(catalog, isPublicDist) {
   }
   .compare-controls {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
     gap: 16px;
-    padding: 16px 18px;
+    padding: 14px 18px;
     background: var(--bg-elev);
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -574,22 +575,55 @@ function renderIndexHtml(catalog, isPublicDist) {
     display: flex;
     align-items: center;
     gap: 10px;
+    min-width: 0;
   }
   .select-group label {
     font: 500 11px/1 var(--mono);
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--ink-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .select-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
   }
   .brand-select {
-    flex: 1;
-    height: 36px;
-    padding: 0 10px;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 32px;
+    padding: 0 30px 0 11px;
     border-radius: 7px;
     border: 1px solid var(--line);
     background: var(--bg);
     color: var(--ink);
-    font: 500 13px/1 var(--sans);
+    font: 500 12.5px/30px var(--sans);
+    cursor: pointer;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+  }
+  .brand-select:hover {
+    border-color: var(--line-strong);
+    background: var(--bg-hover);
+  }
+  .select-chevron {
+    position: absolute;
+    right: 10px;
+    width: 12px;
+    height: 12px;
+    color: var(--ink-muted);
+    pointer-events: none;
+    transition: color 140ms var(--ease);
+  }
+  .select-wrap:hover .select-chevron {
+    color: var(--ink);
   }
   .compare-grid {
     display: grid;
@@ -1242,10 +1276,11 @@ function renderCompare(stage) {
     ["application", "Application"],
     ["canvas", "Full Canvas"]
   ];
+  const chevronSvg = '<svg class="select-chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   controls.innerHTML =
-    '<div class="select-group"><label for="sel-a">System A</label><select class="brand-select" id="sel-a">' + optsHtml(brandA.slug) + '</select></div>' +
+    '<div class="select-group"><label for="sel-a">System A</label><div class="select-wrap"><select class="brand-select" id="sel-a">' + optsHtml(brandA.slug) + '</select>' + chevronSvg + '</div></div>' +
     '<div class="segmented" id="lens-bar">' + lenses.map(([v, l]) => '<button class="seg-btn' + (state.compareLens === v ? ' active' : '') + '" data-lens="' + v + '" type="button">' + l + '</button>').join("") + '</div>' +
-    '<div class="select-group"><label for="sel-b">System B</label><select class="brand-select" id="sel-b">' + optsHtml(brandB.slug) + '</select></div>';
+    '<div class="select-group"><label for="sel-b">System B</label><div class="select-wrap"><select class="brand-select" id="sel-b">' + optsHtml(brandB.slug) + '</select>' + chevronSvg + '</div></div>';
   wrap.appendChild(controls);
 
   controls.querySelector("#sel-a").addEventListener("change", (e) => { state.compareA = e.target.value; renderCompare(stage); });
