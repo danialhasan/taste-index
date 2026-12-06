@@ -54,7 +54,10 @@ body{background:var(--canvas,#efefed);color:var(--canvas-ink,#6b6b68);font:13px/
     style.textContent = CSS
     document.head.append(style)
     const solo = new URLSearchParams(location.search).get('solo')
-    if (solo != null) return renderSolo(templates.find((t) => t.id === solo))
+    if (solo != null) {
+      window.taste.setSolo = (id) => applySolo(templates, String(id))
+      return applySolo(templates, solo)
+    }
     start(templates)
   })
 
@@ -74,21 +77,46 @@ body{background:var(--canvas,#efefed);color:var(--canvas-ink,#6b6b68);font:13px/
     }
   }
 
-  function renderSolo(tpl) {
+  let soloState = null
+  function applySolo(templates, id) {
+    const tpl = templates.find((t) => t.id === id)
+    if (soloState) {
+      try { if (soloState.cleanup) soloState.cleanup() } catch {}
+      try { if (soloState.ro) soloState.ro.disconnect() } catch {}
+      if (soloState.frame) soloState.frame.remove()
+      soloState = null
+    }
     if (!tpl) {
       document.body.textContent = 'No item with that id.'
-      return
+      return null
     }
     document.documentElement.style.overflow = 'auto'
     document.body.style.cssText = 'overflow:auto;background:transparent'
+    const w = num(tpl.dataset.w, 640)
     const frame = document.createElement('div')
     frame.className = 'tc-frame'
-    frame.style.cssText = `display:flex;flex-direction:column;width:${num(tpl.dataset.w, 640)}px;${tpl.dataset.h ? `height:${num(tpl.dataset.h)}px;` : ''}box-shadow:none`
+    frame.style.cssText = `display:flex;flex-direction:column;width:${w}px;${tpl.dataset.h ? `height:${num(tpl.dataset.h)}px;` : ''}box-shadow:none`
     const host = document.createElement('div')
     host.className = 'tc-preview'
     frame.append(host)
     document.body.append(frame)
-    mount(host, tpl)
+    const cleanup = mount(host, tpl)
+    const notifyHeight = () => {
+      const h = Math.ceil(frame.getBoundingClientRect().height)
+      if (h > 40 && window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'taste:solo-height', id: tpl.id, w, h }, '*')
+      }
+    }
+    let ro = null
+    if (typeof ResizeObserver === 'function') {
+      ro = new ResizeObserver(notifyHeight)
+      ro.observe(frame)
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(notifyHeight)
+    requestAnimationFrame(notifyHeight)
+    const h = Math.ceil(frame.getBoundingClientRect().height)
+    soloState = { id: tpl.id, frame, cleanup, ro }
+    return { id: tpl.id, w, h }
   }
 
   function start(templates) {

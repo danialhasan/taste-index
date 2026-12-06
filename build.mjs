@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, existsSync, readdirSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -10,6 +11,42 @@ const CF_WEB_ANALYTICS_TOKEN = (process.env.CF_WEB_ANALYTICS_TOKEN || '').replac
 const CF_BEACON_TAG = CF_WEB_ANALYTICS_TOKEN
   ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='${JSON.stringify({ token: CF_WEB_ANALYTICS_TOKEN })}'></script>`
   : ''
+
+function shortHash(buf) {
+  return createHash('sha256').update(buf).digest('hex').slice(0, 8)
+}
+
+function webpSize(buf) {
+  if (buf.length < 30 || buf.toString('ascii', 0, 4) !== 'RIFF' || buf.toString('ascii', 8, 12) !== 'WEBP') {
+    return { w: 960, h: 600 }
+  }
+  const chunk = buf.toString('ascii', 12, 16)
+  if (chunk === 'VP8X' && buf.length >= 30) {
+    const w = 1 + (buf[24] | (buf[25] << 8) | (buf[26] << 16))
+    const h = 1 + (buf[27] | (buf[28] << 8) | (buf[29] << 16))
+    return { w, h }
+  }
+  if (chunk === 'VP8 ' && buf.length >= 30) {
+    const w = buf.readUInt16LE(26) & 0x3fff
+    const h = buf.readUInt16LE(28) & 0x3fff
+    return { w, h }
+  }
+  if (chunk === 'VP8L' && buf.length >= 25) {
+    const bits = buf.readUInt32LE(21)
+    const w = (bits & 0x3fff) + 1
+    const h = ((bits >> 14) & 0x3fff) + 1
+    return { w, h }
+  }
+  return { w: 960, h: 600 }
+}
+
+function makeAsyncGoogleFonts(html) {
+  return html.replace(
+    /<link\s+rel="stylesheet"\s+href="(https:\/\/fonts\.googleapis\.com\/css2[^"]+)"\s*\/?>/gi,
+    (_m, href) =>
+      `<link rel="preload" as="style" href="${href}"><link rel="stylesheet" href="${href}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="${href}"></noscript>`
+  )
+}
 
 const manifest = JSON.parse(readFileSync(join(ROOT, 'manifest.json'), 'utf8'))
 
@@ -72,11 +109,18 @@ function parseCanvas(slug, item, idx, stripSource) {
   const ink = varMap['--taste-ink'] || (DARK_SLUGS.has(slug) ? '#ededed' : '#111111')
   const accent = varMap['--taste-accent'] || hexes[hexes.length - 1] || ink
 
+  const thumbBuf = readFileSync(join(ROOT, '_thumbs', `${slug}.webp`))
+  const thumbDim = webpSize(thumbBuf)
+  const thumbV = shortHash(thumbBuf)
+
   return {
     cleanedHtml: html,
     meta: {
       index: String(idx + 1).padStart(2, '0'),
       slug,
+      thumb_v: thumbV,
+      thumb_w: thumbDim.w,
+      thumb_h: thumbDim.h,
       name: item.name,
       bucket: item.bucket,
       polarity: DARK_SLUGS.has(slug) ? 'dark' : 'light',
@@ -113,7 +157,9 @@ function renderIndexHtml(catalog, isPublicDist) {
 <meta name="description" content="Interactive index exploring 15 extracted brand design systems with live HTML/CSS specimens, measured rules, :root tokens, and side-by-side comparison.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap"></noscript>
 <style>
   :root {
     --bg: #f6f5f2;
@@ -126,7 +172,7 @@ function renderIndexHtml(catalog, isPublicDist) {
     --line: rgba(21, 21, 19, 0.10);
     --line-strong: rgba(21, 21, 19, 0.22);
     --badge-bg: rgba(21, 21, 19, 0.06);
-    --backdrop: rgba(246, 245, 242, 0.88);
+    --backdrop: rgba(246, 245, 242, 0.96);
     --shadow-lg: 0 24px 60px rgba(15, 15, 13, 0.14);
     --serif: "Instrument Serif", Georgia, serif;
     --sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -144,7 +190,7 @@ function renderIndexHtml(catalog, isPublicDist) {
     --line: rgba(255, 255, 255, 0.09);
     --line-strong: rgba(255, 255, 255, 0.20);
     --badge-bg: rgba(255, 255, 255, 0.07);
-    --backdrop: rgba(15, 15, 14, 0.88);
+    --backdrop: rgba(15, 15, 14, 0.96);
     --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
   }
 
@@ -170,9 +216,8 @@ function renderIndexHtml(catalog, isPublicDist) {
     padding: 0 28px;
     height: 54px;
     background: var(--backdrop);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--line);
+    contain: layout style;
   }
   .brand-mark {
     display: flex;
@@ -515,6 +560,8 @@ function renderIndexHtml(catalog, isPublicDist) {
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 390px;
     transition: border-color 160ms var(--ease), transform 160ms var(--ease), box-shadow 160ms var(--ease);
   }
   .g-card:hover {
@@ -678,6 +725,7 @@ function renderIndexHtml(catalog, isPublicDist) {
     z-index: 40;
     opacity: 0;
     pointer-events: none;
+    will-change: opacity;
     transition: opacity 200ms var(--ease);
   }
   .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
@@ -694,6 +742,7 @@ function renderIndexHtml(catalog, isPublicDist) {
     z-index: 50;
     display: flex;
     flex-direction: column;
+    will-change: transform;
     transform: translateX(100%);
     transition: transform 240ms var(--ease);
   }
@@ -993,7 +1042,25 @@ function renderIndexHtml(catalog, isPublicDist) {
 <script>
 const CATALOG = ${safeJson};
 const PROMPT_PREFIX = ${JSON.stringify('taste/')};
-const TRACK_EVENTS = ${isPublicDist ? 'true' : 'false'};
+const IS_PUBLIC = ${isPublicDist ? 'true' : 'false'};
+const TRACK_EVENTS = IS_PUBLIC;
+function canvasUrl(slug, pieceId) {
+  const base = IS_PUBLIC ? (slug + "/") : (slug + "/index.html");
+  return pieceId ? (base + "?solo=" + encodeURIComponent(pieceId)) : base;
+}
+function thumbUrl(b) {
+  return "_thumbs/" + b.slug + ".webp" + (IS_PUBLIC && b.thumb_v ? ("?v=" + b.thumb_v) : "");
+}
+const prefetchedSlugs = new Set();
+function prefetchCanvas(slug) {
+  if (!IS_PUBLIC || !slug || prefetchedSlugs.has(slug)) return;
+  prefetchedSlugs.add(slug);
+  const link = document.createElement("link");
+  link.rel = "prefetch";
+  link.as = "document";
+  link.href = canvasUrl(slug, "signature");
+  document.head.appendChild(link);
+}
 function trackEvent(event, slug) {
   if (!TRACK_EVENTS) return;
   if (!/^https?:$/.test(location.protocol) || location.hostname === "127.0.0.1" || location.hostname === "localhost") return;
@@ -1081,43 +1148,75 @@ function findPieceByLens(brand, lens) {
   return byKind || brand.pieces[0];
 }
 
+function applyScaledSize(scaler, iframe, naturalW, h, maxW) {
+  const availW = Math.max(280, Math.min(maxW || 740, 960));
+  const scale = Math.min(1, availW / naturalW);
+  scaler.dataset.scale = String(scale);
+  scaler.dataset.naturalW = String(naturalW);
+  scaler.style.width = Math.round(naturalW * scale) + "px";
+  scaler.style.height = Math.round(h * scale) + "px";
+  iframe.style.width = naturalW + "px";
+  iframe.style.height = h + "px";
+  iframe.style.transform = "scale(" + scale + ")";
+}
+
+window.addEventListener("message", (e) => {
+  const d = e.data;
+  if (!d || d.type !== "taste:solo-height" || !d.h || d.h <= 40) return;
+  const frames = document.querySelectorAll("iframe.solo-frame");
+  for (const iframe of frames) {
+    if (iframe.contentWindow === e.source) {
+      const scaler = iframe.parentElement;
+      if (!scaler) break;
+      const scale = Number(scaler.dataset.scale) || 1;
+      iframe.style.height = d.h + "px";
+      scaler.style.height = Math.round(d.h * scale) + "px";
+      break;
+    }
+  }
+});
+
 function mountScaledIframe(container, slug, piece, maxW, fallbackH = 440) {
-  container.innerHTML = "";
   const naturalW = piece ? piece.w : 960;
   const availW = Math.max(280, Math.min(maxW || container.clientWidth - 40 || 740, 960));
-  const scale = Math.min(1, availW / naturalW);
   const initialH = piece && piece.h ? piece.h : fallbackH;
 
+  // Fast path: reuse already-loaded solo iframe for the same brand (<2ms, 0 network requests)
+  const existing = container.querySelector("iframe.solo-frame");
+  if (piece && existing && existing.dataset.slug === slug && existing.dataset.mode === "solo") {
+    try {
+      const api = existing.contentWindow && existing.contentWindow.taste;
+      if (api && typeof api.setSolo === "function") {
+        const res = api.setSolo(piece.id);
+        const h = (res && res.h > 40) ? res.h : initialH;
+        applyScaledSize(existing.parentElement, existing, naturalW, h, availW);
+        existing.title = slug + " · " + piece.name;
+        return;
+      }
+    } catch {}
+  }
+
+  container.innerHTML = "";
   const scaler = document.createElement("div");
   scaler.className = "iframe-scaler";
-  scaler.style.width = Math.round(naturalW * scale) + "px";
-  scaler.style.height = Math.round(initialH * scale) + "px";
 
   const iframe = document.createElement("iframe");
   iframe.className = "solo-frame";
-  iframe.src = piece ? (slug + "/index.html?solo=" + encodeURIComponent(piece.id)) : (slug + "/index.html");
+  iframe.dataset.slug = slug;
+  iframe.dataset.mode = piece ? "solo" : "canvas";
+  iframe.src = canvasUrl(slug, piece ? piece.id : null);
   iframe.title = slug + (piece ? " · " + piece.name : " · full canvas");
-  iframe.style.width = naturalW + "px";
-  iframe.style.height = initialH + "px";
-  iframe.style.transform = "scale(" + scale + ")";
+  applyScaledSize(scaler, iframe, naturalW, initialH, availW);
 
   iframe.addEventListener("load", () => {
     if (!piece) return;
-    const fit = () => {
-      try {
-        const doc = iframe.contentDocument;
-        const frame = doc && doc.querySelector(".tc-frame");
-        if (!frame) return;
-        const h = Math.ceil(frame.getBoundingClientRect().height);
-        if (h > 40) {
-          iframe.style.height = h + "px";
-          scaler.style.height = Math.round(h * scale) + "px";
-        }
-      } catch {}
-    };
-    fit();
-    setTimeout(fit, 350);
-    setTimeout(fit, 1000);
+    try {
+      const doc = iframe.contentDocument;
+      const frame = doc && doc.querySelector(".tc-frame");
+      if (!frame) return;
+      const h = Math.ceil(frame.getBoundingClientRect().height);
+      if (h > 40) applyScaledSize(scaler, iframe, naturalW, h, availW);
+    } catch {}
   });
 
   scaler.appendChild(iframe);
@@ -1173,17 +1272,64 @@ searchEl.addEventListener("input", (e) => {
   render();
 });
 
-// RENDER DISPATCH
+// RENDER DISPATCH (cached per view so switching Index <-> Gallery is <1ms with zero image teardown)
+const viewEls = { index: null, gallery: null, compare: null, empty: null };
+const viewKeys = { index: null, gallery: null, compare: null };
+
+function filterKey() {
+  return state.bucket + "|" + state.polarity + "|" + state.query;
+}
+
+function syncSelectedRows() {
+  if (!viewEls.index) return;
+  viewEls.index.querySelectorAll(".index-row").forEach((tr) => {
+    tr.classList.toggle("selected", tr.dataset.slug === state.selectedSlug);
+  });
+}
+
+function showOnlyView(stage, activeKey) {
+  for (const [k, el] of Object.entries(viewEls)) {
+    if (el) el.hidden = (k !== activeKey);
+  }
+}
+
 function render() {
   const stage = document.getElementById("stage");
-  if (state.view === "compare") return renderCompare(stage);
+  if (state.view === "compare") {
+    const cKey = state.compareA + "|" + state.compareB + "|" + state.compareLens;
+    if (viewEls.compare && viewKeys.compare === cKey) {
+      return showOnlyView(stage, "compare");
+    }
+    renderCompare(stage);
+    viewKeys.compare = cKey;
+    return showOnlyView(stage, "compare");
+  }
   const items = getFiltered();
   if (!items.length) {
-    stage.innerHTML = '<div class="empty">No extracted tastes match that filter.</div>';
-    return;
+    if (!viewEls.empty) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "No extracted tastes match that filter.";
+      stage.appendChild(empty);
+      viewEls.empty = empty;
+    }
+    return showOnlyView(stage, "empty");
   }
-  if (state.view === "gallery") return renderGallery(stage, items);
-  return renderIndex(stage, items);
+  const fKey = filterKey();
+  if (state.view === "gallery") {
+    if (!viewEls.gallery || viewKeys.gallery !== fKey) {
+      renderGallery(stage, items);
+      viewKeys.gallery = fKey;
+    }
+    return showOnlyView(stage, "gallery");
+  }
+  if (!viewEls.index || viewKeys.index !== fKey) {
+    renderIndex(stage, items);
+    viewKeys.index = fKey;
+  } else {
+    syncSelectedRows();
+  }
+  return showOnlyView(stage, "index");
 }
 
 function renderIndex(stage, items) {
@@ -1192,31 +1338,37 @@ function renderIndex(stage, items) {
   table.innerHTML = '<thead><tr><th>#</th><th>Signature</th><th>Brand &amp; Feels</th><th class="palette-col">Palette</th><th class="fonts-col">Typography</th><th class="bucket-col">Domain</th><th class="actions-col">Explore</th></tr></thead><tbody></tbody>';
   const tbody = table.querySelector("tbody");
 
-  for (const b of items) {
+  items.forEach((b, idx) => {
     const tr = document.createElement("tr");
+    tr.dataset.slug = b.slug;
     tr.className = "index-row" + (state.selectedSlug === b.slug ? " selected" : "");
     const hexes = b.palette_hexes.slice(0, 6);
     const bar = hexes.map((h) => '<span style="background:' + h + '" title="' + h + '"></span>').join("");
     const miniHex = hexes.slice(0, 3).map((h) => '<span>' + h + '</span>').join("");
+    const imgAttrs = idx < 5
+      ? 'width="' + b.thumb_w + '" height="' + b.thumb_h + '" decoding="async" fetchpriority="high"'
+      : 'width="' + b.thumb_w + '" height="' + b.thumb_h + '" loading="lazy" decoding="async"';
     tr.innerHTML =
       '<td class="col-idx">' + b.index + '</td>' +
-      '<td class="col-thumb"><div class="mini-thumb"><img src="_thumbs/' + b.slug + '.png" alt="' + b.name + '" loading="lazy"></div></td>' +
+      '<td class="col-thumb"><div class="mini-thumb"><img src="' + thumbUrl(b) + '" alt="' + b.name + '" ' + imgAttrs + '></div></td>' +
       '<td><div class="brand-cell-title"><span class="pol-dot ' + b.polarity + '" title="' + b.polarity + ' ground"></span>' + b.name + '</div><div class="brand-cell-feels">' + b.feels + '</div></td>' +
       '<td class="palette-col"><div class="swatch-bar">' + bar + '</div><div class="hex-mini">' + miniHex + '</div></td>' +
       '<td class="fonts-col">' + b.fonts + '</td>' +
       '<td class="bucket-col"><span class="bucket-chip">' + SHORT_BUCKET[b.bucket] + '</span><span class="piece-count">' + b.piece_count + ' pieces · ' + b.polarity + '</span></td>' +
       '<td class="actions-col">' +
         '<button class="row-btn primary inspect-btn" type="button">Inspect</button>' +
-        '<a class="row-btn" href="' + b.slug + '/index.html" target="_blank" rel="noopener">Canvas ↗</a>' +
+        '<a class="row-btn" href="' + canvasUrl(b.slug) + '" target="_blank" rel="noopener">Canvas ↗</a>' +
       '</td>';
 
+    tr.addEventListener("pointerenter", () => prefetchCanvas(b.slug), { passive: true });
     tr.addEventListener("click", (e) => {
       if (e.target.closest("a")) return;
       openDrawer(b.slug);
     });
     tbody.appendChild(tr);
-  }
-  stage.innerHTML = "";
+  });
+  if (viewEls.index) viewEls.index.remove();
+  viewEls.index = table;
   stage.appendChild(table);
 }
 
@@ -1224,12 +1376,15 @@ function renderGallery(stage, items) {
   const grid = document.createElement("div");
   grid.className = "gallery-grid";
 
-  for (const b of items) {
+  items.forEach((b, idx) => {
     const card = document.createElement("article");
     card.className = "g-card";
     const strip = b.palette_hexes.slice(0, 6).map((h) => '<span style="background:' + h + '" title="' + h + '"></span>').join("");
+    const imgAttrs = idx < 6
+      ? 'width="' + b.thumb_w + '" height="' + b.thumb_h + '" decoding="async" fetchpriority="high"'
+      : 'width="' + b.thumb_w + '" height="' + b.thumb_h + '" loading="lazy" decoding="async"';
     card.innerHTML =
-      '<div class="g-thumb"><img src="_thumbs/' + b.slug + '.png" alt="' + b.name + '" loading="lazy"></div>' +
+      '<div class="g-thumb"><img src="' + thumbUrl(b) + '" alt="' + b.name + '" ' + imgAttrs + '></div>' +
       '<div class="g-strip">' + strip + '</div>' +
       '<div class="g-body">' +
         '<div class="g-top"><h3 class="g-name">' + b.index + ' · ' + b.name + '</h3><span class="g-meta">' + b.piece_count + ' pieces · ' + b.polarity + '</span></div>' +
@@ -1237,11 +1392,12 @@ function renderGallery(stage, items) {
         '<div class="g-fonts">' + b.fonts + '</div>' +
         '<div class="g-actions">' +
           '<button class="row-btn primary inspect-btn" type="button">Inspect Live</button>' +
-          '<a class="row-btn" href="' + b.slug + '/index.html" target="_blank" rel="noopener">Canvas ↗</a>' +
+          '<a class="row-btn" href="' + canvasUrl(b.slug) + '" target="_blank" rel="noopener">Canvas ↗</a>' +
           '<button class="row-btn copy-btn" type="button">Prompt</button>' +
         '</div>' +
       '</div>';
 
+    card.addEventListener("pointerenter", () => prefetchCanvas(b.slug), { passive: true });
     card.querySelector(".g-thumb").addEventListener("click", () => openDrawer(b.slug));
     card.querySelector(".g-name").addEventListener("click", () => openDrawer(b.slug));
     card.querySelector(".inspect-btn").addEventListener("click", () => openDrawer(b.slug));
@@ -1249,8 +1405,9 @@ function renderGallery(stage, items) {
       copyText("use the taste in " + PROMPT_PREFIX + b.slug + " to build ", e.currentTarget);
     });
     grid.appendChild(card);
-  }
-  stage.innerHTML = "";
+  });
+  if (viewEls.gallery) viewEls.gallery.remove();
+  viewEls.gallery = grid;
   stage.appendChild(grid);
 }
 
@@ -1258,7 +1415,30 @@ function renderCompare(stage) {
   const brandA = CATALOG.find((b) => b.slug === state.compareA) || CATALOG[0];
   const brandB = CATALOG.find((b) => b.slug === state.compareB) || CATALOG[7];
 
+  // Fast path: if only the lens changed and both brands are already mounted in solo mode, switch in-place (<3ms)
+  if (viewEls.compare && viewEls.compare.dataset.brands === (brandA.slug + "|" + brandB.slug) && state.compareLens !== "canvas") {
+    const panes = viewEls.compare.querySelectorAll(".compare-pane");
+    const brands = [brandA, brandB];
+    const canReuse = panes.length === 2 && [...panes].every((p, i) => {
+      const f = p.querySelector("iframe.solo-frame");
+      return f && f.dataset.slug === brands[i].slug && f.dataset.mode === "solo";
+    });
+    if (canReuse) {
+      viewEls.compare.querySelectorAll("#lens-bar .seg-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lens === state.compareLens);
+      });
+      brands.forEach((brand, i) => {
+        const piece = findPieceByLens(brand, state.compareLens);
+        panes[i].querySelector(".compare-piece-sub").textContent = piece ? piece.name : "Full Pan-and-Zoom Canvas";
+        const stageEl = panes[i].querySelector(".compare-stage");
+        mountScaledIframe(stageEl, brand.slug, piece, stageEl.clientWidth - 40, 420);
+      });
+      return;
+    }
+  }
+
   const wrap = document.createElement("div");
+  wrap.dataset.brands = brandA.slug + "|" + brandB.slug;
 
   // Curated presets
   const presetsRow = document.createElement("div");
@@ -1272,7 +1452,7 @@ function renderCompare(stage) {
     btn.addEventListener("click", () => {
       state.compareA = a;
       state.compareB = b;
-      renderCompare(stage);
+      render();
     });
     presetsRow.appendChild(btn);
   }
@@ -1297,10 +1477,10 @@ function renderCompare(stage) {
     '<div class="select-group"><label for="sel-b">System B</label><div class="select-wrap"><select class="brand-select" id="sel-b">' + optsHtml(brandB.slug) + '</select>' + chevronSvg + '</div></div>';
   wrap.appendChild(controls);
 
-  controls.querySelector("#sel-a").addEventListener("change", (e) => { state.compareA = e.target.value; renderCompare(stage); });
-  controls.querySelector("#sel-b").addEventListener("change", (e) => { state.compareB = e.target.value; renderCompare(stage); });
+  controls.querySelector("#sel-a").addEventListener("change", (e) => { state.compareA = e.target.value; render(); });
+  controls.querySelector("#sel-b").addEventListener("change", (e) => { state.compareB = e.target.value; render(); });
   controls.querySelectorAll("#lens-bar .seg-btn").forEach((btn) => {
-    btn.addEventListener("click", () => { state.compareLens = btn.dataset.lens; renderCompare(stage); });
+    btn.addEventListener("click", () => { state.compareLens = btn.dataset.lens; render(); });
   });
 
   // Side-by-side panes
@@ -1313,8 +1493,8 @@ function renderCompare(stage) {
     pane.className = "compare-pane";
     pane.innerHTML =
       '<div class="compare-pane-head">' +
-        '<div><h3>' + brand.index + ' · ' + brand.name + '</h3><div class="g-meta" style="margin-top:3px">' + (piece ? piece.name : 'Full Pan-and-Zoom Canvas') + '</div></div>' +
-        '<a class="row-btn" href="' + brand.slug + '/index.html" target="_blank" rel="noopener">Canvas ↗</a>' +
+        '<div><h3>' + brand.index + ' · ' + brand.name + '</h3><div class="g-meta compare-piece-sub" style="margin-top:3px">' + (piece ? piece.name : 'Full Pan-and-Zoom Canvas') + '</div></div>' +
+        '<a class="row-btn" href="' + canvasUrl(brand.slug) + '" target="_blank" rel="noopener">Canvas ↗</a>' +
       '</div>' +
       '<div class="compare-stage"></div>' +
       '<div class="compare-specs">' +
@@ -1332,7 +1512,8 @@ function renderCompare(stage) {
   }
 
   wrap.appendChild(grid);
-  stage.innerHTML = "";
+  if (viewEls.compare) viewEls.compare.remove();
+  viewEls.compare = wrap;
   stage.appendChild(wrap);
 }
 
@@ -1352,7 +1533,7 @@ function openDrawer(slug, pieceId) {
 
   document.getElementById("drawer-eyebrow").textContent = brand.index + " · " + brand.bucket + " · " + brand.polarity;
   document.getElementById("drawer-title").textContent = brand.name;
-  document.getElementById("drawer-canvas-link").href = brand.slug + "/index.html";
+  document.getElementById("drawer-canvas-link").href = canvasUrl(brand.slug);
 
   const tabsEl = document.getElementById("drawer-piece-tabs");
   tabsEl.innerHTML = "";
@@ -1412,7 +1593,7 @@ function openDrawer(slug, pieceId) {
 
   drawer.classList.add("open");
   backdrop.classList.add("open");
-  if (state.view === "index") render();
+  syncSelectedRows();
 
   requestAnimationFrame(() => renderDrawerStage(brand, preferred));
 }
@@ -1420,7 +1601,7 @@ function openDrawer(slug, pieceId) {
 function renderDrawerStage(brand, piece) {
   if (!piece) return;
   document.getElementById("stage-piece-name").textContent = piece.name + " (" + piece.w + "px)";
-  document.getElementById("stage-solo-link").href = brand.slug + "/index.html?solo=" + encodeURIComponent(piece.id);
+  document.getElementById("stage-solo-link").href = canvasUrl(brand.slug, piece.id);
   const vp = document.getElementById("drawer-stage");
   mountScaledIframe(vp, brand.slug, piece, vp.clientWidth - 40, piece.h || 420);
 }
@@ -1429,7 +1610,7 @@ function closeDrawer() {
   state.selectedSlug = null;
   drawer.classList.remove("open");
   backdrop.classList.remove("open");
-  if (state.view === "index") render();
+  syncSelectedRows();
 }
 
 function stepDrawer(delta) {
@@ -1486,6 +1667,10 @@ rmSync(DIST, { recursive: true, force: true })
 mkdirSync(DIST, { recursive: true })
 cpSync(join(ROOT, '_thumbs'), join(DIST, '_thumbs'), { recursive: true })
 
+const sharedCanvasJs = readFileSync(join(ROOT, manifest[0].slug, 'canvas.js'))
+const sharedCanvasHash = shortHash(sharedCanvasJs)
+writeFileSync(join(DIST, 'canvas.js'), sharedCanvasJs)
+
 manifest.forEach((item, idx) => {
   const slug = item.slug
   const hasLocalSource = readdirSync(join(ROOT, slug)).some((f) => /^source\./i.test(f))
@@ -1496,18 +1681,21 @@ manifest.forEach((item, idx) => {
 
   const distSlugDir = join(DIST, slug)
   mkdirSync(distSlugDir, { recursive: true })
-  const distCanvasHtml = CF_BEACON_TAG
-    ? pub.cleanedHtml.replace(/<\/body>/i, `${CF_BEACON_TAG}\n</body>`)
-    : pub.cleanedHtml
+  let distCanvasHtml = makeAsyncGoogleFonts(pub.cleanedHtml).replace(
+    /<script\s+src="canvas\.js"\s*><\/script>/i,
+    `<script src="/canvas.js?v=${sharedCanvasHash}" defer></script>`
+  )
+  if (CF_BEACON_TAG) {
+    distCanvasHtml = distCanvasHtml.replace(/<\/body>/i, `${CF_BEACON_TAG}\n</body>`)
+  }
   writeFileSync(join(distSlugDir, 'index.html'), distCanvasHtml)
-  cpSync(join(ROOT, slug, 'canvas.js'), join(distSlugDir, 'canvas.js'))
 })
 
 writeFileSync(join(ROOT, 'index.html'), renderIndexHtml(localCatalog, false))
 writeFileSync(join(DIST, 'index.html'), renderIndexHtml(publicCatalog, true))
 writeFileSync(
   join(DIST, '_headers'),
-  `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n`
+  `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n\n/_thumbs/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/canvas.js\n  Cache-Control: public, max-age=31536000, immutable\n`
 )
 
 console.log(`Built local index (${localCatalog.reduce((s, b) => s + b.piece_count, 0)} pieces) and clean CF Workers dist/ (${publicCatalog.reduce((s, b) => s + b.piece_count, 0)} original drawn pieces, 0 third-party source.* files).`)

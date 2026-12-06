@@ -32,6 +32,23 @@ export default {
       )
     }
 
-    return env.ASSETS.fetch(request)
+    const assetRes = await env.ASSETS.fetch(request)
+    if (assetRes.status !== 200) return assetRes
+
+    const headers = new Headers(assetRes.headers)
+    headers.set('X-Content-Type-Options', 'nosniff')
+    headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
+    headers.set('X-Frame-Options', 'SAMEORIGIN')
+    if (url.pathname === '/') {
+      headers.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=86400')
+    } else if (!isAsset) {
+      headers.set('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400')
+    }
+
+    return new Response(assetRes.body, {
+      status: assetRes.status,
+      statusText: assetRes.statusText,
+      headers,
+    })
   },
 }

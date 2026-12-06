@@ -24,11 +24,11 @@ jobs:
               if (manifest.length !== 15) throw new Error(`Expected 15 systems, got ${manifest.length}`);
               const distIndex = fs.readFileSync("dist/index.html", "utf8");
               if (distIndex.includes("/Users/")) throw new Error("Local /Users/ path leaked into dist/index.html");
+              if (!fs.existsSync("dist/canvas.js")) throw new Error("Missing shared dist/canvas.js");
               for (const item of manifest) {
                 const htmlPath = `dist/${item.slug}/index.html`;
-                const jsPath = `dist/${item.slug}/canvas.js`;
-                const thumbPath = `dist/_thumbs/${item.slug}.png`;
-                for (const p of [htmlPath, jsPath, thumbPath]) {
+                const thumbPath = `dist/_thumbs/${item.slug}.webp`;
+                for (const p of [htmlPath, thumbPath]) {
                   if (!fs.existsSync(p)) throw new Error(`Missing built artifact: ${p}`);
                 }
                 const files = fs.readdirSync(`dist/${item.slug}`);
